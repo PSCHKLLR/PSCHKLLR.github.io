@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 
 <body>
@@ -72,6 +72,16 @@
       <h2>Projects</h2>
       <div class="section__body">
         <article class="project">
+          <h3>flutter_true_time</h3>
+          <p>An independently maintained Flutter package that gives apps trustworthy UTC time. It syncs with NTP servers,
+            anchors the result to a monotonic clock, and reports how fresh and how uncertain each reading is, so apps
+            can avoid relying on the device clock. It supports Android, iOS, macOS, Linux, Windows and web, and can
+            restore its time anchor after an app restart where the platform allows it.</p>
+          <a class="project__link" href="https://github.com/PSCHKLLR/flutter_true_time"
+            title="View flutter_true_time on GitHub">View on GitHub</a>
+        </article>
+
+        <article class="project">
           <h3>SmartLab IoT System</h3>
           <p>Built a real-time Internet of Things smart system for a mechanical lab, using an ESP32 and Raspberry Pi
             integrated with Firebase.</p>
@@ -114,7 +124,7 @@
         <dl class="skills">
           <div>
             <dt>Languages</dt>
-            <dd>Python, JavaScript, Java, Kotlin, C, PHP, 8086 Assembly</dd>
+            <dd>Python, JavaScript, Java, Kotlin, Dart, C, PHP, 8086 Assembly</dd>
           </div>
           <div>
             <dt>Web and data</dt>
@@ -122,7 +132,7 @@
           </div>
           <div>
             <dt>Mobile</dt>
-            <dd>Mobile application development, Jetpack Compose, HarmonyOS</dd>
+            <dd>Mobile application development, Flutter, Jetpack Compose, HarmonyOS</dd>
           </div>
           <div>
             <dt>Hardware and networking</dt>
@@ -150,7 +160,7 @@
     <p>&copy; <span id="year"></span> Muhammad Ridwan. All rights reserved.</p>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 
 </html>
