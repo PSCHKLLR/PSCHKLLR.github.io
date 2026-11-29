@@ -4,144 +4,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Software Developer Portfolio</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Muhammad Ridwan | Software Developer</title>
+  <meta name="description"
+    content="Portfolio of Muhammad Ridwan Bin Tambring, a software developer working across IoT, web and low-level systems." />
+  <script>
+    // Set the theme before first paint so the page never flashes the wrong colors.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('theme'); } catch (e) { }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=chevron_right" />
+    href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-  <div class="toggle-container">
-    <label class="switch">
-      <input type="checkbox" id="theme-toggle">
-      <span class="slider round"></span>
-    </label>
-    <span class="toggle-label">Dark Mode</span>
-  </div>
-  <header>
-    <div class="container">
-      <h1>Muhammad Ridwan Bin Tambring</h1>
-      <p>Student | Software Developer</p>
+  <a class="skip-link" href="#about">Skip to content</a>
 
-    </div>
-  </header>
-
-  <nav>
+  <nav class="site-nav" aria-label="Main">
     <ul>
       <li><a href="#about">About</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#skills">Skills</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">
+      <span class="theme-toggle__track" aria-hidden="true"></span>
+      <span class="theme-toggle__label">Dark mode</span>
+    </button>
   </nav>
 
-  <section id="about">
-    <div class="container">
-      <h2>About Me</h2>
-      <p>
-        I’m a final-year student at Tunku Abdul Rahman University of Management and Technology,
-        pursuing a degree in Bachelor of Information Technology (Honours) in Software Systems Development. I’ve built a
-        solid foundation in web technologies, database systems, and IoT development. My coursework and hands-on projects
-        have strengthened my problem-solving skills and deepened my interest in software engineering. I’m expected to
-        graduate in July 2026, and I’m actively seeking opportunities to apply my skills in real-world development
-        environments.
-      </p>
+  <header class="hero">
+    <div class="hero__inner">
+      <h1>Muhammad Ridwan Bin Tambring</h1>
+      <p class="hero__role">Software developer building IoT, web and low-level systems.</p>
     </div>
-  </section>
+    <svg class="trace" viewBox="0 0 960 80" role="presentation" aria-hidden="true" focusable="false">
+      <path class="trace__line" pathLength="1" d="M0 40 H300 L340 20 H680 L720 60 H900" />
+      <circle class="trace__via" cx="300" cy="40" r="4" />
+      <circle class="trace__via" cx="680" cy="20" r="4" />
+      <circle class="trace__pad" cx="920" cy="60" r="10" />
+      <circle class="trace__hole" cx="920" cy="60" r="4" />
+    </svg>
+  </header>
 
-  <section id="projects">
-    <div class="container">
-      <h2>Projects</h2>
-      <div class="project">
-        <h3>SmartLab IoT System</h3>
-        <p>Built a real-time Internet of Things Based Smart System for scenario of Mechanical Lab with ESP32, Raspberry
-          Pi and intergrate with Firebase.</p>
-      </div>
-      <div class="project">
-        <h3>Movie Recommender</h3>
-        <p>Implemented user-based collaborative filtering using the MovieLens dataset.</p>
-      </div>
-      <div class="project">
-        <h3>E-Learning System </h3>
-        <p>Designed and developed a comprehensive E-Learning platform using ASP.NET, featuring user authentication,
-          course management, and a structured relational database for efficient data handling.</p>
-      </div>
-      <div class="project">
-        <h3>Bookstore System Web Application
-          <a href="https://github.com/PSCHKLLR/csa-assignment" title="Redirect to GitHub">
-            <span class="material-symbols-outlined">
-              chevron_right
-            </span>
-          </a>
-        </h3>
-        <p> Developed a dynamic Bookstore Management Web Application using PHP and MySQL to streamline book inventory,
-          customer orders, and payment processing. The system features user authentication, book search and filtering,
-          cart functionality, and an admin panel for managing books, categories, and sales reports. Designed with
-          responsive layout and secure database interactions for an efficient online shopping experience.</p>
-      </div>
-      <div class="project">
-        <h3>Printing Shop Management System (8086 Assembly)
-          <a href="https://github.com/PSCHKLLR/csa-assignment" title="Redirect to GitHub">
-            <span class="material-symbols-outlined">
-              chevron_right
-            </span>
-          </a>
-        </h3>
+  <main>
+    <section id="about" class="section">
+      <h2>About</h2>
+      <div class="section__body">
         <p>
-          Designed and implemented a command-line based Printing Shop Management System using 8086 Assembly Language.
-          The system allows users to input customer orders, select print types and quantities, calculate costs, and
-          generate basic receipts. Focused on optimizing memory usage and control flow, the project demonstrates
-          low-level hardware interaction and reinforces understanding of registers, loops, and conditional branching in
-          assembly programming.
+          I graduated from Tunku Abdul Rahman University of Management and Technology with a Bachelor of Information
+          Technology (Honours) in Software Systems Development. My coursework and projects gave me a solid foundation
+          in web technologies, database systems and IoT development, and a strong interest in software engineering.
+          I’m now applying those skills in a working role.
         </p>
       </div>
+    </section>
 
-    </div>
-  </section>
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <div class="section__body">
+        <article class="project">
+          <h3>SmartLab IoT System</h3>
+          <p>Built a real-time Internet of Things smart system for a mechanical lab, using an ESP32 and Raspberry Pi
+            integrated with Firebase.</p>
+        </article>
 
-  <section id="skills">
-    <div class="container">
+        <article class="project">
+          <h3>Movie Recommender</h3>
+          <p>Implemented user-based collaborative filtering using the MovieLens dataset.</p>
+        </article>
+
+        <article class="project">
+          <h3>E-Learning System</h3>
+          <p>Designed and developed an E-Learning platform using ASP.NET, with user authentication, course management
+            and a structured relational database for efficient data handling.</p>
+        </article>
+
+        <article class="project">
+          <h3>Bookstore System Web Application</h3>
+          <p>Developed a Bookstore Management web application using PHP and MySQL to handle book inventory, customer
+            orders and payment processing. It includes user authentication, book search and filtering, a shopping cart,
+            and an admin panel for managing books, categories and sales reports. The layout is responsive and database
+            access is built to be secure.</p>
+        </article>
+
+        <article class="project">
+          <h3>Printing Shop Management System</h3>
+          <p>Designed and implemented a command-line Printing Shop Management System in 8086 Assembly. Users enter
+            customer orders, choose print types and quantities, calculate costs and generate basic receipts. The
+            project focused on memory usage and control flow, and built a working understanding of registers, loops
+            and conditional branching.</p>
+          <a class="project__link" href="https://github.com/PSCHKLLR/csa-assignment"
+            title="View the Printing Shop Management System on GitHub">View on GitHub</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="section">
       <h2>Skills</h2>
-      <ul class="skills-list">
-        <li>Python</li>
-        <li>JavaScript</li>
-        <li>React</li>
-        <li>Firebase</li>
-        <li>SQL</li>
-        <li>ESP32 & IoT</li>
-        <li>Java</li>
-        <li>Kotlin</li>
-        <li>Mobile Application Development</li>
-        <li>Relational Database</li>
-        <li>HarmonyOS</li>
-        <li>Jetpack Compose</li>
-        <li>Data Structure & Algorithms</li>
-        <li>C Language</li>
-        <li>Web Development</li>
-        <li>ASP .NET</li>
-        <li>PHP</li>
-        <li>Apache Netbeans</li>
-        <li>Assembly</li>
-        <li>Cisco</li>
-      </ul>
-    </div>
-  </section>
+      <div class="section__body">
+        <dl class="skills">
+          <div>
+            <dt>Languages</dt>
+            <dd>Python, JavaScript, Java, Kotlin, C, PHP, 8086 Assembly</dd>
+          </div>
+          <div>
+            <dt>Web and data</dt>
+            <dd>Web development, React, ASP.NET, SQL, relational databases, Firebase</dd>
+          </div>
+          <div>
+            <dt>Mobile</dt>
+            <dd>Mobile application development, Jetpack Compose, HarmonyOS</dd>
+          </div>
+          <div>
+            <dt>Hardware and networking</dt>
+            <dd>ESP32 and IoT, Cisco</dd>
+          </div>
+          <div>
+            <dt>Fundamentals and tools</dt>
+            <dd>Data structures and algorithms, Apache NetBeans</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
 
-  <section id="contact">
-    <div class="container">
+    <section id="contact" class="section">
       <h2>Contact</h2>
-      <p>Email: <a href="mailto:eoneridwan5@gmail.com"
-          title="Write an email to Muhammad Ridwan" class="contact-link">eoneridwan5@gmail.com</a></p>
-      <!-- </br> -->
-      <!-- <p>LinkedIn: linkedin.com/in/johndoe</p> -->
-      <p>GitHub: <a href="https://github.com/PSCHKLLR" title="PSCHKLLR on GitHub">PSCHKLLR</a></p>
-    </div>
-  </section>
+      <div class="section__body">
+        <p>Email: <a href="mailto:eoneridwan5@gmail.com" title="Write an email to Muhammad Ridwan"
+            class="text-link">eoneridwan5@gmail.com</a></p>
+        <p>GitHub: <a href="https://github.com/PSCHKLLR" title="PSCHKLLR on GitHub" class="text-link">PSCHKLLR</a></p>
+      </div>
+    </section>
+  </main>
 
-  <footer>
-    <div class="container">
-      <p>&copy; <span id="year"></span> Muhammad Ridwan. All rights reserved.</p>
-    </div>
+  <footer class="site-footer">
+    <p>&copy; <span id="year"></span> Muhammad Ridwan. All rights reserved.</p>
   </footer>
 
   <script src="script.js"></script>
