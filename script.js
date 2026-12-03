@@ -24,7 +24,7 @@
     const toggle = document.getElementById('theme-toggle');
 
     function updateToggle() {
-      toggle.setAttribute('aria-pressed', String(applyTheme() === 'dark'));
+      toggle.setAttribute('aria-checked', String(applyTheme() === 'dark'));
     }
 
     updateToggle();
