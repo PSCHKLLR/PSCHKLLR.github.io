@@ -1,6 +1,8 @@
 (function () {
   const root = document.documentElement;
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const [lightThemeColor, darkThemeColor] = document.querySelectorAll('meta[name="theme-color"]');
+  const themeColors = { light: lightThemeColor.content, dark: darkThemeColor.content };
   let preference = null;
 
   try {
@@ -15,6 +17,9 @@
   function applyTheme() {
     const theme = preference ?? (systemTheme.matches ? 'dark' : 'light');
     root.dataset.theme = theme;
+    // The active browser tag is selected by OS preference, even after a manual override.
+    lightThemeColor.content = themeColors[theme];
+    darkThemeColor.content = themeColors[theme];
     return theme;
   }
 
