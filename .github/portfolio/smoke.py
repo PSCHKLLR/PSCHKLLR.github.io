@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 
-def smoke(url, executable):
+def smoke(url, executable, expected_html=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
         page = browser.new_page(
@@ -21,6 +21,9 @@ def smoke(url, executable):
         )
         response = page.goto(url, wait_until="domcontentloaded")
         assert response and response.ok, f"Homepage failed to load: {url}"
+        if expected_html is not None:
+            assert response.body() == expected_html.read_bytes(), "Homepage does not match the deployed revision"
+        homepage = page.url
         expect(page.get_by_role("heading", level=1)).to_be_visible()
         assert page.evaluate(
             "document.documentElement.clientWidth === window.innerWidth && "
@@ -34,7 +37,7 @@ def smoke(url, executable):
         page.keyboard.press("Tab")
         expect(page.get_by_role("link", name="Explore projects")).to_be_focused()
         page.keyboard.press("Enter")
-        expect(page).to_have_url(url + "#projects")
+        expect(page).to_have_url(homepage + "#projects")
         expect(page.get_by_role("heading", name="Projects", exact=True)).to_be_in_viewport()
 
         switch = page.get_by_role("switch", name="Dark mode")
@@ -52,10 +55,11 @@ def smoke(url, executable):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", help="The deployed homepage URL")
+    parser.add_argument("--expected-html", type=Path, help="Require the response to match this file")
     parser.add_argument("--chromium", help="Use an installed Chromium binary")
     args = parser.parse_args()
     if args.url:
-        smoke(args.url.rstrip("/") + "/", args.chromium)
+        smoke(args.url, args.chromium, args.expected_html)
     else:
         root = Path(__file__).resolve().parents[2]
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
