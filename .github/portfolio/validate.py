@@ -1,0 +1,128 @@
+"""Validate local HTML, anchor and asset references, and public project links."""
+
+import argparse
+from pathlib import Path
+import sys
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import unquote, urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from html5lib import HTMLParser
+
+SITE_ORIGIN = "https://portfolio.invalid/"
+PUBLIC_PROJECT_HOSTS = {"github.com", "pub.dev"}
+MAX_ATTEMPTS = 3
+
+
+def inspect_site(root):
+    documents = {}
+    problems = []
+    project_links = set()
+    for file in sorted(root.rglob("*.html")):
+        if any(part.startswith(".") for part in file.relative_to(root).parts):
+            continue
+        parser = HTMLParser(namespaceHTMLElements=False)
+        document = parser.parse(file.read_text(encoding="utf-8"))
+        ids = set()
+        for element in document.iter():
+            identifier = element.get("id")
+            if identifier:
+                if identifier in ids:
+                    problems.append(f"{file.relative_to(root)}: Duplicate ID {identifier!r}")
+                ids.add(identifier)
+        for (line, column), code, details in parser.errors:
+            problems.append(f"{file.relative_to(root)}:{line}:{column}: {code} {details}")
+        documents[file] = (document, ids)
+
+    for file, (document, _) in documents.items():
+        relative = file.relative_to(root)
+        for element in document.iter():
+            for attribute in ("href", "src"):
+                address = element.get(attribute)
+                if not address:
+                    continue
+                target = urlsplit(urljoin(SITE_ORIGIN + relative.as_posix(), address))
+                if target.netloc != "portfolio.invalid" or target.scheme != "https":
+                    continue
+                path = root / unquote(target.path).lstrip("/")
+                if path.is_dir():
+                    path /= "index.html"
+                if not path.is_file():
+                    problems.append(f"{relative}: Missing local target {address!r}")
+                elif target.fragment and path in documents and unquote(target.fragment) not in documents[path][1]:
+                    problems.append(f"{relative}: Missing anchor {address!r}")
+        for section in document.iter("section"):
+            if section.get("id") == "projects":
+                for link in section.iter("a"):
+                    href = link.get("href", "")
+                    if urlsplit(href).scheme in {"http", "https"}:
+                        project_links.add(href)
+    return problems, project_links
+
+
+def allowed_project_url(url):
+    target = urlsplit(url)
+    return target.scheme == "https" and target.netloc in PUBLIC_PROJECT_HOSTS
+
+
+class PublicRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not allowed_project_url(newurl):
+            raise URLError("Redirect target is outside the public project host list")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def check_project_link(opener, url):
+    if not allowed_project_url(url):
+        return "warning", "Host is outside the public project host list"
+
+    request = Request(url, headers={"User-Agent": "Portfolio link check/1.0"})
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with opener.open(request, timeout=6) as response:
+                return "ok", f"HTTP {response.status} (attempt {attempt})"
+        except HTTPError as error:
+            with error:
+                detail = f"HTTP {error.code}"
+                if error.code in {404, 410}:
+                    return "error", detail
+                if error.code not in {408, 425, 429} and error.code < 500:
+                    return "warning", detail
+                retry_after = error.headers.get("Retry-After", "")
+                delay = min(8, int(retry_after)) if retry_after.isdecimal() else attempt
+        except (URLError, TimeoutError) as error:
+            detail = str(error)
+            delay = attempt
+        if attempt < MAX_ATTEMPTS:
+            print(f"Retrying {url} after {detail} (attempt {attempt}/{MAX_ATTEMPTS})")
+            time.sleep(delay)
+    return "warning", f"{detail} after {MAX_ATTEMPTS} attempts"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project-links", action="store_true", help="Also check public project links")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[2]
+    problems, project_links = inspect_site(root)
+    for problem in problems:
+        print(f"::error::{problem}")
+    if problems:
+        return 1
+    print("HTML, local anchors, and asset references passed.")
+    if not args.project_links:
+        return 0
+
+    opener = build_opener(PublicRedirects())
+    broken = False
+    for url in sorted(project_links):
+        result, detail = check_project_link(opener, url)
+        prefix = "" if result == "ok" else f"::{result}::"
+        print(f"{prefix}{url}: {detail}")
+        broken |= result == "error"
+    return int(broken)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
