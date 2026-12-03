@@ -7,60 +7,173 @@
   <title>Muhammad Ridwan | Mobile and Cross-Platform Developer</title>
   <meta name="description"
     content="Portfolio of Muhammad Ridwan Bin Tambring, a mobile and cross-platform developer working with Flutter, Kotlin and Jetpack Compose." />
-  <script>
-    // Set the theme before first paint so the page never flashes the wrong colors.
-    (function () {
-      var theme = null;
-      try { theme = localStorage.getItem('theme'); } catch (e) { }
-      if (theme !== 'light' && theme !== 'dark') {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.setAttribute('data-theme', theme);
-    })();
-  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <meta name="theme-color" content="#0a2a21" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" />
-  <link rel="stylesheet" href="style.css?v=2" />
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="style.css?v=3" />
+  <script src="script.js?v=3"></script>
 </head>
 
 <body>
-  <a class="skip-link" href="#about">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <nav class="site-nav" aria-label="Main">
-    <ul>
-      <li><a href="#about">About</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">
-      <span class="theme-toggle__track" aria-hidden="true"></span>
-      <span class="theme-toggle__label">Dark mode</span>
-    </button>
-  </nav>
-
-  <header class="hero">
-    <div class="hero__inner">
-      <h1>Muhammad Ridwan Bin Tambring</h1>
-      <p class="hero__role">Mobile and cross-platform developer working with Flutter, Kotlin and Jetpack Compose.</p>
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="#main">
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span>Ridwan</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" hidden>
+        Dark mode
+      </button>
     </div>
-    <svg class="trace" viewBox="0 0 960 80" role="presentation" aria-hidden="true" focusable="false">
-      <path class="trace__line" pathLength="1" d="M0 40 H300 L340 20 H680 L720 60 H900" />
-      <circle class="trace__via" cx="300" cy="40" r="4" />
-      <circle class="trace__via" cx="680" cy="20" r="4" />
-      <circle class="trace__pad" cx="920" cy="60" r="10" />
-      <circle class="trace__hole" cx="920" cy="60" r="4" />
-    </svg>
   </header>
 
-  <main>
-    <section id="about" class="section">
+  <main id="main" tabindex="-1">
+    <section class="hero wrap" aria-labelledby="intro-title">
+      <div class="hero__copy">
+        <h1 id="intro-title">Muhammad<br class="hero__break" /> Ridwan<br class="hero__break" /> Bin Tambring</h1>
+        <p class="hero__role">Mobile and cross-platform developer working with Flutter, Kotlin and Jetpack Compose.</p>
+        <div class="actions">
+          <a class="button button--primary" href="#projects">Explore projects</a>
+          <a class="button" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <svg class="trace" viewBox="0 0 480 320" focusable="false">
+          <g class="trace__quiet">
+            <path d="M0 64h112l40 40h68M480 56H354l-44 44h-42M480 266H364l-42-42h-54M0 264h116l40-40h64" />
+            <path d="M90 0v26l29 29h32M392 320v-40l-31-31M440 0v28l-28 28M62 320v-56" />
+            <path d="M196 0v51l28 28v26M278 320v-54l-31-31v-21" />
+            <circle cx="112" cy="64" r="4" /><circle cx="354" cy="56" r="4" />
+            <circle cx="364" cy="266" r="4" /><circle cx="116" cy="264" r="4" />
+            <circle cx="151" cy="55" r="4" /><circle cx="62" cy="264" r="4" />
+          </g>
+          <path class="trace__signal" pathLength="1" d="M0 194h100l42-42h51M287 152h63l44 44h86" />
+          <rect class="trace__chip" x="193" y="105" width="94" height="109" rx="13" />
+          <rect class="trace__core" x="216" y="129" width="48" height="61" rx="6" />
+          <path class="trace__core" d="M226 162h7l5-10 6 17 5-9h5" />
+          <circle class="trace__terminal" cx="100" cy="194" r="5" />
+          <circle class="trace__terminal" cx="394" cy="196" r="5" />
+        </svg>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <article class="featured" aria-labelledby="featured-title">
+        <div class="featured__intro">
+          <p class="status">Maintained</p>
+          <h3 id="featured-title">flutter_true_time</h3>
+          <p>A Flutter package for reliable UTC timestamps. It syncs with network time servers and uses a monotonic clock
+            to keep time independent of the device clock. Apps can check how fresh and uncertain each reading is.</p>
+          <div class="actions">
+            <a class="project__link" href="https://pub.dev/packages/flutter_true_time">View on pub.dev</a>
+            <a class="project__link" href="https://github.com/PSCHKLLR/flutter_true_time">View source on GitHub</a>
+          </div>
+        </div>
+        <div class="featured__evidence">
+          <!-- Update the score, rolling download count, and snapshot date together. -->
+          <dl class="metrics">
+            <div>
+              <dt>pub.dev points</dt>
+              <dd>160<span> / 160</span></dd>
+            </div>
+            <div>
+              <dt>Downloads in 30 days</dt>
+              <dd>396</dd>
+            </div>
+            <div>
+              <dt>Supported platforms</dt>
+              <dd>6</dd>
+            </div>
+          </dl>
+          <p class="evidence-note">
+            <a href="https://pub.dev/api/packages/flutter_true_time/score">pub.dev snapshot</a>
+            on <time datetime="2026-12-03">3 Dec 2026</time>.
+            <a href="https://github.com/PSCHKLLR/flutter_true_time/blob/main/pubspec.yaml">Platform details</a>
+          </p>
+        </div>
+      </article>
+
+      <section class="project-group" aria-labelledby="active-title">
+        <h3 id="active-title">Currently building</h3>
+        <!-- Update the visible status when each project's stage changes. -->
+        <div class="project-grid">
+          <article class="project">
+            <h4>KinConnect</h4>
+            <p class="status">In progress</p>
+            <p>A hybrid elder care app built with Expo, Next.js, and Supabase.</p>
+          </article>
+
+          <article class="project">
+            <h4>secure_scramble_keypad</h4>
+            <p class="status">In progress</p>
+            <p>A Flutter plugin for randomized PIN entry with native screen privacy controls.</p>
+            <a class="project__link" href="https://github.com/PSCHKLLR/secure_scramble_keypad">View secure_scramble_keypad on GitHub</a>
+          </article>
+
+          <article class="project">
+            <h4>interactive_sparkline_chart</h4>
+            <p class="status">In progress</p>
+            <p>An interactive sparkline chart for exploring data trends in a compact view.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="project-group" aria-labelledby="more-title">
+        <h3 id="more-title">More projects</h3>
+        <div class="project-grid project-grid--archive">
+          <article class="project">
+            <h4>SmartLab IoT System</h4>
+            <p>Built a real-time Internet of Things smart system for a mechanical lab, using an ESP32 and Raspberry Pi
+              integrated with Firebase.</p>
+          </article>
+
+          <article class="project">
+            <h4>E-Learning System</h4>
+            <p>Designed and developed an E-Learning platform using ASP.NET, with user authentication, course management
+              and a structured relational database for efficient data handling.</p>
+          </article>
+
+          <article class="project">
+            <h4>Bookstore System Web Application</h4>
+            <p>Developed a Bookstore Management web application using PHP and MySQL to handle book inventory, customer
+              orders and payment processing. It includes user authentication, book search and filtering, a shopping cart,
+              and an admin panel for managing books, categories and sales reports. The layout is responsive and database
+              access is built to be secure.</p>
+          </article>
+
+          <article class="project">
+            <h4>Movie Recommender</h4>
+            <p>Implemented user-based collaborative filtering using the MovieLens dataset.</p>
+          </article>
+
+          <article class="project">
+            <h4>Printing Shop Management System</h4>
+            <p>Designed and implemented a command-line Printing Shop Management System in 8086 Assembly. Users enter
+              customer orders, choose print types and quantities, calculate costs and generate basic receipts. The
+              project focused on memory usage and control flow, and built a working understanding of registers, loops
+              and conditional branching.</p>
+            <a class="project__link" href="https://github.com/PSCHKLLR/8086-PrintingShop">View Printing Shop source on GitHub</a>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section id="about" class="section about">
       <h2>About</h2>
       <div class="section__body">
         <p>
@@ -70,76 +183,6 @@
           coursework and projects in web technologies, database systems and IoT give me the backend and hardware
           background that mobile apps depend on. I’m now applying these skills in a working role.
         </p>
-      </div>
-    </section>
-
-    <section id="projects" class="section">
-      <h2>Projects</h2>
-      <div class="section__body">
-        <!-- Update the status text beneath each project title when its stage changes. -->
-        <article class="project">
-          <h3>KinConnect</h3>
-          <p><strong>In progress</strong></p>
-          <p>A hybrid elder care app built with Expo, Next.js, and Supabase.</p>
-        </article>
-
-        <article class="project">
-          <h3>secure_scramble_keypad</h3>
-          <p><strong>In progress</strong></p>
-          <p>A Flutter plugin for randomized PIN entry with native screen privacy controls.</p>
-          <a class="project__link" href="https://github.com/PSCHKLLR/secure_scramble_keypad">View secure_scramble_keypad on GitHub</a>
-        </article>
-
-        <article class="project">
-          <h3>interactive_sparkline_chart</h3>
-          <p><strong>In progress</strong></p>
-          <p>An interactive sparkline chart for exploring data trends in a compact view.</p>
-        </article>
-
-        <article class="project">
-          <h3>flutter_true_time</h3>
-          <p><strong>Maintained</strong></p>
-          <p>An independently maintained Flutter package that gives apps trustworthy UTC time. It syncs with NTP servers,
-            anchors the result to a monotonic clock, and reports how fresh and how uncertain each reading is, so apps
-            can avoid relying on the device clock. It supports Android, iOS, macOS, Linux, Windows and web, and can
-            restore its time anchor after an app restart where the platform allows it.</p>
-          <a class="project__link" href="https://github.com/PSCHKLLR/flutter_true_time"
-            title="View flutter_true_time on GitHub">View on GitHub</a>
-        </article>
-
-        <article class="project">
-          <h3>SmartLab IoT System</h3>
-          <p>Built a real-time Internet of Things smart system for a mechanical lab, using an ESP32 and Raspberry Pi
-            integrated with Firebase.</p>
-        </article>
-
-        <article class="project">
-          <h3>E-Learning System</h3>
-          <p>Designed and developed an E-Learning platform using ASP.NET, with user authentication, course management
-            and a structured relational database for efficient data handling.</p>
-        </article>
-
-        <article class="project">
-          <h3>Bookstore System Web Application</h3>
-          <p>Developed a Bookstore Management web application using PHP and MySQL to handle book inventory, customer
-            orders and payment processing. It includes user authentication, book search and filtering, a shopping cart,
-            and an admin panel for managing books, categories and sales reports. The layout is responsive and database
-            access is built to be secure.</p>
-        </article>
-
-        <article class="project">
-          <h3>Movie Recommender</h3>
-          <p>Implemented user-based collaborative filtering using the MovieLens dataset.</p>
-        </article>
-
-        <article class="project">
-          <h3>Printing Shop Management System</h3>
-          <p>Designed and implemented a command-line Printing Shop Management System in 8086 Assembly. Users enter
-            customer orders, choose print types and quantities, calculate costs and generate basic receipts. The
-            project focused on memory usage and control flow, and built a working understanding of registers, loops
-            and conditional branching.</p>
-          <a class="project__link" href="https://github.com/PSCHKLLR/8086-PrintingShop">View Printing Shop source on GitHub</a>
-        </article>
       </div>
     </section>
 
@@ -171,7 +214,7 @@
       </div>
     </section>
 
-    <section id="contact" class="section">
+    <section id="contact" class="section contact">
       <h2>Contact</h2>
       <div class="section__body">
         <p>Email: <a href="mailto:eoneridwan5@gmail.com" title="Write an email to Muhammad Ridwan"
@@ -179,13 +222,12 @@
         <p>GitHub: <a href="https://github.com/PSCHKLLR" title="PSCHKLLR on GitHub" class="text-link">PSCHKLLR</a></p>
       </div>
     </section>
+
   </main>
 
   <footer class="site-footer">
-    <p>&copy; <span id="year"></span> Muhammad Ridwan. All rights reserved.</p>
+    <p>&copy; <span id="year">2026</span> Muhammad Ridwan</p>
   </footer>
-
-  <script src="script.js?v=2"></script>
 </body>
 
 </html>
