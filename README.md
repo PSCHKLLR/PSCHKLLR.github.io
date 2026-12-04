@@ -17,8 +17,16 @@ Open [localhost:3000/404.html](http://localhost:3000/404.html) to view the custo
 - Edit [index.html](index.html) for the profile, project cards, case studies, skills, contact links, and sharing metadata.
 - Edit [style.css](style.css) for layout and theme styles, [script.js](script.js) for the theme switch, and [404.html](404.html) for the error page.
 - When adding or updating a project, confirm its current status and keep any status label in visible text. Check that project links are public and add only media approved for publication.
-- Refresh featured package figures from their linked sources and update the date alongside any rolling download count.
+- Keep the featured package’s supported-platform count in sync with the linked package declaration.
 - Preview the change on mobile. Check the project card, light and dark themes, and keyboard navigation.
+
+### Featured package statistics
+
+The [statistics workflow](.github/workflows/refresh-statistics.yml) fetches the pub.dev score and rolling 30-day downloads for `flutter_true_time` at 09:17 Malaysia time on the 1st and 15th of each month. The fetch date is shown alongside the numbers. A failed fetch keeps the last published snapshot.
+
+To check an update manually, open **Actions → Refresh portfolio statistics → Run workflow**. Leave **publish** off for a dry run, or enable it to send valid changes to `main`. The existing GitHub Pages deployment and production checks then verify the new homepage.
+
+For automatic publishing, create a private GitHub App with repository **Contents: Read and write** permission and install it on this repository only. In the repository’s **Settings → Secrets and variables → Actions**, add its client ID as the `PORTFOLIO_STATS_APP_CLIENT_ID` variable and its private key as the `PORTFOLIO_STATS_APP_PRIVATE_KEY` secret. No webhook is needed. [GitHub App setup documentation](https://docs.github.com/en/apps/creating-github-apps/setting-up-a-github-app/creating-a-github-app)
 
 ### Static asset versions
 
