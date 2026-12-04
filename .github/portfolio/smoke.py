@@ -85,7 +85,9 @@ def check_section_navigation(browser, url):
             assert min(box["width"], box["height"]) >= 44, f"{control.inner_text()} touch target is too small"
         switch_box = switch.bounding_box()
         first_link = links[0].bounding_box()
-        if abs(switch_box["y"] - first_link["y"]) < 1:
+        overlap = min(switch_box["y"] + switch_box["height"], first_link["y"] + first_link["height"])
+        overlap -= max(switch_box["y"], first_link["y"])
+        if overlap > min(switch_box["height"], first_link["height"]) / 2:
             assert switch_box["x"] < first_link["x"], "The switch should precede links in the same row"
         else:
             assert switch_box["y"] < first_link["y"], "The switch should sit above the links"
