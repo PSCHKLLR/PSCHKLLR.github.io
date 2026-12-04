@@ -1,0 +1,85 @@
+name: Refresh portfolio statistics
+
+on:
+  schedule:
+    # 09:17 in Malaysia, on the first and fifteenth of each month.
+    - cron: '17 1 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the validated snapshot instead of running a dry run
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-portfolio-statistics
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/portfolio/requirements.txt
+      - name: Install the HTML validator
+        run: python3 -m pip install -r .github/portfolio/requirements.txt
+      - name: Prepare and validate the snapshot
+        id: snapshot
+        run: |
+          snapshot="$RUNNER_TEMP/portfolio-pubdev-snapshot.json"
+          python3 -B .github/portfolio/refresh_stats.py fetch "$snapshot"
+          python3 -B .github/portfolio/refresh_stats.py apply "$snapshot" index.html
+          python3 -B .github/portfolio/validate.py
+          git diff --check -- index.html
+          if git diff --quiet -- index.html; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff -- index.html
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check publishing configuration
+        env:
+          APP_CLIENT_ID: ${{ vars.PORTFOLIO_STATS_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY }}
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+        run: |
+          if [[ -z "$APP_CLIENT_ID" || -z "$APP_PRIVATE_KEY" ]]; then
+            if [[ "$PUBLISH" == "true" ]]; then
+              echo "::error::Configure the portfolio statistics GitHub App before publishing. See the README."
+              exit 1
+            fi
+            echo "::notice::Dry run passed. Publishing requires the portfolio statistics GitHub App."
+          fi
+      - name: Mint a repository-scoped publishing token
+        if: steps.snapshot.outputs.changed == 'true' && (github.event_name == 'schedule' || inputs.publish)
+        id: stats-app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PORTFOLIO_STATS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Publish to main
+        if: steps.snapshot.outputs.changed == 'true' && (github.event_name == 'schedule' || inputs.publish)
+        env:
+          GH_TOKEN: ${{ steps.stats-app.outputs.token }}
+          APP_SLUG: ${{ steps.stats-app.outputs.app-slug }}
+        run: |
+          bot="$APP_SLUG[bot]"
+          bot_id=$(gh api "/users/$bot" --jq .id)
+          git config --local user.name "$bot"
+          git config --local user.email "$bot_id+$bot@users.noreply.github.com"
+          git config --local --add credential.helper ""
+          git config --local --add credential.helper '!gh auth git-credential'
+          bash .github/portfolio/publish_stats.sh "$RUNNER_TEMP/portfolio-pubdev-snapshot.json"
