@@ -30,8 +30,10 @@
       link,
       section: document.getElementById(link.hash.slice(1)),
     })).filter(({ section }) => section);
-    let current = null;
+    let current;
     let nextFrame = null;
+    let fragmentNavigation = true;
+    let clampedSection;
 
     function updateCurrentSection() {
       nextFrame = null;
@@ -43,10 +45,20 @@
       const atEnd = window.scrollY > 0 &&
         root.scrollHeight - window.scrollY - window.innerHeight <= 2;
 
-      // Use the last section that has crossed the reading line. The final section
-      // may never reach that line, even when the visitor scrolls all the way down.
+      if (!atEnd) {
+        clampedSection = undefined;
+      } else if (fragmentNavigation) {
+        // Different fragment links can land at the same position near the bottom.
+        clampedSection = sections.find(({ link, section }) => {
+          if (link.hash !== window.location.hash) return false;
+          const top = section.getBoundingClientRect().top;
+          return top >= stickyBottom - 1 && top < window.innerHeight;
+        });
+      }
+      fragmentNavigation = false;
+
       const next = atEnd
-        ? sections.at(-1)?.link
+        ? (clampedSection ?? sections.at(-1))?.link
         : sections.findLast(({ section }) => section.getBoundingClientRect().top <= sectionLine)?.link;
       if (next === current) return;
       current?.removeAttribute('aria-current');
@@ -58,10 +70,24 @@
       if (nextFrame === null) nextFrame = window.requestAnimationFrame(updateCurrentSection);
     }
 
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    for (const event of ['resize', 'hashchange', 'popstate', 'pageshow']) {
-      window.addEventListener(event, scheduleUpdate);
+    function scheduleFragmentUpdate() {
+      fragmentNavigation = true;
+      scheduleUpdate();
     }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('hashchange', scheduleFragmentUpdate);
+    window.addEventListener('popstate', scheduleFragmentUpdate);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) scheduleUpdate();
+      else scheduleFragmentUpdate();
+    });
+    menu.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (link && link.hash === window.location.hash) scheduleFragmentUpdate();
+    });
     scheduleUpdate();
   }
 
