@@ -46,8 +46,8 @@
   <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png?v=2" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" sizes="180x180" />
-  <link rel="stylesheet" href="style.css?v=8" />
-  <script src="script.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=9" />
+  <script src="script.js?v=6"></script>
 </head>
 
 <body>
@@ -63,7 +63,7 @@
         <span class="theme-toggle__track" aria-hidden="true"></span>
         <span>Dark mode</span>
       </button>
-      <nav class="site-nav" aria-label="Main">
+      <nav class="site-nav" id="section-menu" aria-label="Main" tabindex="-1">
         <ul>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#about">About</a></li>
@@ -230,6 +230,7 @@
           </article>
         </div>
       </section>
+      <p class="section-menu-return"><a class="text-link" href="#section-menu">Back to section menu</a></p>
     </section>
 
     <section id="about" class="section about">
@@ -288,6 +289,7 @@
 
   <footer class="site-footer">
     <p>&copy; <span id="year">2026</span> Muhammad Ridwan</p>
+    <p class="section-menu-return"><a class="text-link" href="#section-menu">Back to section menu</a></p>
   </footer>
 </body>
 

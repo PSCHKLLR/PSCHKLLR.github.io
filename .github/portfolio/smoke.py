@@ -207,6 +207,79 @@ def check_section_navigation(browser, url, artifacts):
             print(f"  Font faces: {layout['fonts']['faces']}; font requests blocked: {len(blocked_fonts)}")
 
 
+def check_return_to_section_menu(browser, url):
+    for width in (320, 390, 640):
+        for javascript in (True, False):
+            page = browser.new_page(
+                viewport={"width": width, "height": 844},
+                java_script_enabled=javascript,
+            )
+            page.goto(url, wait_until="domcontentloaded")
+            menu = page.get_by_role("navigation", name="Main")
+            return_links = page.get_by_role("link", name="Back to section menu")
+            expect(return_links).to_have_count(2)
+            for link in return_links.all():
+                link.scroll_into_view_if_needed()
+                expect(link).to_be_in_viewport()
+                link.focus()
+                page.keyboard.press("Enter")
+                expect(menu).to_be_focused()
+                expect(menu).to_be_in_viewport()
+                page.keyboard.press("Tab")
+                expect(menu.get_by_role("link", name="Projects")).to_be_focused()
+            page.close()
+
+
+def check_current_section(browser, url):
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, color_scheme="light")
+    menu = page.get_by_role("navigation", name="Main")
+    current = menu.locator('[aria-current="location"]')
+
+    page.goto(url + "#projects", wait_until="domcontentloaded")
+    expect(current).to_have_text("Projects")
+    menu.get_by_role("link", name="Skills").click()
+    expect(current).to_have_text("Skills")
+    menu.get_by_role("link", name="Contact").click()
+    expect(current).to_have_text("Contact")
+    page.go_back()
+    expect(current).to_have_text("Skills")
+    page.go_forward()
+    expect(current).to_have_text("Contact")
+
+    page.mouse.move(1, 200)
+    for theme, forced in (("light", "none"), ("dark", "none"), ("dark", "active")):
+        page.emulate_media(color_scheme=theme, forced_colors=forced)
+        expect(page.locator("html")).to_have_attribute("data-theme", theme)
+        expect(current).to_have_css("text-decoration-line", "underline")
+
+    page.evaluate("window.scrollTo(0, 0)")
+    expect(current).to_have_count(0)
+    page.locator("#about").evaluate("(section) => section.scrollIntoView()")
+    expect(current).to_have_text("About")
+    expect(page).to_have_url(url + "#contact")
+    expect(page.get_by_role("link", name="Back to section menu")).to_have_count(0)
+
+    page.set_viewport_size({"width": 1440, "height": 1200})
+    page.goto("about:blank")
+    page.goto(url + "#skills", wait_until="domcontentloaded")
+    page.wait_for_function(
+        "document.documentElement.scrollHeight - window.scrollY - window.innerHeight <= 2"
+    )
+    expect(current).to_have_text("Skills")
+    menu.get_by_role("link", name="Contact").click()
+    expect(current).to_have_text("Contact")
+    page.go_back()
+    expect(current).to_have_text("Skills")
+    page.evaluate("window.scrollTo(0, 0)")
+    expect(current).to_have_count(0)
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    expect(current).to_have_text("Contact")
+    expect(page).to_have_url(url + "#skills")
+    menu.get_by_role("link", name="Skills").click()
+    expect(current).to_have_text("Skills")
+    page.close()
+
+
 def smoke(url, executable, artifacts, expected_html=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
@@ -249,6 +322,8 @@ def smoke(url, executable, artifacts, expected_html=None):
         page.close()
         check_focus_indicators(browser, homepage)
         check_section_navigation(browser, homepage, artifacts)
+        check_return_to_section_menu(browser, homepage)
+        check_current_section(browser, homepage)
         browser.close()
     print(f"Mobile layout, keyboard navigation, and theme persistence passed at {url}")
 
