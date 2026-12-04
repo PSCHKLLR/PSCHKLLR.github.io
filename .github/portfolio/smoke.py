@@ -258,6 +258,25 @@ def check_current_section(browser, url):
     expect(current).to_have_text("About")
     expect(page).to_have_url(url + "#contact")
     expect(page.get_by_role("link", name="Back to section menu")).to_have_count(0)
+
+    page.set_viewport_size({"width": 1440, "height": 1200})
+    page.goto("about:blank")
+    page.goto(url + "#skills", wait_until="domcontentloaded")
+    page.wait_for_function(
+        "document.documentElement.scrollHeight - window.scrollY - window.innerHeight <= 2"
+    )
+    expect(current).to_have_text("Skills")
+    menu.get_by_role("link", name="Contact").click()
+    expect(current).to_have_text("Contact")
+    page.go_back()
+    expect(current).to_have_text("Skills")
+    page.evaluate("window.scrollTo(0, 0)")
+    expect(current).to_have_count(0)
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    expect(current).to_have_text("Contact")
+    expect(page).to_have_url(url + "#skills")
+    menu.get_by_role("link", name="Skills").click()
+    expect(current).to_have_text("Skills")
     page.close()
 
 
