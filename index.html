@@ -125,7 +125,7 @@
             <dl>
               <div><dt>Problem</dt><dd>Flutter apps need UTC timestamps they can evaluate independently of the device’s wall clock.</dd></div>
               <div><dt>My role</dt><dd>I independently maintain and publish the Flutter package.</dd></div>
-              <div><dt>Implementation</dt><dd>I anchored network-derived UTC to a monotonic clock so readings can advance between syncs. Each reading includes its anchor age and estimated uncertainty.</dd></div>
+              <div><dt>Implementation</dt><dd>I anchored network-derived UTC to a monotonic clock so readings can advance between syncs. The <code>read()</code> API returns the anchor age and estimated uncertainty.</dd></div>
               <div><dt>Outcome</dt><dd>The package is published on pub.dev and supports six platforms. Apps can decide whether a reading is fresh enough for their use case.</dd></div>
             </dl>
             <figure>
