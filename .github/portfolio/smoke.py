@@ -70,6 +70,7 @@ def check_section_navigation(browser, url):
     for width, scale in ((320, 1), (640, 2), (1280, 1)):
         page = browser.new_page(viewport={"width": width, "height": 760}, device_scale_factor=scale)
         page.goto(url, wait_until="domcontentloaded")
+        page.evaluate("document.fonts.ready")
         header = page.get_by_role("banner")
         navigation = header.get_by_role("navigation")
         sections = ("Projects", "About", "Skills", "Contact")
@@ -85,10 +86,14 @@ def check_section_navigation(browser, url):
             assert min(box["width"], box["height"]) >= 44, f"{control.inner_text()} touch target is too small"
         switch_box = switch.bounding_box()
         first_link = links[0].bounding_box()
-        if abs(switch_box["y"] - first_link["y"]) < 1:
+        overlap = min(switch_box["y"] + switch_box["height"], first_link["y"] + first_link["height"])
+        overlap -= max(switch_box["y"], first_link["y"])
+        if overlap > min(switch_box["height"], first_link["height"]) / 2:
             assert switch_box["x"] < first_link["x"], "The switch should precede links in the same row"
         else:
-            assert switch_box["y"] < first_link["y"], "The switch should sit above the links"
+            assert switch_box["y"] < first_link["y"], (
+                f"The switch should sit above the links at {width} CSS px: {switch_box}, {first_link}"
+            )
         for control in (page.get_by_role("link", name="Skip to content"),
                         header.get_by_role("link", name="Ridwan"), switch, *links):
             page.keyboard.press("Tab")
