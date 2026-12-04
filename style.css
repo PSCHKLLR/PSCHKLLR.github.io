@@ -390,8 +390,8 @@ main:focus { outline: none; }
 .site-footer { padding: 1.35rem var(--gutter); border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
 
 @media (min-width: 38rem) {
-  .site-header__inner { display: flex; justify-content: space-between; }
-  .site-nav ul { justify-content: center; }
+  .site-header__inner { grid-template-columns: 1fr auto auto; }
+  .site-nav { grid-column: 3; grid-row: 1; }
   .hero__art { min-height: 15rem; }
 }
 
