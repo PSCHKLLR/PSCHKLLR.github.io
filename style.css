@@ -82,8 +82,8 @@ main:focus { outline: none; }
 }
 
 .site-header__inner {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0 1rem;
   padding-block: 0.4rem;
@@ -100,6 +100,7 @@ main:focus { outline: none; }
 
 .wordmark {
   justify-self: start;
+  margin-inline-end: auto;
   gap: 0.65rem;
   font-size: 1.2rem;
   text-decoration: none;
@@ -115,6 +116,7 @@ main:focus { outline: none; }
 
 .site-nav {
   grid-column: 1 / -1;
+  flex-basis: 100%;
   min-width: 0;
 }
 
@@ -362,8 +364,22 @@ main:focus { outline: none; }
   gap: 0.9rem;
 }
 
-.project-grid--archive {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+.project-archive {
+  border-top: 1px solid var(--line);
+}
+
+.project-archive__entry {
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.project-archive__entry > p {
+  max-width: 70ch;
+  color: var(--muted);
 }
 
 .project {
@@ -375,20 +391,27 @@ main:focus { outline: none; }
 }
 
 .case-study {
-  width: 100%;
-  margin-top: 0.5rem;
-  border-top: 1px solid var(--line);
+  min-width: 0;
+  max-width: 70ch;
+  margin-top: 0.35rem;
 }
 
 .case-study summary {
+  width: fit-content;
+  max-width: 100%;
   min-height: 44px;
-  padding-block: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.55rem;
   color: var(--accent);
   font-weight: 650;
   cursor: pointer;
 }
 
-.case-study dl { display: grid; gap: 0.65rem; margin: 0.25rem 0 1rem; }
+.case-study summary:hover { background: var(--surface-alt); }
+.featured .case-study { margin-top: 1rem; }
+.featured__links { gap: 0 1rem; margin-top: 0.35rem; }
+.case-study dl { display: grid; gap: 0.65rem; margin: 0.75rem 0 1rem; }
 .case-study dt, .case-study figcaption { font-weight: 650; }
 .case-study dd { margin: 0; color: var(--muted); }
 .case-study figure { margin: 0 0 0.5rem; }
@@ -424,8 +447,20 @@ main:focus { outline: none; }
 .contact .section__body { display: flex; flex-wrap: wrap; gap: 0 2rem; overflow-wrap: anywhere; }
 .site-footer { padding: 1.35rem var(--gutter); border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
 
+@media (width < 38rem) {
+  .hero { gap: 1rem; padding-block: 1.75rem 0; }
+  .hero h1 {
+    font-size: clamp(2.35rem, 9vw, 3.25rem);
+    letter-spacing: -0.04em;
+  }
+  .hero__art { height: 4rem; }
+  .trace { align-self: center; }
+  #projects { padding-top: 1.5rem; }
+}
+
 @media (min-width: 38rem) {
   .site-header__inner {
+    display: grid;
     grid-template-columns: 1fr auto auto;
     align-items: start;
   }

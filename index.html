@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <script src="script.js?v=5"></script>
 </head>
 
@@ -114,14 +114,10 @@
         <div class="featured__intro">
           <p class="status">Maintained</p>
           <h3 id="featured-title">flutter_true_time</h3>
-          <p>A Flutter package for reliable UTC timestamps. It syncs with network time servers and uses a monotonic clock
-            to keep time independent of the device clock. Apps can check how fresh and uncertain each reading is.</p>
-          <div class="actions">
-            <a class="project__link" href="https://pub.dev/packages/flutter_true_time">View on pub.dev</a>
-            <a class="project__link" href="https://github.com/PSCHKLLR/flutter_true_time">View source on GitHub</a>
-          </div>
+          <p>A Flutter package for reliable UTC timestamps. A monotonic clock keeps network-synced
+            time advancing between syncs, even when the device clock changes.</p>
           <details class="case-study">
-            <summary>flutter_true_time case study</summary>
+            <summary>Read the flutter_true_time case study</summary>
             <dl>
               <div><dt>Problem</dt><dd>Flutter apps need UTC timestamps they can evaluate independently of the device’s wall clock.</dd></div>
               <div><dt>My role</dt><dd>I independently maintain and publish the Flutter package.</dd></div>
@@ -137,6 +133,10 @@
               </ol>
             </figure>
           </details>
+          <div class="actions featured__links">
+            <a class="project__link" href="https://pub.dev/packages/flutter_true_time">View on pub.dev</a>
+            <a class="project__link" href="https://github.com/PSCHKLLR/flutter_true_time">View source on GitHub</a>
+          </div>
         </div>
         <div class="featured__evidence">
           <!-- Update the score, rolling download count, and snapshot date together. -->
@@ -189,12 +189,12 @@
 
       <section class="project-group" aria-labelledby="more-title">
         <h3 id="more-title">More projects</h3>
-        <div class="project-grid project-grid--archive">
-          <article class="project">
+        <div class="project-archive">
+          <article class="project-archive__entry">
             <h4>SmartLab IoT System</h4>
             <p>A real-time IoT system for a mechanical lab.</p>
             <details class="case-study">
-              <summary>SmartLab IoT System case study</summary>
+              <summary>Read the SmartLab IoT System case study</summary>
               <dl>
                 <div><dt>Problem</dt><dd>Connect embedded hardware to a real-time application for a mechanical lab.</dd></div>
                 <div><dt>My role</dt><dd>I built the lab system using an ESP32, Raspberry Pi, and Firebase.</dd></div>
@@ -212,31 +212,24 @@
             </details>
           </article>
 
-          <article class="project">
+          <article class="project-archive__entry">
             <h4>E-Learning System</h4>
-            <p>Designed and developed an E-Learning platform using ASP.NET, with user authentication, course management
-              and a structured relational database for efficient data handling.</p>
+            <p>An ASP.NET learning platform with user accounts, course management, and a relational database.</p>
           </article>
 
-          <article class="project">
+          <article class="project-archive__entry">
             <h4>Bookstore System Web Application</h4>
-            <p>Developed a Bookstore Management web application using PHP and MySQL to handle book inventory, customer
-              orders and payment processing. It includes user authentication, book search and filtering, a shopping cart,
-              and an admin panel for managing books, categories and sales reports. The layout is responsive and database
-              access is built to be secure.</p>
+            <p>A PHP and MySQL storefront with book search, checkout, and an inventory and sales dashboard.</p>
           </article>
 
-          <article class="project">
+          <article class="project-archive__entry">
             <h4>Movie Recommender</h4>
             <p>Implemented user-based collaborative filtering using the MovieLens dataset.</p>
           </article>
 
-          <article class="project">
+          <article class="project-archive__entry">
             <h4>Printing Shop Management System</h4>
-            <p>Designed and implemented a command-line Printing Shop Management System in 8086 Assembly. Users enter
-              customer orders, choose print types and quantities, calculate costs and generate basic receipts. The
-              project focused on memory usage and control flow, and built a working understanding of registers, loops
-              and conditional branching.</p>
+            <p>A command-line tool in 8086 Assembly that prices print orders and generates receipts.</p>
             <a class="project__link" href="https://github.com/PSCHKLLR/8086-PrintingShop">View Printing Shop source on GitHub</a>
           </article>
         </div>
