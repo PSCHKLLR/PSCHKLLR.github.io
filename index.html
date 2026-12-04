@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <script src="script.js?v=5"></script>
 </head>
 
@@ -120,6 +120,23 @@
             <a class="project__link" href="https://pub.dev/packages/flutter_true_time">View on pub.dev</a>
             <a class="project__link" href="https://github.com/PSCHKLLR/flutter_true_time">View source on GitHub</a>
           </div>
+          <details class="case-study">
+            <summary>flutter_true_time case study</summary>
+            <dl>
+              <div><dt>Problem</dt><dd>Flutter apps need UTC timestamps they can evaluate independently of the device’s wall clock.</dd></div>
+              <div><dt>My role</dt><dd>I independently maintain and publish the Flutter package.</dd></div>
+              <div><dt>Implementation</dt><dd>I anchored network-derived UTC to a monotonic clock so readings can advance between syncs. Each reading includes its anchor age and estimated uncertainty.</dd></div>
+              <div><dt>Outcome</dt><dd>The package is published on pub.dev and supports six platforms. Apps can decide whether a reading is fresh enough for their use case.</dd></div>
+            </dl>
+            <figure>
+              <figcaption>How a reading is produced</figcaption>
+              <ol>
+                <li>Sync with network time sources</li>
+                <li>Anchor UTC to a monotonic clock</li>
+                <li>Return UTC, anchor age, and uncertainty</li>
+              </ol>
+            </figure>
+          </details>
         </div>
         <div class="featured__evidence">
           <!-- Update the score, rolling download count, and snapshot date together. -->
@@ -175,8 +192,24 @@
         <div class="project-grid project-grid--archive">
           <article class="project">
             <h4>SmartLab IoT System</h4>
-            <p>Built a real-time Internet of Things smart system for a mechanical lab, using an ESP32 and Raspberry Pi
-              integrated with Firebase.</p>
+            <p>A real-time IoT system for a mechanical lab.</p>
+            <details class="case-study">
+              <summary>SmartLab IoT System case study</summary>
+              <dl>
+                <div><dt>Problem</dt><dd>Connect embedded hardware to a real-time application for a mechanical lab.</dd></div>
+                <div><dt>My role</dt><dd>I built the lab system using an ESP32, Raspberry Pi, and Firebase.</dd></div>
+                <div><dt>Implementation</dt><dd>I integrated the ESP32 and Raspberry Pi with Firebase for real-time data exchange.</dd></div>
+                <div><dt>Outcome</dt><dd>The project delivered a working IoT system and gave me hands-on experience integrating device-side and cloud components.</dd></div>
+              </dl>
+              <figure>
+                <figcaption>System components</figcaption>
+                <ul>
+                  <li>ESP32 microcontroller</li>
+                  <li>Raspberry Pi computer</li>
+                  <li>Firebase backend</li>
+                </ul>
+              </figure>
+            </details>
           </article>
 
           <article class="project">

@@ -374,6 +374,41 @@ main:focus { outline: none; }
   padding: clamp(1.1rem, 3vw, 1.6rem);
 }
 
+.case-study {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.case-study summary {
+  min-height: 44px;
+  padding-block: 0.65rem;
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.case-study dl { display: grid; gap: 0.65rem; margin: 0.25rem 0 1rem; }
+.case-study dt, .case-study figcaption { font-weight: 650; }
+.case-study dd { margin: 0; color: var(--muted); }
+.case-study figure { margin: 0 0 0.5rem; }
+
+.case-study ol, .case-study ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style-position: inside;
+}
+
+.case-study li {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface-alt);
+  font-size: 0.875rem;
+}
+
 .project__link, .text-link {
   min-height: 44px;
   display: inline-flex;
