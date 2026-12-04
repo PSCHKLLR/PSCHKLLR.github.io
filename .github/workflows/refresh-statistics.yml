@@ -50,6 +50,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check publishing configuration
+        if: steps.snapshot.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
         env:
           APP_CLIENT_ID: ${{ vars.PORTFOLIO_STATS_APP_CLIENT_ID }}
           APP_PRIVATE_KEY: ${{ secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY }}
