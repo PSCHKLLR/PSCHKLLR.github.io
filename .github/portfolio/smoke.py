@@ -66,6 +66,62 @@ def check_focus_indicators(browser, url):
             page.close()
 
 
+def check_section_navigation(browser, url):
+    for width, scale in ((320, 1), (640, 2), (1280, 1)):
+        page = browser.new_page(viewport={"width": width, "height": 760}, device_scale_factor=scale)
+        page.goto(url, wait_until="domcontentloaded")
+        header = page.get_by_role("banner")
+        navigation = header.get_by_role("navigation")
+        sections = ("Projects", "About", "Skills", "Contact")
+        links = [navigation.get_by_role("link", name=section, exact=True) for section in sections]
+        switch = header.get_by_role("switch", name="Dark mode")
+
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (
+            f"Navigation must fit at {width} CSS px"
+        )
+        for control in (switch, *links):
+            box = control.bounding_box()
+            assert box, f"{control.inner_text()} must be visible"
+            assert min(box["width"], box["height"]) >= 44, f"{control.inner_text()} touch target is too small"
+        switch_box = switch.bounding_box()
+        first_link = links[0].bounding_box()
+        if abs(switch_box["y"] - first_link["y"]) < 1:
+            assert switch_box["x"] < first_link["x"], "The switch should precede links in the same row"
+        else:
+            assert switch_box["y"] < first_link["y"], "The switch should sit above the links"
+        for control in (page.get_by_role("link", name="Skip to content"),
+                        header.get_by_role("link", name="Ridwan"), switch, *links):
+            page.keyboard.press("Tab")
+            expect(control, f"Unexpected tab order at {width} CSS px").to_be_focused()
+
+        sticky = header.evaluate("(el) => getComputedStyle(el).position === 'sticky'")
+        for name, link in zip(sections, links):
+            destination = f"{url}#{name.lower()}"
+            heading = page.get_by_role("heading", name=name, exact=True)
+            link.click()
+            expect(page).to_have_url(destination)
+            expect(heading).to_be_in_viewport()
+            if sticky:
+                assert heading.bounding_box()["y"] >= header.bounding_box()["height"]
+
+        page.goto("about:blank")
+        page.goto(f"{url}#projects", wait_until="domcontentloaded")
+        projects = page.get_by_role("heading", name="Projects", exact=True)
+        expect(projects).to_be_in_viewport()
+        if sticky:
+            assert projects.bounding_box()["y"] >= header.bounding_box()["height"]
+            page.goto(url, wait_until="domcontentloaded")
+            links[-1].focus()
+            action = page.get_by_role("link", name="Explore projects")
+            action.evaluate("(el) => scrollBy(0, el.getBoundingClientRect().top - 3)")
+            assert action.bounding_box()["y"] < header.bounding_box()["height"]
+            page.keyboard.press("Tab")
+            expect(action).to_be_focused()
+            assert action.bounding_box()["y"] >= header.bounding_box()["height"]
+        page.close()
+        print(f"Section navigation passed at {width} CSS px (device scale {scale})")
+
+
 def smoke(url, executable, expected_html=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
@@ -107,6 +163,7 @@ def smoke(url, executable, expected_html=None):
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.close()
         check_focus_indicators(browser, homepage)
+        check_section_navigation(browser, homepage)
         browser.close()
     print(f"Mobile layout, keyboard navigation, and theme persistence passed at {url}")
 
