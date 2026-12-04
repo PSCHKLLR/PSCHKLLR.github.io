@@ -14,6 +14,8 @@ def check_focus_indicators(browser, url):
         for forced_colors in ("none", "active"):
             page = browser.new_page(color_scheme=theme, forced_colors=forced_colors)
             page.goto(url, wait_until="domcontentloaded")
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            assert page.evaluate("(mode) => matchMedia(`(forced-colors: ${mode})`).matches", forced_colors)
             page.keyboard.press("Tab")
             controls = (
                 page.get_by_role("link", name="Skip to content"),
@@ -23,6 +25,7 @@ def check_focus_indicators(browser, url):
             for control in controls:
                 control.focus()
                 expect(control).to_be_focused()
+                expect(control).to_be_in_viewport()
                 contrast = control.evaluate("""(element) => {
                     const outline = getComputedStyle(element);
                     if (!element.matches(':focus-visible') || outline.outlineStyle === 'none' ||
