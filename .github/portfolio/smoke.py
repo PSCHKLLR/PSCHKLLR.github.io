@@ -3,10 +3,12 @@
 import argparse
 import functools
 import http.server
+import json
+import sys
 import threading
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 
 def check_focus_indicators(browser, url):
@@ -66,68 +68,146 @@ def check_focus_indicators(browser, url):
             page.close()
 
 
-def check_section_navigation(browser, url):
-    for width, scale in ((320, 1), (640, 2), (1280, 1)):
-        page = browser.new_page(viewport={"width": width, "height": 760}, device_scale_factor=scale)
-        page.goto(url, wait_until="domcontentloaded")
-        page.evaluate("document.fonts.ready")
-        header = page.get_by_role("banner")
-        navigation = header.get_by_role("navigation")
-        sections = ("Projects", "About", "Skills", "Contact")
-        links = [navigation.get_by_role("link", name=section, exact=True) for section in sections]
-        switch = header.get_by_role("switch", name="Dark mode")
+def read_navigation_layout(header):
+    return header.evaluate("""async (header) => {
+        await document.fonts.ready;
+        const rect = (element) => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return { x, y, width, height };
+        };
+        return {
+            viewport: { width: innerWidth, height: innerHeight, scale: devicePixelRatio },
+            scrollWidth: document.documentElement.scrollWidth,
+            sticky: getComputedStyle(header).position === 'sticky',
+            fonts: {
+                status: document.fonts.status,
+                faces: Array.from(document.fonts, ({ family, status }) => ({ family, status })),
+            },
+            header: rect(header),
+            switch: rect(header.querySelector('[role="switch"]')),
+            links: Array.from(header.querySelectorAll('nav a'), rect),
+        };
+    }""")
 
-        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (
-            f"Navigation must fit at {width} CSS px"
-        )
-        for control in (switch, *links):
-            box = control.bounding_box()
-            assert box, f"{control.inner_text()} must be visible"
-            assert min(box["width"], box["height"]) >= 44, f"{control.inner_text()} touch target is too small"
-        switch_box = switch.bounding_box()
-        first_link = links[0].bounding_box()
-        overlap = min(switch_box["y"] + switch_box["height"], first_link["y"] + first_link["height"])
+
+def check_navigation_page(page, url, layout, expected_row):
+    header = page.get_by_role("banner")
+    navigation = header.get_by_role("navigation")
+    sections = ("Projects", "About", "Skills", "Contact")
+    links = [navigation.get_by_role("link", name=section, exact=True) for section in sections]
+    switch = header.get_by_role("switch", name="Dark mode")
+
+    width = layout["viewport"]["width"]
+    assert layout["scrollWidth"] <= width, f"Navigation must fit at {width} CSS px"
+    switch_box = layout["switch"]
+    first_link = layout["links"][0]
+    for label, box in zip(("Dark mode", *sections), (switch_box, *layout["links"]), strict=True):
+        assert min(box["width"], box["height"]) >= 44, f"{label} touch target is too small"
+
+    switch_bottom = switch_box["y"] + switch_box["height"]
+    if expected_row == "stacked":
+        assert switch_bottom <= first_link["y"] + 1, "The switch should sit above the links"
+    else:
+        overlap = min(switch_bottom, first_link["y"] + first_link["height"])
         overlap -= max(switch_box["y"], first_link["y"])
-        if overlap > min(switch_box["height"], first_link["height"]) / 2:
-            assert switch_box["x"] < first_link["x"], "The switch should precede links in the same row"
-        else:
-            assert switch_box["y"] < first_link["y"], (
-                f"The switch should sit above the links at {width} CSS px: {switch_box}, {first_link}"
-            )
-        for control in (page.get_by_role("link", name="Skip to content"),
-                        header.get_by_role("link", name="Ridwan"), switch, *links):
-            page.keyboard.press("Tab")
-            expect(control, f"Unexpected tab order at {width} CSS px").to_be_focused()
+        assert overlap > min(switch_box["height"], first_link["height"]) / 2, (
+            "The switch and first link should share a row"
+        )
+        assert switch_box["x"] + switch_box["width"] <= first_link["x"] + 1, (
+            "The switch should precede links in the same row"
+        )
 
-        sticky = header.evaluate("(el) => getComputedStyle(el).position === 'sticky'")
-        for name, link in zip(sections, links):
-            destination = f"{url}#{name.lower()}"
-            heading = page.get_by_role("heading", name=name, exact=True)
-            link.click()
-            expect(page).to_have_url(destination)
-            expect(heading).to_be_in_viewport()
-            if sticky:
-                assert heading.bounding_box()["y"] >= header.bounding_box()["height"]
+    for control in (page.get_by_role("link", name="Skip to content"),
+                    header.get_by_role("link", name="Ridwan"), switch, *links):
+        page.keyboard.press("Tab")
+        expect(control, f"Unexpected tab order at {width} CSS px").to_be_focused()
 
-        page.goto("about:blank")
-        page.goto(f"{url}#projects", wait_until="domcontentloaded")
-        projects = page.get_by_role("heading", name="Projects", exact=True)
-        expect(projects).to_be_in_viewport()
+    sticky = layout["sticky"]
+    for name, link in zip(sections, links):
+        destination = f"{url}#{name.lower()}"
+        heading = page.get_by_role("heading", name=name, exact=True)
+        link.click()
+        expect(page).to_have_url(destination)
+        expect(heading).to_be_in_viewport()
         if sticky:
-            assert projects.bounding_box()["y"] >= header.bounding_box()["height"]
+            assert heading.bounding_box()["y"] >= header.bounding_box()["height"]
+
+    page.goto("about:blank")
+    page.goto(f"{url}#projects", wait_until="domcontentloaded")
+    projects = page.get_by_role("heading", name="Projects", exact=True)
+    expect(projects).to_be_in_viewport()
+    if sticky:
+        assert projects.bounding_box()["y"] >= header.bounding_box()["height"]
+        page.goto(url, wait_until="domcontentloaded")
+        links[-1].focus()
+        action = page.get_by_role("link", name="Explore projects")
+        action.evaluate("(el) => scrollBy(0, el.getBoundingClientRect().top - 3)")
+        assert action.bounding_box()["y"] < header.bounding_box()["height"]
+        page.keyboard.press("Tab")
+        expect(action).to_be_focused()
+        assert action.bounding_box()["y"] >= header.bounding_box()["height"]
+
+
+def check_section_navigation(browser, url, artifacts):
+    cases = (
+        (320, 1, "stacked", False),
+        (600, 2, "stacked", False),
+        (640, 2, "same row", False),
+        (640, 2, "same row", True),
+        (1280, 1, "same row", False),
+    )
+    for width, scale, row, fallback in cases:
+        page = browser.new_page(viewport={"width": width, "height": 760}, device_scale_factor=scale)
+        font_mode = "fallback" if fallback else "normal"
+        blocked_fonts = []
+
+        def route_fallback_request(route):
+            if route.request.resource_type == "font":
+                blocked_fonts.append(route.request.url)
+                route.abort()
+            else:
+                route.continue_()
+
+        if fallback:
+            # Match resource type so locally hosted fonts are also covered if the URL changes.
+            page.route("**/*", route_fallback_request)
+
+        layout = None
+        try:
             page.goto(url, wait_until="domcontentloaded")
-            links[-1].focus()
-            action = page.get_by_role("link", name="Explore projects")
-            action.evaluate("(el) => scrollBy(0, el.getBoundingClientRect().top - 3)")
-            assert action.bounding_box()["y"] < header.bounding_box()["height"]
-            page.keyboard.press("Tab")
-            expect(action).to_be_focused()
-            assert action.bounding_box()["y"] >= header.bounding_box()["height"]
-        page.close()
-        print(f"Section navigation passed at {width} CSS px (device scale {scale})")
+            header = page.get_by_role("banner")
+            expect(header.get_by_role("switch", name="Dark mode")).to_be_visible()
+            layout = read_navigation_layout(header)
+            if fallback:
+                assert all(face["status"] != "loaded" for face in layout["fonts"]["faces"]), (
+                    "The fallback case should run without downloaded fonts"
+                )
+            check_navigation_page(page, url, layout, row)
+        except (AssertionError, Error):
+            print(json.dumps({
+                "viewport": page.viewport_size,
+                "device_scale": scale,
+                "browser_version": browser.version,
+                "font_mode": font_mode,
+                "blocked_fonts": blocked_fonts,
+                "initial_layout": layout,
+            }, indent=2), file=sys.stderr, flush=True)
+            screenshot = artifacts / f"navigation-{width}px-{scale}x-{font_mode}.png"
+            try:
+                artifacts.mkdir(parents=True, exist_ok=True)
+                page.screenshot(path=screenshot, timeout=5000)
+                print(f"Captured navigation failure at {screenshot}", file=sys.stderr)
+            except (Error, OSError) as error:
+                print(f"Could not capture navigation failure: {error}", file=sys.stderr)
+            raise
+        finally:
+            page.close()
+        print(f"Section navigation passed at {width} CSS px (device scale {scale}, {row}, {font_mode} fonts)")
+        if width == 640:
+            print(f"  Font faces: {layout['fonts']['faces']}; font requests blocked: {len(blocked_fonts)}")
 
 
-def smoke(url, executable, expected_html=None):
+def smoke(url, executable, artifacts, expected_html=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
         page = browser.new_page(
@@ -168,7 +248,7 @@ def smoke(url, executable, expected_html=None):
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.close()
         check_focus_indicators(browser, homepage)
-        check_section_navigation(browser, homepage)
+        check_section_navigation(browser, homepage, artifacts)
         browser.close()
     print(f"Mobile layout, keyboard navigation, and theme persistence passed at {url}")
 
@@ -178,12 +258,14 @@ if __name__ == "__main__":
     parser.add_argument("--url", help="The deployed homepage URL")
     parser.add_argument("--expected-html", type=Path, help="Require the response to match this file")
     parser.add_argument("--chromium", help="Use an installed Chromium binary")
+    parser.add_argument("--artifacts", type=Path, default=Path("smoke-artifacts"),
+                        help="Directory for navigation failure screenshots")
     args = parser.parse_args()
     if args.url:
-        smoke(args.url, args.chromium, args.expected_html)
+        smoke(args.url, args.chromium, args.artifacts, args.expected_html)
     else:
         root = Path(__file__).resolve().parents[2]
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
-            smoke(f"http://127.0.0.1:{server.server_port}/", args.chromium)
+            smoke(f"http://127.0.0.1:{server.server_port}/", args.chromium, args.artifacts)

@@ -32,9 +32,18 @@ jobs:
           python -m unittest discover -s .github/portfolio
           python .github/portfolio/validate.py --project-links
       - name: Smoke-test the pull request
+        id: smoke
         run: |
           browser=$(command -v google-chrome)
           python .github/portfolio/smoke.py --chromium "$browser"
+      - name: Upload navigation failure screenshot
+        if: failure() && steps.smoke.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: navigation-failure-pr
+          path: smoke-artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 3
 
   production:
     if: github.event_name == 'push'
@@ -73,7 +82,16 @@ jobs:
           echo "::error::Timed out waiting for GitHub Pages to deploy $GITHUB_SHA"
           exit 1
       - name: Smoke-test the live homepage
+        id: smoke
         run: |
           browser=$(command -v google-chrome)
           python .github/portfolio/smoke.py --chromium "$browser" \
             --url "https://pschkllr.github.io/?revision=$GITHUB_SHA" --expected-html index.html
+      - name: Upload navigation failure screenshot
+        if: failure() && steps.smoke.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: navigation-failure-production
+          path: smoke-artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 3
