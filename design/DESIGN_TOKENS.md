@@ -1,6 +1,6 @@
 # Design tokens
 
-**Status — Proposed.** These tables describe values in the current Astro review branch. Each shared token retains its CSS name. Component-local values remain identified by their owners. Change the executable declaration and its entry here together after approval.
+These tables describe values in the Astro implementation under visual review. Each shared token retains its CSS name. Component-local values remain identified by their owners. Change the executable declaration and its entry here together after approval.
 
 ## Colour
 

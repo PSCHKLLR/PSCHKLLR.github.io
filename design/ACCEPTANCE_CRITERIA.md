@@ -1,6 +1,6 @@
 # Design acceptance criteria
 
-**Status — Proposed for owner review.** Apply these criteria to the candidate commit. Verify the unchanged production checks separately when preparing a release.
+Apply these criteria to the candidate commit. Verify the production checks separately when preparing a release.
 
 ## Layout and responsive behavior
 
@@ -37,3 +37,5 @@ npm --prefix _astro run build
 npm --prefix _astro test
 python3 .github/portfolio/theme_smoke.py --chromium /path/to/chromium
 ```
+
+Pull request CI saves the captures and manifest in its `portfolio-design-review` artifact. For a local capture, add `--screenshots /path/to/review-folder --revision "$(git rev-parse HEAD)"` to the browser smoke command.

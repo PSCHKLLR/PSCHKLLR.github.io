@@ -1,6 +1,6 @@
 # Portfolio and documentation design specification
 
-**Status — Proposed for owner approval.** The owner-supplied desktop images and written requirements establish the direction described here. Fine-grained preview values and the unresolved decisions below remain subject to review. See the [reference inventory](references/README.md).
+**Status — Approved for implementation.** The owner authorized implementation in the design review chat. The owner-supplied desktop images establish the direction. The rendered layouts and the decisions below await visual acceptance. See the [reference inventory](references/README.md).
 
 ## Visual direction
 
@@ -43,4 +43,4 @@ Use the existing automated pub.dev refresh and its saved snapshot. Show compact 
 | Statistics layout | Approve the proposed compact row and detailed grid. The requirements specify placement and provenance while a dedicated image is pending. |
 | Dark rendering and control details | Approve the exact appearance of both dark layouts and the responsive placement and styling of theme and search controls. The requested palette and behavior are already specified. |
 
-Use the [acceptance criteria](ACCEPTANCE_CRITERIA.md) to record evidence. Continue the redesign only after the repository owner approves this specification.
+Use the [acceptance criteria](ACCEPTANCE_CRITERIA.md) to record evidence and obtain visual acceptance before closing #48 or #49.
