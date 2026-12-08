@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+
+const repository = new URL('../../', import.meta.url);
+const dist = new URL('../dist/', import.meta.url);
+
+test('the standalone home and custom 404 preserve the existing markup', async () => {
+  for (const file of ['index.html', '404.html']) {
+    const original = await readFile(new URL(file, repository), 'utf8');
+    const built = await readFile(new URL(file, dist), 'utf8');
+    assert.equal(built.trim(), original.trim(), file);
+  }
+});
+
+test('the documentation directory has Starlight chrome and links back to the portfolio', async () => {
+  const docs = await readFile(new URL('docs/index.html', dist), 'utf8');
+  assert.match(docs, /<h1[^>]*>Project directory<\/h1>/);
+  assert.ok(docs.includes('popovertarget="starlight__sidebar"'), 'Starlight sidebar toggle');
+  assert.match(docs, /href="\/#projects"/);
+  assert.match(docs, /href="\/favicon\.svg"/);
+  await readFile(new URL('pagefind/pagefind.js', dist));
+});
+
+test('public assets retain their URLs and bytes', async () => {
+  for (const asset of [
+    'apple-touch-icon.png',
+    'favicon-32.png',
+    'favicon.svg',
+    'fonts/OFL.txt',
+    'fonts/space-grotesk-latin.woff2',
+    'script.js',
+    'social-preview.png',
+    'style.css',
+  ]) {
+    const original = await readFile(new URL(asset, repository));
+    const built = await readFile(new URL(asset, dist));
+    assert.deepEqual(built, original, asset);
+  }
+});
