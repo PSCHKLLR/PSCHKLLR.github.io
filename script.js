@@ -7,7 +7,7 @@
 
   function readPreference() {
     try {
-      const value = localStorage.getItem('theme');
+      const value = localStorage.getItem('theme') ?? localStorage.getItem('starlight-theme');
       return value === 'light' || value === 'dark' ? value : 'system';
     } catch {
       return 'system';
@@ -106,6 +106,7 @@
     function setPreference(value) {
       preference = value;
       try {
+        localStorage.removeItem('starlight-theme');
         if (value === 'system') localStorage.removeItem('theme');
         else localStorage.setItem('theme', value);
       } catch {
@@ -133,7 +134,7 @@
 
     systemTheme.addEventListener('change', updateControls);
     window.addEventListener('storage', (event) => {
-      if (event.key === 'theme' || event.key === null) syncPreference();
+      if (event.key === 'theme' || event.key === 'starlight-theme' || event.key === null) syncPreference();
     });
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) syncPreference();
