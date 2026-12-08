@@ -1,0 +1,30 @@
+:root,
+::backdrop {
+  --sl-font: var(--type-sans);
+  --sl-font-mono: var(--type-mono);
+  --sl-text-body: var(--type-body);
+  --sl-text-sm: var(--type-small);
+  --sl-text-h1: var(--type-title);
+  --sl-text-h2: var(--type-heading);
+  --sl-content-gap-y: var(--space-4);
+  --sl-color-white: var(--color-text);
+  --sl-color-gray-2: var(--color-text);
+  --sl-color-gray-3: var(--color-text-muted);
+  --sl-color-gray-4: var(--color-control-border);
+  --sl-color-gray-5: var(--color-border);
+  --sl-color-gray-6: var(--color-surface-alt);
+  --sl-color-black: var(--color-background);
+  --sl-color-accent: var(--color-accent);
+  --sl-color-accent-high: var(--color-accent);
+  --sl-color-accent-low: var(--color-accent-surface);
+  --sl-color-text: var(--color-text);
+  --sl-color-text-accent: var(--color-accent);
+  --sl-color-text-invert: var(--color-on-accent);
+  --sl-color-bg: var(--color-background);
+  --sl-color-bg-nav: var(--color-surface);
+  --sl-color-bg-sidebar: var(--color-surface);
+  --sl-color-bg-inline-code: var(--color-surface-alt);
+  --sl-color-bg-accent: var(--color-accent);
+  --sl-color-hairline: var(--color-border);
+  --sl-color-hairline-light: var(--color-border);
+}

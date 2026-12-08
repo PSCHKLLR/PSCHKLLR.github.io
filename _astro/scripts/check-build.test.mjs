@@ -5,11 +5,14 @@ import { test } from 'node:test';
 const repository = new URL('../../', import.meta.url);
 const dist = new URL('../dist/', import.meta.url);
 
-test('the standalone home and custom 404 preserve the existing markup', async () => {
+test('the standalone home and custom 404 preserve public content and metadata', async () => {
   for (const file of ['index.html', '404.html']) {
     const original = await readFile(new URL(file, repository), 'utf8');
     const built = await readFile(new URL(file, dist), 'utf8');
-    assert.equal(built.trim(), original.trim(), file);
+    assert.ok(built.includes('<link rel="stylesheet" href="/theme.css" />'), file);
+    assert.equal(built.match(/src="\/?script\.js[^"]*"/g)?.length, 1, file);
+    const protectedMarkup = original.matchAll(/<title>[^<]+<\/title>|<link rel="canonical"[^>]+>|<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]+>|id="(?:main|projects|about|skills|contact|pubdev-[^"]+)"/g);
+    for (const [markup] of protectedMarkup) assert.ok(built.includes(markup), markup);
   }
 });
 
@@ -19,6 +22,7 @@ test('the documentation directory has Starlight chrome and links back to the por
   assert.ok(docs.includes('popovertarget="starlight__sidebar"'), 'Starlight sidebar toggle');
   assert.match(docs, /href="\/#projects"/);
   assert.match(docs, /href="\/favicon\.svg"/);
+  assert.ok(docs.includes('<link rel="stylesheet" href="/theme.css" />'));
   await readFile(new URL('pagefind/pagefind.js', dist));
 });
 
@@ -36,5 +40,19 @@ test('public assets retain their URLs and bytes', async () => {
     const original = await readFile(new URL(asset, repository));
     const built = await readFile(new URL(asset, dist));
     assert.deepEqual(built, original, asset);
+  }
+});
+
+test('shared styles and licensed fonts are present in the build', async () => {
+  for (const asset of [
+    'fonts/Geist-OFL.txt',
+    'fonts/Geist-Variable.woff2',
+    'fonts/GeistMono-Variable.woff2',
+    'portfolio.css',
+    'theme.css',
+  ]) {
+    const source = await readFile(new URL(`../assets/${asset}`, import.meta.url));
+    const built = await readFile(new URL(asset, dist));
+    assert.deepEqual(built, source, asset);
   }
 });

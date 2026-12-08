@@ -33,6 +33,14 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm test
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/portfolio/requirements.txt
+      - run: python -m pip install -r ../.github/portfolio/requirements.txt
+      - name: Check shared theme in Chromium
+        run: python ../.github/portfolio/theme_smoke.py --chromium "$(command -v google-chrome)"
 
   validate:
     if: github.event_name == 'pull_request'
