@@ -1,6 +1,6 @@
 # Component definitions
 
-**Status — Proposed.** Measurements describe the review implementation. Read the [token register](DESIGN_TOKENS.md) for exact shared colors, type, spacing, radius, and breakpoints. Use native links, buttons, disclosure, and selection controls for their respective actions.
+Measurements describe the implementation under visual review. Read the [token register](DESIGN_TOKENS.md) for exact shared colors, type, spacing, radius, and breakpoints. Use native links, buttons, disclosure, and selection controls for their respective actions.
 
 | Component | Anatomy and sizing | States and responsive behavior |
 | --- | --- | --- |
