@@ -70,7 +70,7 @@ def smoke(origin, executable):
             else None,
         )
 
-        for page, route in ((portfolio, "/"), (docs, "/docs/")):
+        for page, route in ((portfolio, "/"), (docs, "/docs/flutter_true_time/")):
             page.goto(origin + route)
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             expect(page.get_by_role("combobox", name="Theme")).to_have_value("system")
@@ -102,7 +102,7 @@ def smoke(origin, executable):
         mobile = context.new_page()
         mobile.set_viewport_size({"width": 320, "height": 760})
         mobile.route("**/fonts/*.woff2", lambda route: route.abort())
-        for route in ("/", "/docs/"):
+        for route in ("/", "/docs/flutter_true_time/"):
             mobile.goto(origin + route)
             expect(mobile.locator("h1")).to_be_visible()
             assert mobile.evaluate("""async () => {
@@ -110,7 +110,7 @@ def smoke(origin, executable):
               return document.documentElement.scrollWidth <= innerWidth;
             }"""), route
         mobile.get_by_role("button", name="Menu", exact=True).click()
-        expect(mobile.get_by_role("combobox", name="Theme")).to_be_visible()
+        expect(mobile.get_by_role("link", name="Installation", exact=True)).to_be_visible()
         assert not external_fonts, external_fonts
         browser.close()
 

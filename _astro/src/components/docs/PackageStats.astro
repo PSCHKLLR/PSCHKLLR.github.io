@@ -1,0 +1,10 @@
+---
+import { packageStats as stats } from '../../data/package-stats';
+---
+
+<dl class="package-stats">
+  <div><dt>pub.dev points</dt><dd>{stats.score} / {stats.maxScore}</dd></div>
+  <div><dt>Downloads in 30 days</dt><dd>{stats.downloads}</dd></div>
+  <div><dt>Supported platforms</dt><dd>{stats.platforms}</dd></div>
+</dl>
+<p>Snapshot from <time datetime={stats.date}>{stats.dateLabel}</time>. <a href="https://pub.dev/packages/flutter_true_time/score">View the score on pub.dev</a>.</p>

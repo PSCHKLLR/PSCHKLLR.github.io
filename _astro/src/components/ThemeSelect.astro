@@ -1,5 +1,14 @@
 ---
-import themeSelect from './theme-select.html?raw';
+import { Icon } from '@astrojs/starlight/components';
 ---
 
-<Fragment set:html={themeSelect} />
+<label class="theme-select theme-select--icon" hidden>
+  <span class="visually-hidden">Theme</span>
+  <Icon name="moon" size="1rem" class="theme-moon" />
+  <Icon name="sun" size="1rem" class="theme-sun" />
+  <select data-theme-select title="Theme">
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</label>
