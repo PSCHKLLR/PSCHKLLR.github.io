@@ -20,7 +20,8 @@ def inspect_site(root):
     problems = []
     project_links = set()
     for file in sorted(root.rglob("*.html")):
-        if any(part.startswith(".") for part in file.relative_to(root).parts):
+        parts = file.relative_to(root).parts
+        if parts[0] == "_astro" or any(part.startswith(".") for part in parts):
             continue
         parser = HTMLParser(namespaceHTMLElements=False)
         document = parser.parse(file.read_text(encoding="utf-8"))
