@@ -9,6 +9,14 @@ from validate import MAX_ATTEMPTS, check_project_link, inspect_site
 
 
 class SiteValidationTests(unittest.TestCase):
+    def test_ignores_astro_source_and_build_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            generated = root / "_astro" / "dist"
+            generated.mkdir(parents=True)
+            (generated / "index.html").write_text("<p>Preview output</p>")
+            self.assertEqual([], inspect_site(root)[0])
+
     def test_checks_cross_page_anchors_and_versioned_assets(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
