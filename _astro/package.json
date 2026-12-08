@@ -1,0 +1,26 @@
+{
+  "name": "pschkllr-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "scripts": {
+    "predev": "node scripts/stage-assets.mjs",
+    "dev": "astro dev",
+    "check": "astro check",
+    "prebuild": "node scripts/stage-assets.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test scripts/check-build.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.10",
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}

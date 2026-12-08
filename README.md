@@ -12,6 +12,34 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 Open [localhost:3000/404.html](http://localhost:3000/404.html) to view the custom error page. GitHub Pages serves that page for missing URLs.
 
+### Astro and Starlight preview
+
+The Astro foundation lives in [`_astro/`](_astro/) during the redesign. Use Node.js 24.22.3 or newer and run these commands from the repository root.
+
+```sh
+npm --prefix _astro ci
+npm --prefix _astro run dev
+```
+
+Open [the portfolio](http://localhost:4321/) and [the docs directory](http://localhost:4321/docs/). To check and preview the production build locally, stop the development server and run:
+
+```sh
+npm --prefix _astro run check
+npm --prefix _astro run build
+npm --prefix _astro test
+npm --prefix _astro run preview
+```
+
+| Existing files or routes | Astro foundation |
+| --- | --- |
+| `index.html` at `/` with the portfolio sections, project links, theme controls, and SEO/social metadata | A standalone Astro route renders the same HTML. The existing section anchors and statistics IDs carry through. |
+| `404.html` | An Astro 404 route renders the same custom page at build time. |
+| `style.css`, `script.js`, `fonts/`, favicons, touch icon, and `social-preview.png` | The dev and build commands copy these assets to a generated public directory. Restart dev after changing these files. The built site serves them at their existing URLs. |
+| `/docs/` | Starlight serves the directory from `_astro/src/content/docs/docs/index.md`. Add project content under `_astro/src/content/docs/docs/<project>/` for URLs under `/docs/<project>/`. |
+| Portfolio validation, browser smoke tests, and scheduled pub.dev refresh | The existing workflows continue to use the root files. Pull requests also check Astro types, the static build, and its routes and assets. |
+
+GitHub Pages continues to publish the root of `main`. Its Jekyll build excludes `_astro/`, so the Astro output in `_astro/dist/` stays in preview until the production cutover in [#56](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/56) and the release review in [#57](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/57).
+
 ## Update the portfolio
 
 - Edit [index.html](index.html) for the profile, project cards, case studies, skills, contact links, and sharing metadata.
