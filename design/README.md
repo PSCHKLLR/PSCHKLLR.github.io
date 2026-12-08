@@ -1,10 +1,10 @@
 # Portfolio design system
 
-**Status — Approved for implementation.** The portfolio and documentation share a visual language and serve different tasks. This directory records the intended experience, current implementation values, and evidence needed for visual acceptance.
+**Status — Visually approved for #48 and #49.** The portfolio and documentation share a visual language and serve different tasks. This directory records the intended experience, current implementation values, and evidence needed for visual acceptance.
 
 | Document | Purpose |
 | --- | --- |
-| [Design specification](DESIGN_SPEC.md) | Owner-supplied direction, the two layouts, and decisions awaiting approval |
+| [Design specification](DESIGN_SPEC.md) | Owner-supplied direction, the two layouts, and the visual acceptance record |
 | [Design tokens](DESIGN_TOKENS.md) | Exact values and their executable CSS or configuration sources |
 | [Components](COMPONENTS.md) | Anatomy, sizing, states, and responsive behavior |
 | [Acceptance criteria](ACCEPTANCE_CRITERIA.md) | Browser checks and the visual approval gate |
@@ -21,4 +21,4 @@ The owner-approved specification and supplied references govern visual intent. T
 3. Run the build and browser checks in the acceptance criteria. Attach actual renders and list viewport, theme, route, and commit. Record approval in the PR for major visual changes.
 4. Keep reference images in the provenance inventory. Keep baseline and candidate browser screenshots with review evidence. Add them to the reference inventory only after the owner explicitly approves them as design references.
 
-The design review for [#48](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/48) and [#49](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/49) remains open. [Draft PR #60](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/60) contains the preview implementation for visual acceptance.
+The [design specification](DESIGN_SPEC.md#visual-acceptance) records the approved desktop and mobile renders for [#48](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/48) and [#49](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/49). [PR #60](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/60)

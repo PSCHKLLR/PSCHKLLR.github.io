@@ -1,6 +1,6 @@
 # Portfolio and documentation design specification
 
-**Status — Approved for implementation.** The owner authorized implementation in the design review chat. The owner-supplied desktop images establish the direction. The rendered layouts and the decisions below await visual acceptance. See the [reference inventory](references/README.md).
+**Status — Visually approved for #48 and #49.** The owner approved the rendered portfolio and docs in the design review chat. The owner-supplied desktop images establish the direction. See the [reference inventory](references/README.md).
 
 ## Visual direction
 
@@ -33,14 +33,8 @@ Use the existing automated pub.dev refresh and its saved snapshot. Show compact 
 - Use the page title as the strongest heading, then section headings and card or topic headings. Keep labels and supporting copy quieter, with text colors chosen for their actual surfaces.
 - Use consistent padding within like components, small gaps within groups, and larger gaps between sections. Follow the breakpoints, content widths, and spacing values in the [token register](DESIGN_TOKENS.md).
 
-## Pending owner approval
+## Visual acceptance
 
-| Decision | Proposed review basis |
-| --- | --- |
-| Final homepage and docs proportions | Compare the current 904px-width browser renders with the supplied desktop images, then approve the hierarchy, spacing, and page proportions. |
-| Mobile layout | Approve the single-column project grid, compact header, docs drawer, and mobile TOC once a mobile reference or the actual renders are accepted. |
-| Wide desktop docs | Approve the right TOC width and its relationship to the left rail and article. The supplied docs image shows the reference-width layout. |
-| Statistics layout | Approve the proposed compact row and detailed grid. The requirements specify placement and provenance while a dedicated image is pending. |
-| Dark rendering and control details | Approve the exact appearance of both dark layouts and the responsive placement and styling of theme and search controls. The requested palette and behavior are already specified. |
+The owner reviewed and approved the inline browser captures for the portfolio at 904px in light mode and 390px in dark mode, and for the docs at 1440px and 390px in light mode. These captures cover the homepage hierarchy, the wide desktop TOC, mobile stacking and navigation, and the statistics treatments shown in the review. The [browser evidence](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/48105508168) records the reviewed build, `ddcf033`, and includes additional theme and viewport variants. [PR #60](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/60)
 
-Use the [acceptance criteria](ACCEPTANCE_CRITERIA.md) to record evidence and obtain visual acceptance before closing #48 or #49.
+The reference inventory records original image availability separately. Continue to use the [acceptance criteria](ACCEPTANCE_CRITERIA.md) for future changes.
