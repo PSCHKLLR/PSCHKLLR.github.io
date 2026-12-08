@@ -1,0 +1,22 @@
+---
+import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro';
+
+const route = Astro.locals.starlightRoute;
+const parts = route.id.split('/');
+const overview = route.id === 'docs/flutter_true_time';
+---
+
+{parts.length > 1 && (
+  <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/docs/">Documentation</a>
+    <span aria-hidden="true">/</span>
+    <span>{parts[1] === 'flutter_true_time' ? 'Getting started' : route.entry.data.title}</span>
+  </nav>
+)}
+<DefaultTitle />
+{overview && (
+  <div class="docs-intro">
+    <p>{route.entry.data.description}</p>
+    <div class="docs-status"><span>● Published</span><a href="https://github.com/PSCHKLLR/flutter_true_time">Open source</a></div>
+  </div>
+)}

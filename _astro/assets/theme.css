@@ -20,11 +20,14 @@
   --color-surface: light-dark(#ffffff, #18181b);
   --color-surface-alt: light-dark(#f4f4f5, #27272a);
   --color-text: light-dark(#18181b, #fafafa);
+  --color-text-secondary: light-dark(#71717a, #a1a1aa);
   --color-text-muted: light-dark(#52525b, #a1a1aa);
-  --color-accent: light-dark(#1d4ed8, #60a5fa);
+  --color-accent: light-dark(#2563eb, #60a5fa);
+  --color-link: light-dark(#1d4ed8, #60a5fa);
+  --color-success: light-dark(#15803d, #86efac);
   --color-on-accent: light-dark(#ffffff, #09090b);
   --color-accent-surface: light-dark(#dbeafe, #172554);
-  --color-border: light-dark(#d4d4d8, #3f3f46);
+  --color-border: light-dark(#e4e4e7, #27272a);
   --color-control-border: #71717a;
   --color-focus: light-dark(#1d4ed8, #93c5fd);
 
@@ -32,8 +35,8 @@
   --type-mono: "Geist Mono", ui-monospace, monospace;
   --type-small: 0.875rem;
   --type-body: 1rem;
-  --type-heading: clamp(1.5rem, 3.5vw, 2rem);
-  --type-title: clamp(2rem, 6vw, 3rem);
+  --type-heading: clamp(1.35rem, 2.65vw, 1.55rem);
+  --type-title: clamp(1.8rem, 3.6vw, 2.125rem);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -82,3 +85,39 @@
 @media (forced-colors: active) {
   :focus-visible { outline-color: Highlight; }
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.theme-select--icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  min-height: 2rem;
+  border-radius: .25rem;
+}
+
+.theme-select--icon select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.theme-select--icon:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.theme-sun,
+[data-theme="dark"] .theme-moon { display: none; }
+[data-theme="dark"] .theme-sun { display: block; }
