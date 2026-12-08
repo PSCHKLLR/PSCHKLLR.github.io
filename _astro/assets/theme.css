@@ -1,0 +1,84 @@
+@font-face {
+  font-family: "Geist Sans";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --color-background: light-dark(#fafafa, #09090b);
+  --color-surface: light-dark(#ffffff, #18181b);
+  --color-surface-alt: light-dark(#f4f4f5, #27272a);
+  --color-text: light-dark(#18181b, #fafafa);
+  --color-text-muted: light-dark(#52525b, #a1a1aa);
+  --color-accent: light-dark(#1d4ed8, #60a5fa);
+  --color-on-accent: light-dark(#ffffff, #09090b);
+  --color-accent-surface: light-dark(#dbeafe, #172554);
+  --color-border: light-dark(#d4d4d8, #3f3f46);
+  --color-control-border: #71717a;
+  --color-focus: light-dark(#1d4ed8, #93c5fd);
+
+  --type-sans: "Geist Sans", system-ui, sans-serif;
+  --type-mono: "Geist Mono", ui-monospace, monospace;
+  --type-small: 0.875rem;
+  --type-body: 1rem;
+  --type-heading: clamp(1.5rem, 3.5vw, 2rem);
+  --type-title: clamp(2rem, 6vw, 3rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.theme-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 500 var(--type-small)/1.4 var(--type-sans);
+  color: var(--color-text);
+}
+
+.theme-select[hidden] { display: none; }
+
+.theme-select select {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--space-1);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
