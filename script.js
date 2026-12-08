@@ -1,25 +1,24 @@
 (function () {
   const root = document.documentElement;
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-  const [lightThemeColor, darkThemeColor] = document.querySelectorAll('meta[name="theme-color"]');
-  const themeColors = { light: lightThemeColor.content, dark: darkThemeColor.content };
-  let preference = null;
+  const themeColors = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+  const colors = themeColors.map((meta) => meta.content);
+  let preference;
 
-  try {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-      preference = savedTheme;
+  function readPreference() {
+    try {
+      const value = localStorage.getItem('theme');
+      return value === 'light' || value === 'dark' ? value : 'system';
+    } catch {
+      return 'system';
     }
-  } catch {
-    // The system theme still works when storage is unavailable.
   }
 
   function applyTheme() {
-    const theme = preference ?? (systemTheme.matches ? 'dark' : 'light');
+    const theme = preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference;
     root.dataset.theme = theme;
-    // The active browser tag is selected by OS preference, even after a manual override.
-    lightThemeColor.content = themeColors[theme];
-    darkThemeColor.content = themeColors[theme];
+    // The browser chooses the active tag from the OS scheme even for a manual override.
+    themeColors.forEach((meta) => { meta.content = colors[theme === 'dark' ? 1 : 0]; });
     return theme;
   }
 
@@ -91,29 +90,57 @@
     scheduleUpdate();
   }
 
+  preference = readPreference();
   applyTheme();
 
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.getElementById('theme-toggle');
+    const selectors = document.querySelectorAll('[data-theme-select]');
 
-    function updateToggle() {
-      toggle.setAttribute('aria-checked', String(applyTheme() === 'dark'));
+    function updateControls() {
+      const theme = applyTheme();
+      toggle?.setAttribute('aria-checked', String(theme === 'dark'));
+      selectors.forEach((select) => { select.value = preference; });
     }
 
-    updateToggle();
-    toggle.hidden = false;
-    toggle.addEventListener('click', () => {
-      preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      updateToggle();
+    function setPreference(value) {
+      preference = value;
       try {
-        localStorage.setItem('theme', preference);
+        if (value === 'system') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', value);
       } catch {
         // Keep the current preference for this page.
       }
+      updateControls();
+    }
+
+    updateControls();
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        setPreference(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+    }
+    selectors.forEach((select) => {
+      select.closest('label').hidden = false;
+      select.addEventListener('change', () => setPreference(select.value));
     });
 
-    systemTheme.addEventListener('change', updateToggle);
-    document.getElementById('year').textContent = new Date().getFullYear();
-    initSectionMenu();
+    function syncPreference() {
+      preference = readPreference();
+      updateControls();
+    }
+
+    systemTheme.addEventListener('change', updateControls);
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'theme' || event.key === null) syncPreference();
+    });
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) syncPreference();
+    });
+
+    const year = document.getElementById('year');
+    if (year) year.textContent = new Date().getFullYear();
+    if (document.getElementById('section-menu')) initSectionMenu();
   });
 })();

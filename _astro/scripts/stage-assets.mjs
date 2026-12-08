@@ -18,3 +18,5 @@ await Promise.all(
     cp(new URL(asset, repository), new URL(asset, publicAssets), { recursive: true }),
   ),
 );
+
+await cp(new URL('../assets/', import.meta.url), publicAssets, { recursive: true });
