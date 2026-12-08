@@ -92,6 +92,13 @@ def smoke(origin, executable):
         expect(docs.locator("html")).to_have_attribute("data-theme", "dark")
         expect(docs.get_by_role("combobox", name="Theme")).to_have_value("system")
 
+        docs.evaluate("localStorage.setItem('starlight-theme', 'light')")
+        docs.reload()
+        expect(docs.get_by_role("combobox", name="Theme")).to_have_value("light")
+        docs.get_by_role("combobox", name="Theme").select_option("system")
+        docs.reload()
+        expect(docs.get_by_role("combobox", name="Theme")).to_have_value("system")
+
         mobile = context.new_page()
         mobile.set_viewport_size({"width": 320, "height": 760})
         mobile.route("**/fonts/*.woff2", lambda route: route.abort())
