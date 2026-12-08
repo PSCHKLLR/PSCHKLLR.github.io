@@ -9,10 +9,10 @@ The owner-supplied homepage and documentation images are the design references. 
 | Design tokens | The prior theme used darker blue and heavier dividers as the base palette, and the same larger title scale for both routes. | Use the supplied palette for base tokens. Use stronger text and link tokens where their backgrounds require it. Keep Geist Sans for UI and editorial content and Geist Mono for technical values and code. |
 | Statistics | The scheduled refresh updates the production HTML; the previous preview showed its large evidence panel verbatim. | Read the same saved snapshot at build time. Show points and rolling downloads in the featured card, then include platform count, snapshot date, and source links on the published package overview. |
 
-## Compare and approve
+## Visual review
 
 - Compare the portfolio and the published package overview at reference-width desktop and at a narrow mobile viewport. Use a wide desktop viewport for the right-side table of contents. The desktop reference’s content-focused view has two columns at its supplied width.
 - Check the scoped navigation, search, code copy, and both theme layouts. Confirm project descriptions against public evidence and keep private or unapproved source links out of the preview.
-- Record visual approval for #48 and #49 before closing either issue. Continue the separate content, statistics migration, and cutover work under #52–#57.
+- The owner approved the desktop and mobile renders for #48 and #49. See the [visual acceptance record](../design/DESIGN_SPEC.md#visual-acceptance). The separate content, statistics migration, and production cutover remain tracked under #52–#57.
 
 The featured card has a compact metrics row and the overview has a statistics section, as requested alongside the screenshots. The homepage experience section includes the existing about information and links to the archive. The navigation only shows documented topics in this preview.
