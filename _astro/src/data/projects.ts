@@ -12,7 +12,7 @@ export const projects = [
     slug: 'secure_scramble_keypad',
     title: 'Secure Scramble Keypad',
     description: 'A randomized PIN keypad for Flutter with native screen privacy controls.',
-    status: 'In development',
+    status: 'In progress',
     icon: 'shield',
     source: 'https://github.com/PSCHKLLR/secure_scramble_keypad',
   },
@@ -20,7 +20,7 @@ export const projects = [
     slug: 'live_note_editor',
     title: 'Live Note Editor',
     description: 'A Flutter editor for styled plain text and Markdown source.',
-    status: 'In development',
+    status: 'In progress',
     icon: 'document',
   },
   {

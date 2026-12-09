@@ -60,6 +60,16 @@ def check_layout_and_fonts(page, route):
     expect(page.locator("main:focus, main :focus")).to_have_count(1)
 
 
+def check_live_note_card(page):
+    editor = page.locator("#live_note_editor")
+    keypad = page.locator("#secure_scramble_keypad")
+    expect(editor.get_by_role("heading", name="Live Note Editor")).to_be_visible()
+    expect(editor.get_by_text("A Flutter editor for styled plain text and Markdown source.", exact=True)).to_be_visible()
+    for card in (editor, keypad):
+        expect(card.get_by_text("In progress", exact=True)).to_be_visible()
+    expect(editor.get_by_role("link")).to_have_attribute("href", "/docs/live_note_editor/")
+
+
 def capture_review(browser, origin, output, revision):
     output.mkdir(parents=True, exist_ok=True)
     captures = []
@@ -143,6 +153,8 @@ def smoke(origin, executable, screenshots=None, revision=None):
 
         for page, route in ((portfolio, "/"), (docs, "/docs/flutter_true_time/")):
             page.goto(origin + route)
+            if route == "/":
+                check_live_note_card(page)
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             expect(page.get_by_role("combobox", name="Theme")).to_have_value("system")
             check_contrast(page)
@@ -175,6 +187,8 @@ def smoke(origin, executable, screenshots=None, revision=None):
         mobile.route("**/fonts/*.woff2", lambda route: route.abort())
         for route in ("/", "/docs/flutter_true_time/"):
             mobile.goto(origin + route)
+            if route == "/":
+                check_live_note_card(mobile)
             expect(mobile.locator("h1")).to_be_visible()
             assert mobile.evaluate("""async () => {
               await document.fonts.ready;
