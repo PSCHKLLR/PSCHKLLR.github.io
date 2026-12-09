@@ -1,0 +1,17 @@
+---
+title: Secure Scramble Keypad
+---
+
+import ProjectOverview from '../../../components/docs/ProjectOverview.astro';
+
+## Overview
+
+<ProjectOverview slug="secure_scramble_keypad" />
+
+## Native integration
+
+The public package declares Android and iOS. The public Android bridge manages a reference-counted window privacy flag. A separate native bridge ships in the iOS source. Platform acceptance and behavior need to be checked on the supported devices.
+
+## Project scope and verification
+
+Randomized input and native screen privacy are the project’s goals. The public Dart entry point exposes the platform interface. This portfolio does not treat the goal as a verified protection guarantee or claim performance measurements. See the [public Dart entry point](https://github.com/PSCHKLLR/secure_scramble_keypad/blob/909c66ac12139c12c41f703e9c9b5ba7e97266a6/lib/secure_scramble_keypad.dart) and [method-channel tests](https://github.com/PSCHKLLR/secure_scramble_keypad/tree/909c66ac12139c12c41f703e9c9b5ba7e97266a6/test).

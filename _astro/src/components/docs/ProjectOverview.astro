@@ -1,0 +1,10 @@
+---
+import { projects } from '../../data/projects';
+
+const { slug } = Astro.props as { slug: typeof projects[number]['slug'] };
+const project = projects.find((entry) => entry.slug === slug);
+if (!project) throw new Error(`Unknown project: ${slug}`);
+---
+
+<p>{project.description} <strong>{project.status}.</strong></p>
+{'source' in project && <p><a href={project.source}>Source on GitHub</a></p>}

@@ -2,10 +2,11 @@
 set -euo pipefail
 
 snapshot=$1
+data=_astro/src/data/pubdev-snapshot.json
 base=$(git rev-parse HEAD)
 
 commit_stats() {
-  git commit --only -m "Refresh flutter_true_time statistics" -- index.html
+  git commit --only -m "Refresh flutter_true_time statistics" -- "$data"
 }
 
 commit_stats
@@ -21,11 +22,10 @@ fi
 
 echo "Main advanced. Reapplying the validated snapshot to the new tip."
 git switch --detach FETCH_HEAD
-python3 -B .github/portfolio/refresh_stats.py apply "$snapshot" index.html
-if git diff --quiet -- index.html; then
+python3 -B .github/portfolio/refresh_stats.py apply "$snapshot" "$data"
+if git diff --quiet -- "$data"; then
   exit 0
 fi
-python3 -B .github/portfolio/validate.py
-git diff --check -- index.html
+git diff --check -- "$data"
 commit_stats
 git push origin HEAD:refs/heads/main

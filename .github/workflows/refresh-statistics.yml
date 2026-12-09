@@ -31,22 +31,18 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: .github/portfolio/requirements.txt
-      - name: Install the HTML validator
-        run: python3 -m pip install -r .github/portfolio/requirements.txt
       - name: Prepare and validate the snapshot
         id: snapshot
         run: |
           snapshot="$RUNNER_TEMP/portfolio-pubdev-snapshot.json"
+          data=_astro/src/data/pubdev-snapshot.json
           python3 -B .github/portfolio/refresh_stats.py fetch "$snapshot"
-          python3 -B .github/portfolio/refresh_stats.py apply "$snapshot" index.html
-          python3 -B .github/portfolio/validate.py
-          git diff --check -- index.html
-          if git diff --quiet -- index.html; then
+          python3 -B .github/portfolio/refresh_stats.py apply "$snapshot" "$data"
+          git diff --check -- "$data"
+          if git diff --quiet -- "$data"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git diff -- index.html
+            git diff -- "$data"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check publishing configuration

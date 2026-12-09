@@ -90,6 +90,44 @@ def capture_review(browser, origin, output, revision):
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
+def check_documentation(context, origin):
+    page = context.new_page()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    directory = origin + "/docs/"
+    overview = directory + "flutter_true_time/"
+    page.goto(directory)
+    expect(page.get_by_role("heading", name="Project directory")).to_be_visible()
+    page.get_by_role("main").get_by_role("link", name="flutter_true_time", exact=True).click()
+    expect(page).to_have_url(overview)
+    expect(page.get_by_role("heading", name="On this page")).to_be_visible()
+
+    page.get_by_role("button", name="Search documentation").click()
+    search = page.get_by_role("dialog", name="Search documentation")
+    search.get_by_role("textbox").fill("monotonic")
+    expect(search.locator('a[href="/docs/flutter_true_time/"]').first).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("button", name="Search documentation")).to_be_focused()
+
+    context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)
+    page.get_by_role("button", name="Copy to clipboard").click()
+    assert page.evaluate("navigator.clipboard.readText()") == "flutter pub add flutter_true_time"
+    page.locator('a[rel="next"]').click()
+    expect(page).to_have_url(overview + "installation/")
+    page.locator('a[rel="prev"]').click()
+    expect(page).to_have_url(overview)
+
+    page.goto(overview + "quick-start/")
+    page.get_by_role("button", name="Copy to clipboard").click()
+    clipboard = page.evaluate("navigator.clipboard.readText()")
+    assert "Future<void> logNetworkTime() async {\n" in clipboard
+    assert "\x7f" not in clipboard
+
+    response = page.goto(origin + "/missing-portfolio-page-for-smoke-test/")
+    assert response is not None and response.status == 404
+    expect(page.get_by_role("heading", name="Page not found")).to_be_visible()
+    page.close()
+
+
 def smoke(origin, executable, screenshots=None, revision=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
@@ -144,21 +182,39 @@ def smoke(origin, executable, screenshots=None, revision=None):
             }"""), route
         mobile.get_by_role("button", name="Menu", exact=True).click()
         expect(mobile.get_by_role("link", name="Installation", exact=True)).to_be_visible()
+        check_documentation(context, origin)
         assert not external_fonts, external_fonts
         if screenshots:
             capture_review(browser, origin, screenshots, revision)
         browser.close()
 
 
+class StaticSiteHandler(http.server.SimpleHTTPRequestHandler):
+    def send_error(self, code, message=None, explain=None):
+        if code != 404:
+            return super().send_error(code, message, explain)
+        body = (Path(self.directory) / "404.html").read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", required=True)
+    parser.add_argument("--url", help="Smoke-test the deployed Astro site")
     parser.add_argument("--screenshots", type=Path, help="Save browser renders for visual review")
     parser.add_argument("--revision", help="Record the built revision in the screenshot manifest")
     args = parser.parse_args()
-    dist = Path(__file__).resolve().parents[2] / "_astro" / "dist"
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=dist)
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        smoke(f"http://127.0.0.1:{server.server_port}", args.chromium, args.screenshots, args.revision)
-    print("Shared fonts, contrast, focus, mobile fallback, and theme synchronization passed.")
+    if args.url:
+        smoke(args.url.rstrip("/"), args.chromium, args.screenshots, args.revision)
+    else:
+        dist = Path(__file__).resolve().parents[2] / "_astro" / "dist"
+        handler = functools.partial(StaticSiteHandler, directory=dist)
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            smoke(f"http://127.0.0.1:{server.server_port}", args.chromium, args.screenshots, args.revision)
+    print("Portfolio and docs routes, search, clipboard, custom 404, fonts, contrast, focus and themes passed.")

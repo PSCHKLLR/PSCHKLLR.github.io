@@ -2,13 +2,16 @@
 const route = Astro.locals.starlightRoute;
 const parts = route.id.split('/');
 const overview = route.id === 'docs/flutter_true_time';
+const section = route.sidebar.find((entry) =>
+  entry.type === 'group' && entry.entries.some((item) => item.type === 'link' && item.isCurrent),
+);
 ---
 
 {parts.length > 1 && (
   <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
     <a href="/docs/">Documentation</a>
     <span aria-hidden="true">/</span>
-    <span>{parts[1] === 'flutter_true_time' ? 'Getting started' : route.entry.data.title}</span>
+    <span>{section?.label ?? route.entry.data.title}</span>
   </nav>
 )}
 {/* Starlight's skip link and top-of-page TOC entry both target this heading. */}

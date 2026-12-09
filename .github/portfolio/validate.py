@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import re
 import sys
 import time
 from urllib.error import HTTPError, URLError
@@ -24,7 +25,11 @@ def inspect_site(root):
         if parts[0] == "_astro" or any(part.startswith(".") for part in parts):
             continue
         parser = HTMLParser(namespaceHTMLElements=False)
-        document = parser.parse(file.read_text(encoding="utf-8"))
+        html = file.read_text(encoding="utf-8")
+        # Expressive Code uses DEL as its clipboard-only newline separator.
+        html = re.sub(r'(<button[^>]*\bdata-code=")([^"]*)(")',
+                      lambda match: match[1] + match[2].replace("\x7f", "\n") + match[3], html)
+        document = parser.parse(html)
         ids = set()
         for element in document.iter():
             identifier = element.get("id")
@@ -53,11 +58,13 @@ def inspect_site(root):
                     problems.append(f"{relative}: Missing local target {address!r}")
                 elif target.fragment and path in documents and unquote(target.fragment) not in documents[path][1]:
                     problems.append(f"{relative}: Missing anchor {address!r}")
-        for section in document.iter("section"):
-            if section.get("id") == "projects":
-                for link in section.iter("a"):
+        for element in document.iter():
+            is_projects_section = element.tag == "section" and element.get("id") == "projects"
+            is_documentation = relative.parts[0] == "docs" and element.tag == "main"
+            if is_projects_section or is_documentation:
+                for link in element.iter("a"):
                     href = link.get("href", "")
-                    if urlsplit(href).scheme in {"http", "https"}:
+                    if urlsplit(href).netloc in PUBLIC_PROJECT_HOSTS:
                         project_links.add(href)
     return problems, project_links
 
@@ -104,8 +111,12 @@ def check_project_link(opener, url):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-links", action="store_true", help="Also check public project links")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2],
+                        help="Directory containing the static site")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[2]
+    root = args.root.resolve()
+    if not (root / "index.html").is_file():
+        parser.error(f"No homepage in {root}")
     problems, project_links = inspect_site(root)
     for problem in problems:
         print(f"::error::{problem}")

@@ -1,77 +1,50 @@
 # Muhammad Ridwan’s portfolio
 
-A static portfolio for my mobile and cross-platform development work. [Visit the live site](https://pschkllr.github.io/).
+An Astro portfolio and Starlight project documentation hub. [Visit the live site](https://pschkllr.github.io/).
 
-## Preview locally
+## Author and preview
 
-From the repository root, start Python’s static server and open [localhost:3000](http://localhost:3000/).
-
-```sh
-python3 -m http.server 3000 --bind 127.0.0.1
-```
-
-Open [localhost:3000/404.html](http://localhost:3000/404.html) to view the custom error page. GitHub Pages serves that page for missing URLs.
-
-### Astro and Starlight preview
-
-The Astro foundation lives in [`_astro/`](_astro/) during the redesign. Use Node.js 24.22.3 or newer and run these commands from the repository root.
+Use Node.js 24.22.3 or newer. Run these commands from the repository root:
 
 ```sh
 npm --prefix _astro ci
 npm --prefix _astro run dev
 ```
 
-Open [the portfolio](http://localhost:4321/) and [the docs directory](http://localhost:4321/docs/). To check and preview the production build locally, stop the development server and run:
+Open [the portfolio](http://localhost:4321/) or [the docs directory](http://localhost:4321/docs/). Use `npm --prefix _astro run build` followed by `npm --prefix _astro run preview` to check the output that Pages serves, including Pagefind search.
 
-```sh
-npm --prefix _astro run check
-npm --prefix _astro run build
-npm --prefix _astro test
-npm --prefix _astro run preview
-```
+- Edit [the Astro homepage](_astro/src/pages/index.astro) and [typed project records](_astro/src/data/projects.ts) to update the portfolio.
+- Add project Markdown or MDX in [the docs collection](_astro/src/content/docs/docs/) with a title and description. A project topic at `docs/<project>/<topic>.md` in the collection builds to `/docs/<project>/<topic>/`. Keep navigation links in [the Starlight configuration](_astro/astro.config.mjs) scoped to the current project.
+- Preserve public source links, add evidence for new claims, and mark in-progress work honestly. For package API changes, cite the version used and verify sample calls against that release.
+- Follow the [approved design](design/DESIGN_SPEC.md) and [visual checks](design/ACCEPTANCE_CRITERIA.md). Keep palette values in [the shared theme CSS](_astro/assets/theme.css). Astro stages the public fonts, icons, scripts and social preview during dev and build.
+- Root `index.html`, `404.html`, and the legacy assets support the branch-publishing fallback. Astro uses their established metadata and custom 404 markup. Edit homepage content in Astro and retain the root section anchors for incoming links.
 
-| Existing files or routes | Astro foundation |
-| --- | --- |
-| `index.html` at `/` with the portfolio sections, project links, theme controls, and SEO/social metadata | The standalone Astro portfolio uses a dedicated layout with the existing anchors, SEO metadata, and published statistics snapshot. |
-| `404.html` | An Astro 404 route renders the custom page with the preview theme at build time. |
-| `style.css`, `script.js`, `fonts/`, favicons, touch icon, and `social-preview.png` | The dev and build commands copy these assets to a generated public directory. Restart dev after changing these files. The built site serves them at their existing URLs. |
-| `/docs/` | Starlight serves the directory from `_astro/src/content/docs/docs/index.md`. Add project content under `_astro/src/content/docs/docs/<project>/` for URLs under `/docs/<project>/`. |
-| Portfolio validation, browser smoke tests, and scheduled pub.dev refresh | The existing workflows continue to use the root files. Pull requests also check Astro types, the static build, and both themes in Chromium. |
+## Refresh package statistics
 
-The [design review](_astro/DESIGN-REVIEW.md) records the visual audit and approval gate. The Astro portfolio and docs share [theme tokens](_astro/assets/theme.css), including self-hosted Geist Sans and Geist Mono from [Vercel’s Geist 1.9.2 package](https://github.com/vercel/geist-font) under the [SIL Open Font License](_astro/assets/fonts/Geist-OFL.txt). The Theme selector follows the operating system in System mode and saves manual choices across both routes.
+[Refresh portfolio statistics](.github/workflows/refresh-statistics.yml) runs at 09:17 Malaysia time on the 1st and 15th of each month. It validates the pub.dev score, rolling 30-day downloads, and Malaysian fetch date, then updates [one JSON snapshot](_astro/src/data/pubdev-snapshot.json). Both Astro routes use that snapshot. Failed requests and invalid responses preserve the last good data.
 
-GitHub Pages continues to publish the root of `main`. Its Jekyll build excludes `_astro/`, so the Astro output in `_astro/dist/` stays in preview until the production cutover in [#56](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/56) and the release review in [#57](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/57).
+In GitHub Actions, open **Refresh portfolio statistics → Run workflow** on `main`. Leave **publish** off for a dry run. Enable it to commit valid changes and let the normal Pages pipeline rebuild the site.
 
-## Update the portfolio
+The publishing GitHub App is installed on this repository only and needs **Contents: Read and write**. Configure its client ID in `PORTFOLIO_STATS_APP_CLIENT_ID` and private key in `PORTFOLIO_STATS_APP_PRIVATE_KEY`. The workflow requests a short-lived repository-scoped token for the push. [GitHub App setup](https://docs.github.com/en/apps/creating-github-apps/setting-up-a-github-app/creating-a-github-app)
 
-- Edit [index.html](index.html) for the profile, project cards, case studies, skills, contact links, and sharing metadata.
-- Edit [style.css](style.css) for layout and theme styles, [script.js](script.js) for the theme switch, and [404.html](404.html) for the error page.
-- When adding or updating a project, confirm its current status and keep any status label in visible text. Check that project links are public and add only media approved for publication.
-- Keep the featured package’s supported-platform count in sync with the linked package declaration.
-- Preview the change on mobile. Check the project card, light and dark themes, and keyboard navigation.
-
-### Featured package statistics
-
-The [statistics workflow](.github/workflows/refresh-statistics.yml) fetches the pub.dev score and rolling 30-day downloads for `flutter_true_time` at 09:17 Malaysia time on the 1st and 15th of each month. The fetch date is shown alongside the numbers. A failed fetch keeps the last published snapshot.
-
-To check an update manually, open **Actions → Refresh portfolio statistics → Run workflow**. Leave **publish** off for a dry run, or enable it to send valid changes to `main`. The existing GitHub Pages deployment and production checks then verify the new homepage.
-
-For automatic publishing, create a private GitHub App with repository **Contents: Read and write** permission and install it on this repository only. In the repository’s **Settings → Secrets and variables → Actions**, add its client ID as the `PORTFOLIO_STATS_APP_CLIENT_ID` variable and its private key as the `PORTFOLIO_STATS_APP_PRIVATE_KEY` secret. No webhook is needed. [GitHub App setup documentation](https://docs.github.com/en/apps/creating-github-apps/setting-up-a-github-app/creating-a-github-app)
-
-### Static asset versions
-
-Versioned assets use a query string such as `style.css?v=6` to refresh cached copies. When a stylesheet, script, or favicon changes, increment its `?v=` number in each HTML page that references that asset. Assets without a version query can use a new filename when a crawler caches the original URL.
-
-## Check and deploy
-
-Open a pull request and wait for [Portfolio checks](.github/workflows/portfolio.yml). It validates HTML, anchors, local assets, and public project links, and runs a browser smoke test. To run the same checks locally in a Python environment:
+## Validate
 
 ```sh
 python3 -m pip install -r .github/portfolio/requirements.txt
 python3 -m unittest discover -s .github/portfolio
-python3 .github/portfolio/validate.py --project-links
-python3 -m playwright install chromium
-python3 .github/portfolio/smoke.py
+npm --prefix _astro run check
+npm --prefix _astro run build
+npm --prefix _astro test
+python3 .github/portfolio/validate.py --root _astro/dist --project-links
+python3 .github/portfolio/theme_smoke.py --chromium /path/to/chromium
 ```
 
-GitHub Pages publishes from `main` after the pull request merges. In [Actions](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions), look for **pages build and deployment** and the **Portfolio checks** production job for the same commit. The production job waits for Pages, checks that the live homepage matches the merged HTML, and runs the browser smoke test.
+The [release review](_astro/RELEASE-REVIEW.md) records browser and performance evidence. [Portfolio checks](.github/workflows/portfolio.yml) runs the same checks and attaches browser screenshots to PR runs. The browser suite checks portfolio and docs routing, mobile navigation, keyboard focus, fonts, contrast, themes, Pagefind search, clipboard copy, and the custom 404.
+
+## Deploy and roll back
+
+With repository **Settings → Pages → Source** set to **GitHub Actions**, a push to `main` builds `_astro/dist/` and deploys it through the **Portfolio checks** workflow. **Run workflow** on `main` redeploys the current revision. The production job waits for the exact SHA at `/build-revision.txt` before testing the live site. The workflow skips artifact publishing when the Pages source is set to a branch.
+
+For an Astro rollback, revert the faulty change on `main`. Wait for the replacement deployment and verify its revision marker and production smoke job. Keep the current JSON snapshot when reverting application or docs changes.
+
+For an emergency fallback, set Pages source to **Deploy from a branch**, branch `main`, folder `/ (root)`. GitHub serves the retained portfolio and custom 404. Verify the homepage, project links, and theme switch in the resulting Pages deployment. The legacy fallback includes its last HTML snapshot. Return Pages source to **GitHub Actions** and run **Portfolio checks** on `main` to restore Astro and the current structured snapshot.

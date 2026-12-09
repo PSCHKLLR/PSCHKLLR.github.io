@@ -5,10 +5,10 @@ description: Add flutter_true_time to a Flutter application.
 
 ## Install the package
 
-From your Flutter project directory, run:
+Flutter 3.41.0 and Dart 3.11.0 are the minimum declared SDKs for version 3.0.0. From your Flutter project directory, run:
 
 ```sh title="Terminal"
-flutter pub add flutter_true_time
+flutter pub add flutter_true_time:3.0.0
 ```
 
 ## Check compatibility
