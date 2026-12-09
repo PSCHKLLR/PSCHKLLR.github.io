@@ -1,6 +1,115 @@
 ---
-import homepage from '../../../index.html?raw';
-import { stylePortfolio } from '../portfolio-preview';
+import { Icon } from '@astrojs/starlight/components';
+import ProjectIcon from '../components/ProjectIcon.astro';
+import ThemeProvider from '../components/ThemeProvider.astro';
+import ThemeSelect from '../components/ThemeSelect.astro';
+import { packageStats } from '../data/package-stats';
+import { projects, projectUrl } from '../data/projects';
+import productionHomepage from '../../../index.html?raw';
+import '../styles/home.css';
+
+const [featured, ...selected] = projects;
+const metadata = productionHomepage.match(/<title>[^<]+<\/title>|<meta name="description"[^>]+>|<link rel="canonical"[^>]+>|<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]+>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g);
+const github = 'https://github.com/PSCHKLLR';
+const linkedin = 'https://www.linkedin.com/in/muhammadridwan5/';
+const skills = ['Flutter', 'Dart', 'Kotlin', 'Jetpack Compose', 'React Native', 'ASP.NET', 'SQL'];
 ---
 
-<Fragment set:html={stylePortfolio(homepage)} />
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Fragment set:html={metadata?.join('\n')} />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180" />
+    <ThemeProvider />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Ridwan home">ridwan.</a>
+      <nav id="section-menu" aria-label="Main">
+        <a href="#projects">Work</a>
+        <a href="#about">About</a>
+        <a href="/docs/">Docs</a>
+        <ThemeSelect />
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="intro-title">
+        <p class="eyebrow">Software developer · Malaysia</p>
+        <h1 id="intro-title">Muhammad Ridwan.</h1>
+        <p class="lead">I build mobile applications and open-source developer tools.</p>
+        <p>Focused on Flutter, native integrations, rendering engines and reliable software architecture.</p>
+        <div class="hero-actions">
+          <a class="button" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
+          <a href={github}>GitHub <span aria-hidden="true">↗</span></a>
+          <a href={linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section id="projects" aria-labelledby="work-title">
+        <h2 id="work-title">Selected work</h2>
+        <article class="card featured" aria-labelledby="featured-title">
+          <div class="card-top">
+            <ProjectIcon name={featured.icon} />
+            <span class="published">{featured.status}</span>
+          </div>
+          <h3 id="featured-title">{featured.title}</h3>
+          <p>{featured.description}</p>
+          <p class="muted">Flutter · Native APIs · Open source</p>
+          <dl class="compact-stats" aria-label={`pub.dev snapshot, ${packageStats.dateLabel}`}>
+            <div><dt><a href={featured.package}>pub.dev points</a></dt><dd>{packageStats.score}/{packageStats.maxScore}</dd></div>
+            <div><dt>30-day downloads</dt><dd>{packageStats.downloads}</dd></div>
+          </dl>
+          <div class="card-actions">
+            <a href={projectUrl(featured.slug)}>Documentation <span aria-hidden="true">↗</span></a>
+            <a href={featured.source} class="icon-link" aria-label="flutter_true_time source on GitHub"><Icon name="github" size="1rem" /></a>
+          </div>
+        </article>
+        <div class="project-grid">
+          {selected.map((project) => (
+            <article class="card" id={project.slug}>
+              <ProjectIcon name={project.icon} />
+              <h3>{project.title}</h3>
+              <p>{project.description}</p>
+              <p class="muted">{project.status}</p>
+              <a href={projectUrl(project.slug)} aria-label={`View project: ${project.title}`}>View project <span aria-hidden="true">↗</span></a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="section" id="about" aria-labelledby="experience-title">
+        <h2 id="experience-title">Engineering experience</h2>
+        <p>Mobile development · Software architecture · Native integration · Testing and debugging</p>
+        <section class="about-details" aria-label="About">
+          <p>I’m based in Kuala Lumpur and build production mobile apps at Datum ClearMind, including the M4 Work App. I graduated from TAR UMT in Software Systems Development.</p>
+          <a href="/docs/archive/">Earlier projects <span aria-hidden="true">↗</span></a>
+        </section>
+      </section>
+
+      <section class="section" id="skills" aria-labelledby="skills-title">
+        <h2 id="skills-title">Technologies I work with</h2>
+        <ul class="skills">
+          {skills.map((skill) => <li>{skill}</li>)}
+        </ul>
+      </section>
+
+      <section class="section" id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Let’s connect.</h2>
+        <div class="contact-links">
+          <a href={github}>GitHub</a>
+          <span aria-hidden="true">·</span>
+          <a href={linkedin}>LinkedIn</a>
+          <span aria-hidden="true">·</span>
+          <a href="mailto:eoneridwan5@gmail.com">Email</a>
+        </div>
+      </section>
+    </main>
+    <footer>© <span id="year">2026</span> Muhammad Ridwan</footer>
+  </body>
+</html>

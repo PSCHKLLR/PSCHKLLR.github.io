@@ -3,6 +3,7 @@
 import argparse
 import functools
 import http.server
+import json
 from pathlib import Path
 import threading
 
@@ -55,9 +56,41 @@ def check_layout_and_fonts(page, route):
     expect(focus).to_have_text("Skip to content")
     expect(focus).to_have_css("outline-style", "solid")
     expect(focus).to_have_css("outline-width", "2px")
+    focus.press("Enter")
+    expect(page.locator("main:focus, main :focus")).to_have_count(1)
 
 
-def smoke(origin, executable):
+def capture_review(browser, origin, output, revision):
+    output.mkdir(parents=True, exist_ok=True)
+    captures = []
+    for width, height, scheme, routes in (
+        (904, 900, "light", ("portfolio", "docs")),
+        (904, 900, "dark", ("portfolio", "docs")),
+        (390, 844, "light", ("portfolio", "docs")),
+        (390, 844, "dark", ("portfolio", "docs")),
+        (1440, 1000, "light", ("docs",)),
+    ):
+        for name in routes:
+            path = "/" if name == "portfolio" else "/docs/flutter_true_time/"
+            viewport = {"width": width, "height": height}
+            page = browser.new_page(viewport=viewport, color_scheme=scheme, reduced_motion="reduce")
+            page.goto(origin + path)
+            page.evaluate("document.fonts.ready")
+            file = f"{name}-{width}-{scheme}.png"
+            page.screenshot(path=output / file, full_page=True)
+            captures.append({"file": file, "route": path, "theme": scheme, "viewport": viewport})
+            if name == "docs" and width == 390:
+                page.get_by_role("button", name="Menu", exact=True).click()
+                expect(page.get_by_role("link", name="Installation", exact=True)).to_be_visible()
+                drawer_file = f"docs-{width}-{scheme}-menu.png"
+                page.screenshot(path=output / drawer_file)
+                captures.append({**captures[-1], "file": drawer_file, "state": "menu open"})
+            page.close()
+    manifest = {"revision": revision, "chromium": browser.version, "captures": captures}
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def smoke(origin, executable, screenshots=None, revision=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
         context = browser.new_context(color_scheme="light", reduced_motion="reduce")
@@ -70,7 +103,7 @@ def smoke(origin, executable):
             else None,
         )
 
-        for page, route in ((portfolio, "/"), (docs, "/docs/")):
+        for page, route in ((portfolio, "/"), (docs, "/docs/flutter_true_time/")):
             page.goto(origin + route)
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             expect(page.get_by_role("combobox", name="Theme")).to_have_value("system")
@@ -102,7 +135,7 @@ def smoke(origin, executable):
         mobile = context.new_page()
         mobile.set_viewport_size({"width": 320, "height": 760})
         mobile.route("**/fonts/*.woff2", lambda route: route.abort())
-        for route in ("/", "/docs/"):
+        for route in ("/", "/docs/flutter_true_time/"):
             mobile.goto(origin + route)
             expect(mobile.locator("h1")).to_be_visible()
             assert mobile.evaluate("""async () => {
@@ -110,18 +143,22 @@ def smoke(origin, executable):
               return document.documentElement.scrollWidth <= innerWidth;
             }"""), route
         mobile.get_by_role("button", name="Menu", exact=True).click()
-        expect(mobile.get_by_role("combobox", name="Theme")).to_be_visible()
+        expect(mobile.get_by_role("link", name="Installation", exact=True)).to_be_visible()
         assert not external_fonts, external_fonts
+        if screenshots:
+            capture_review(browser, origin, screenshots, revision)
         browser.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", required=True)
+    parser.add_argument("--screenshots", type=Path, help="Save browser renders for visual review")
+    parser.add_argument("--revision", help="Record the built revision in the screenshot manifest")
     args = parser.parse_args()
     dist = Path(__file__).resolve().parents[2] / "_astro" / "dist"
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=dist)
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        smoke(f"http://127.0.0.1:{server.server_port}", args.chromium)
+        smoke(f"http://127.0.0.1:{server.server_port}", args.chromium, args.screenshots, args.revision)
     print("Shared fonts, contrast, focus, mobile fallback, and theme synchronization passed.")
