@@ -1,11 +1,11 @@
 ---
-import { Icon } from '@astrojs/starlight/components';
+import UtilityIcon from './UtilityIcon.astro';
 ---
 
 <label class="theme-select theme-select--icon" hidden>
   <span class="visually-hidden">Theme</span>
-  <Icon name="moon" size="1rem" class="theme-moon" />
-  <Icon name="sun" size="1rem" class="theme-sun" />
+  <UtilityIcon name="moon" class="theme-moon" />
+  <UtilityIcon name="sun" class="theme-sun" />
   <select data-theme-select title="Theme">
     <option value="system">System</option>
     <option value="light">Light</option>

@@ -48,7 +48,10 @@ test('shared styles and licensed fonts are present in the build', async () => {
     'fonts/Geist-OFL.txt',
     'fonts/Geist-Variable.woff2',
     'fonts/GeistMono-Variable.woff2',
+    'fonts/Geist-Latin.woff2',
+    'fonts/GeistMono-Latin.woff2',
     'portfolio.css',
+    'robots.txt',
     'theme.css',
   ]) {
     const source = await readFile(new URL(`../assets/${asset}`, import.meta.url));
@@ -58,10 +61,9 @@ test('shared styles and licensed fonts are present in the build', async () => {
 });
 
 test('home and project overview read the same published snapshot', async () => {
-  const original = await readFile(new URL('index.html', repository), 'utf8');
-  const [, points, total] = original.match(/<dd id="pubdev-score">(\d+)<span> \/ (\d+)/);
-  const [, downloads] = original.match(/<dd id="pubdev-downloads">([\d,]+)/);
-  const [, date] = original.match(/<time id="pubdev-snapshot" datetime="([^"]+)"/);
+  const snapshot = JSON.parse(await readFile(new URL('../src/data/pubdev-snapshot.json', import.meta.url), 'utf8'));
+  const { grantedPoints: points, maxPoints: total, date } = snapshot;
+  const downloads = new Intl.NumberFormat('en-US').format(snapshot.downloadCount30Days);
   const home = await readFile(new URL('index.html', dist), 'utf8');
   const overview = await readFile(new URL('docs/flutter_true_time/index.html', dist), 'utf8');
   assert.ok(home.includes(`<dd>${points}/${total}</dd>`));

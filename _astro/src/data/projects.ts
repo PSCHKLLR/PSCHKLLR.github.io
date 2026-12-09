@@ -14,6 +14,7 @@ export const projects = [
     description: 'A randomized PIN keypad for Flutter with native screen privacy controls.',
     status: 'In development',
     icon: 'shield',
+    source: 'https://github.com/PSCHKLLR/secure_scramble_keypad',
   },
   {
     slug: 'live_note_editor',

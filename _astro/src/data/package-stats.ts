@@ -1,20 +1,22 @@
-import productionHomepage from '../../../index.html?raw';
+import snapshot from './pubdev-snapshot.json';
 
-// The scheduled refresh writes these three fields together in the production HTML.
-const score = productionHomepage.match(/<dd id="pubdev-score">(\d+)<span> \/ (\d+)<\/span><\/dd>/);
-const downloads = productionHomepage.match(/<dd id="pubdev-downloads">([\d,]+)<\/dd>/);
-const date = productionHomepage.match(/<time id="pubdev-snapshot" datetime="(\d{4}-\d{2}-\d{2})">([^<]+)<\/time>/);
-const platforms = productionHomepage.match(/<dt>Supported platforms<\/dt>\s*<dd>(\d+)<\/dd>/);
-
-if (!score || !downloads || !date || !platforms) {
-  throw new Error('The portfolio statistics snapshot is missing or has changed format.');
+const { grantedPoints, maxPoints, downloadCount30Days, date } = snapshot;
+const day = new Date(`${date}T00:00:00Z`);
+if (
+  ![grantedPoints, maxPoints, downloadCount30Days].every((value) => Number.isSafeInteger(value) && value >= 0)
+  || maxPoints === 0 || grantedPoints > maxPoints
+  || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date
+) {
+  throw new Error('Invalid pub.dev statistics snapshot.');
 }
 
 export const packageStats = {
-  score: score[1],
-  maxScore: score[2],
-  downloads: downloads[1],
-  date: date[1],
-  dateLabel: date[2],
-  platforms: platforms[1],
+  score: grantedPoints,
+  maxScore: maxPoints,
+  downloads: new Intl.NumberFormat('en-US').format(downloadCount30Days),
+  date,
+  dateLabel: new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(day),
+  platforms: 6,
 };

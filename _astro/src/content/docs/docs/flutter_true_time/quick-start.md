@@ -3,16 +3,25 @@ title: Quick start
 description: Initialize the package and wait for a usable time reading.
 ---
 
-## Read the clock
+## Read the clock on a native platform
 
-After installing the package and initializing Flutter, use the API documented in the [published release](https://pub.dev/packages/flutter_true_time/versions/3.0.0).
+Install the [published release](/docs/flutter_true_time/installation/) and call this function from your app after its startup. The readiness wait returns a reading already sampled against the current policy.
 
 ```dart
+import 'package:flutter/widgets.dart';
 import 'package:flutter_true_time/flutter_true_time.dart';
 
-await TrueTime.initialize();
-await TrueTime.waitUntilReady();
-final reading = TrueTime.read();
+Future<void> logNetworkTime() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await TrueTime.initialize();
+    final reading = await TrueTime.waitUntilReady();
+    debugPrint(reading.utc.toIso8601String());
+    debugPrint('Estimated uncertainty: ${reading.uncertainty}');
+  } on TrueTimeException catch (error) {
+    debugPrint('Network time unavailable: ${error.code}');
+  }
+}
 ```
 
-Initialization can start a sync before the clock is ready. Await readiness, handle `TrueTimeException` at the call site, and inspect freshness and uncertainty for time-sensitive decisions.
+Call `TrueTime.dispose()` when your app no longer needs the shared clock. If you need a reading later, sample it again and check its availability. Browser apps need [explicit web sources](/docs/flutter_true_time/platform-support/#browser-configuration).
