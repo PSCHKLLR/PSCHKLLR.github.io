@@ -1,18 +1,15 @@
 import io
 import json
 import unittest
-from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
-from refresh_stats import StatsError, fetch_score, read_score, update_homepage
+from refresh_stats import StatsError, apply_snapshot, fetch_score, read_score
 
 PAYLOAD = {"grantedPoints": 160, "maxPoints": 160, "downloadCount30Days": 541}
-HOME = '''<dd id="pubdev-score">160<span> / 160</span></dd>
-<dd id="pubdev-downloads">396</dd>
-<dd>6</dd>
-<time id="pubdev-snapshot" datetime="2026-12-03">3 Dec 2026</time>'''
-TODAY = date(2026, 12, 4)
+LAST_GOOD = dict(PAYLOAD, date="2026-12-04")
 
 
 class ScoreTests(unittest.TestCase):
@@ -22,7 +19,7 @@ class ScoreTests(unittest.TestCase):
     def test_rejects_missing_or_invalid_numbers(self):
         for invalid in ({}, dict(PAYLOAD, grantedPoints=161), dict(PAYLOAD, maxPoints=0),
                         dict(PAYLOAD, downloadCount30Days=-1), dict(PAYLOAD, downloadCount30Days=True),
-                        dict(PAYLOAD, downloadCount30Days="541")):
+                        dict(PAYLOAD, downloadCount30Days="541"), dict(PAYLOAD, downloadCount30Days=2**53)):
             with self.subTest(invalid=invalid), self.assertRaises(StatsError):
                 read_score(invalid)
 
@@ -58,22 +55,28 @@ class ScoreTests(unittest.TestCase):
         open_url.assert_called_once()
 
 
-class HomepageTests(unittest.TestCase):
-    def test_updates_only_the_score_downloads_and_date(self):
-        updated = update_homepage(HOME, (150, 160, 0), TODAY)
-        self.assertIn('id="pubdev-score">150<span> / 160</span>', updated)
-        self.assertIn('id="pubdev-downloads">0</dd>', updated)
-        self.assertIn('datetime="2026-12-04">4 Dec 2026</time>', updated)
-        self.assertIn('<dd>6</dd>', updated)
-        self.assertEqual(update_homepage(updated, (150, 160, 0), TODAY), updated)
+class SnapshotTests(unittest.TestCase):
+    def setUp(self):
+        fixture = TemporaryDirectory()
+        self.addCleanup(fixture.cleanup)
+        self.path = Path(fixture.name) / "snapshot.json"
+        self.path.write_text(json.dumps(LAST_GOOD), encoding="utf-8")
 
-    def test_refreshes_date_even_when_numbers_match(self):
-        self.assertIn('datetime="2026-12-04"', update_homepage(HOME, (160, 160, 396), TODAY))
+    def test_applies_and_reuses_valid_snapshot(self):
+        updated = dict(LAST_GOOD, downloadCount30Days=0, date="2026-12-09")
+        self.assertTrue(apply_snapshot(self.path, updated))
+        self.assertEqual(json.loads(self.path.read_text()), updated)
+        self.assertFalse(apply_snapshot(self.path, updated))
 
-    def test_preserves_a_newer_snapshot(self):
-        self.assertEqual(update_homepage(HOME, (150, 160, 0), date(2026, 12, 2)), HOME)
+    def test_refreshes_date_when_metrics_match(self):
+        self.assertTrue(apply_snapshot(self.path, dict(LAST_GOOD, date="2026-12-09")))
 
-    def test_rejects_missing_or_duplicate_targets(self):
-        for invalid in (HOME.replace('id="pubdev-downloads"', ''), HOME + HOME):
-            with self.subTest(invalid=invalid), self.assertRaises(StatsError):
-                update_homepage(invalid, (150, 160, 0), TODAY)
+    def test_keeps_newer_snapshot(self):
+        self.assertFalse(apply_snapshot(self.path, dict(LAST_GOOD, date="2026-12-01")))
+        self.assertEqual(json.loads(self.path.read_text()), LAST_GOOD)
+
+    def test_invalid_input_does_not_change_saved_data(self):
+        for snapshot in (dict(LAST_GOOD, maxPoints=0), dict(LAST_GOOD, date="20261209")):
+            with self.subTest(snapshot=snapshot), self.assertRaises(ValueError):
+                apply_snapshot(self.path, snapshot)
+            self.assertEqual(json.loads(self.path.read_text()), LAST_GOOD)

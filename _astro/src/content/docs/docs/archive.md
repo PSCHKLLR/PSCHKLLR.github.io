@@ -4,7 +4,11 @@ title: Earlier projects
 
 ## SmartLab IoT System
 
-A real-time system for a mechanical lab. I integrated ESP32 and Raspberry Pi hardware with Firebase for real-time data exchange.
+**Problem:** Connect embedded hardware to a real-time application for a mechanical lab.
+
+**Role and architecture:** I built the lab system and connected an ESP32 and Raspberry Pi to Firebase for real-time data exchange.
+
+**Outcome:** The project delivered a working lab system and gave me hands-on experience integrating device-side and cloud components.
 
 ## E-Learning System
 
@@ -21,3 +25,7 @@ A user-based collaborative filtering system built with the MovieLens dataset.
 ## Printing Shop Management System
 
 An 8086 Assembly command-line tool that prices print orders and generates receipts. [View the source on GitHub](https://github.com/PSCHKLLR/8086-PrintingShop).
+
+## Archive scope
+
+This archive preserves the projects described in the existing public portfolio. The EV charging case study awaits approved public material. Employer and client implementation details are excluded.

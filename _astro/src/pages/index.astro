@@ -1,5 +1,5 @@
 ---
-import { Icon } from '@astrojs/starlight/components';
+import UtilityIcon from '../components/UtilityIcon.astro';
 import ProjectIcon from '../components/ProjectIcon.astro';
 import ThemeProvider from '../components/ThemeProvider.astro';
 import ThemeSelect from '../components/ThemeSelect.astro';
@@ -67,7 +67,7 @@ const skills = ['Flutter', 'Dart', 'Kotlin', 'Jetpack Compose', 'React Native', 
           </dl>
           <div class="card-actions">
             <a href={projectUrl(featured.slug)}>Documentation <span aria-hidden="true">↗</span></a>
-            <a href={featured.source} class="icon-link" aria-label="flutter_true_time source on GitHub"><Icon name="github" size="1rem" /></a>
+            <a href={featured.source} class="icon-link" aria-label="flutter_true_time source on GitHub"><UtilityIcon name="github" /></a>
           </div>
         </article>
         <div class="project-grid">

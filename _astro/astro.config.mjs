@@ -5,6 +5,7 @@ export default defineConfig({
   site: 'https://pschkllr.github.io',
   output: 'static',
   trailingSlash: 'always',
+  prefetch: false,
   integrations: [
     starlight({
       title: 'Project documentation',
@@ -13,6 +14,18 @@ export default defineConfig({
       customCss: ['./src/styles/docs.css'],
       expressiveCode: {
         themes: ['github-dark'],
+        plugins: [{
+          name: 'Focusable code blocks',
+          hooks: {
+            postprocessRenderedBlockGroup({ renderedGroupContents }) {
+              for (const { renderedBlockAst } of renderedGroupContents) {
+                const pre = renderedBlockAst.tagName === 'pre' ? renderedBlockAst
+                  : renderedBlockAst.children.find((node) => node.type === 'element' && node.tagName === 'pre');
+                if (pre) pre.properties.tabIndex = 0;
+              }
+            },
+          },
+        }],
         styleOverrides: {
           codeBackground: '#18181b',
           borderColor: '#27272a',
@@ -47,11 +60,20 @@ export default defineConfig({
         },
         {
           label: 'Core concepts',
-          items: [{ label: 'Architecture', slug: 'docs/flutter_true_time/architecture' }],
+          items: [
+            { slug: 'docs/flutter_true_time/architecture' },
+            { slug: 'docs/flutter_true_time/configuration' },
+            { slug: 'docs/flutter_true_time/offline-and-errors' },
+          ],
         },
         {
           label: 'Reference',
-          items: [{ label: 'Package statistics', slug: 'docs/flutter_true_time/statistics' }],
+          items: [
+            { slug: 'docs/flutter_true_time/api' },
+            { slug: 'docs/flutter_true_time/examples' },
+            { slug: 'docs/flutter_true_time/changelog' },
+            { slug: 'docs/flutter_true_time/statistics' },
+          ],
         },
         { label: 'Secure Scramble Keypad', slug: 'docs/secure_scramble_keypad' },
         { label: 'Live Note Editor', slug: 'docs/live_note_editor' },
