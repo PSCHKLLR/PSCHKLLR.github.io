@@ -36,7 +36,7 @@ Use the stronger foreground when the secondary or accent color fails the require
 | `--type-heading` | `clamp(1.35rem, 2.65vw, 1.55rem)` |
 | `--type-title` | `clamp(1.8rem, 3.6vw, 2.125rem)` |
 
-Both self-hosted variable WOFF2 faces declare normal style, a weight range of `100 900`, and `font-display: swap`. See [font assets](../_astro/assets/fonts/) and [font declarations](../_astro/assets/theme.css).
+Both self-hosted variable WOFF2 faces declare normal style, a weight range of `100 900`, and `font-display: swap`. Latin subsets serve the common glyphs and the full variable files cover the remaining glyphs. See [font assets](../_astro/assets/fonts/) and [font declarations](../_astro/assets/theme.css).
 
 | Role | Size | Weight | Line height | Owner |
 | --- | --- | --- | --- | --- |

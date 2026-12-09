@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pschkllr.github.io/sitemap-index.xml

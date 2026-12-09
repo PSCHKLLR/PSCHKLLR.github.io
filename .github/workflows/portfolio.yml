@@ -4,17 +4,39 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: portfolio-checks-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  pages-source:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: read
+    outputs:
+      actions: ${{ steps.source.outputs.actions }}
+    steps:
+      - id: source
+        name: Check the active Pages source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [[ "$type" == workflow ]]; then
+            echo "actions=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pages uses branch publishing. The Astro artifact will stay in CI."
+          fi
+
   astro:
-    if: github.event_name == 'pull_request'
+    needs: pages-source
+    if: always() && (github.event_name == 'pull_request' || needs.pages-source.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -39,17 +61,28 @@ jobs:
           cache: pip
           cache-dependency-path: .github/portfolio/requirements.txt
       - run: python -m pip install -r ../.github/portfolio/requirements.txt
-      - name: Check shared theme in Chromium
+      - name: Validate the generated routes and public project links
+        run: python ../.github/portfolio/validate.py --root dist --project-links
+      - name: Check the built site in Chromium
         run: |
           python ../.github/portfolio/theme_smoke.py --chromium "$(command -v google-chrome)" \
             --screenshots "$RUNNER_TEMP/portfolio-design-review" --revision "$GITHUB_SHA"
       - name: Upload design review screenshots
+        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: portfolio-design-review
           path: ${{ runner.temp }}/portfolio-design-review
           if-no-files-found: error
           retention-days: 14
+      - name: Stamp the deployment revision
+        if: needs.pages-source.outputs.actions == 'true'
+        run: printf '%s\n' "$GITHUB_SHA" > dist/build-revision.txt
+      - name: Upload the Pages artifact
+        if: needs.pages-source.outputs.actions == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _astro/dist
 
   validate:
     if: github.event_name == 'pull_request'
@@ -83,13 +116,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
-  production:
-    if: github.event_name == 'push'
+  deploy:
+    needs: [pages-source, astro]
+    if: needs.pages-source.outputs.actions == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
     permissions:
-      actions: read
-      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages-production
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  production:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
@@ -100,36 +149,19 @@ jobs:
           cache: pip
           cache-dependency-path: .github/portfolio/requirements.txt
       - run: python -m pip install -r .github/portfolio/requirements.txt
-      - name: Wait for this commit's GitHub Pages deployment
+      - name: Wait for the deployed revision
         env:
-          GH_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ needs.deploy.outputs.url }}
         run: |
-          for attempt in {1..48}; do
-            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" \
-              --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment")][0] // {}')
-            status=$(jq -r '.status // "pending"' <<< "$run")
-            if [[ "$status" == completed ]]; then
-              conclusion=$(jq -r '.conclusion' <<< "$run")
-              echo "Pages deployment: $conclusion ($(jq -r '.html_url' <<< "$run"))"
-              test "$conclusion" = success
-              exit
-            fi
-            echo "Waiting for Pages: $status (attempt $attempt/48)"
-            sleep 10
+          test -n "$SITE_URL"
+          for attempt in {1..24}; do
+            deployed=$(curl --silent --show-error --fail --max-time 10 "${SITE_URL%/}/build-revision.txt?revision=$GITHUB_SHA&attempt=$attempt") || true
+            if [[ "$deployed" == "$GITHUB_SHA" ]]; then exit 0; fi
+            sleep 5
           done
-          echo "::error::Timed out waiting for GitHub Pages to deploy $GITHUB_SHA"
+          echo "::error::The live site did not serve revision $GITHUB_SHA."
           exit 1
-      - name: Smoke-test the live homepage
-        id: smoke
-        run: |
-          browser=$(command -v google-chrome)
-          python .github/portfolio/smoke.py --chromium "$browser" \
-            --url "https://pschkllr.github.io/?revision=$GITHUB_SHA" --expected-html index.html
-      - name: Upload navigation failure screenshot
-        if: failure() && steps.smoke.outcome == 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: navigation-failure-production
-          path: smoke-artifacts/*.png
-          if-no-files-found: ignore
-          retention-days: 3
+      - name: Smoke-test the exact live deployment
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.url }}
+        run: python .github/portfolio/theme_smoke.py --chromium "$(command -v google-chrome)" --url "$SITE_URL"
