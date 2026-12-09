@@ -1,0 +1,18 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '../ThemeSelect.astro';
+---
+
+<div class="docs-header">
+  <div class="docs-brand">
+    <a href="/">ridwan.</a>
+    <span aria-hidden="true">/</span>
+    <a href="/docs/">docs</a>
+  </div>
+  <div class="docs-tools">
+    <Search />
+    <a href="https://github.com/PSCHKLLR" aria-label="Ridwan on GitHub"><Icon name="github" size="1rem" /></a>
+    <ThemeSelect />
+  </div>
+</div>

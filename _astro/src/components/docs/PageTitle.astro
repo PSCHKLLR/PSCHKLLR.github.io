@@ -1,0 +1,33 @@
+---
+const route = Astro.locals.starlightRoute;
+const parts = route.id.split('/');
+const overview = route.id === 'docs/flutter_true_time';
+---
+
+{parts.length > 1 && (
+  <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/docs/">Documentation</a>
+    <span aria-hidden="true">/</span>
+    <span>{parts[1] === 'flutter_true_time' ? 'Getting started' : route.entry.data.title}</span>
+  </nav>
+)}
+{/* Starlight's skip link and top-of-page TOC entry both target this heading. */}
+<h1 id="_top" tabindex="-1">{route.entry.data.title}</h1>
+{overview && (
+  <div class="docs-intro">
+    <p>{route.entry.data.description}</p>
+    <div class="docs-status"><span>● Published</span><a href="https://github.com/PSCHKLLR/flutter_true_time">Open source</a></div>
+  </div>
+)}
+
+<style>
+  @layer starlight.core {
+    h1 {
+      margin-top: 1rem;
+      font-size: var(--sl-text-h1);
+      line-height: var(--sl-line-height-headings);
+      font-weight: 600;
+      color: var(--sl-color-white);
+    }
+  }
+</style>

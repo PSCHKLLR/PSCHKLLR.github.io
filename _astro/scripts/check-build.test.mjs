@@ -11,7 +11,7 @@ test('the standalone home and custom 404 preserve public content and metadata', 
     const built = await readFile(new URL(file, dist), 'utf8');
     assert.ok(built.includes('<link rel="stylesheet" href="/theme.css" />'), file);
     assert.equal(built.match(/src="\/?script\.js[^"]*"/g)?.length, 1, file);
-    const protectedMarkup = original.matchAll(/<title>[^<]+<\/title>|<link rel="canonical"[^>]+>|<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]+>|id="(?:main|projects|about|skills|contact|pubdev-[^"]+)"/g);
+    const protectedMarkup = original.matchAll(/<title>[^<]+<\/title>|<link rel="canonical"[^>]+>|<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]+>|id="(?:main|projects|about|skills|contact)"/g);
     for (const [markup] of protectedMarkup) assert.ok(built.includes(markup), markup);
   }
 });
@@ -20,7 +20,7 @@ test('the documentation directory has Starlight chrome and links back to the por
   const docs = await readFile(new URL('docs/index.html', dist), 'utf8');
   assert.match(docs, /<h1[^>]*>Project directory<\/h1>/);
   assert.ok(docs.includes('popovertarget="starlight__sidebar"'), 'Starlight sidebar toggle');
-  assert.match(docs, /href="\/#projects"/);
+  assert.match(docs, /href="\/"[^>]*>Back to the portfolio/);
   assert.match(docs, /href="\/favicon\.svg"/);
   assert.ok(docs.includes('<link rel="stylesheet" href="/theme.css" />'));
   await readFile(new URL('pagefind/pagefind.js', dist));
@@ -55,4 +55,18 @@ test('shared styles and licensed fonts are present in the build', async () => {
     const built = await readFile(new URL(asset, dist));
     assert.deepEqual(built, source, asset);
   }
+});
+
+test('home and project overview read the same published snapshot', async () => {
+  const original = await readFile(new URL('index.html', repository), 'utf8');
+  const [, points, total] = original.match(/<dd id="pubdev-score">(\d+)<span> \/ (\d+)/);
+  const [, downloads] = original.match(/<dd id="pubdev-downloads">([\d,]+)/);
+  const [, date] = original.match(/<time id="pubdev-snapshot" datetime="([^"]+)"/);
+  const home = await readFile(new URL('index.html', dist), 'utf8');
+  const overview = await readFile(new URL('docs/flutter_true_time/index.html', dist), 'utf8');
+  assert.ok(home.includes(`<dd>${points}/${total}</dd>`));
+  assert.ok(home.includes(`<dd>${downloads}</dd>`));
+  assert.ok(overview.includes(`<dd>${points} / ${total}</dd>`));
+  assert.ok(overview.includes(`<dd>${downloads}</dd>`));
+  assert.ok(overview.includes(`datetime="${date}"`));
 });

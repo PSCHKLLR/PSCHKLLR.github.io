@@ -32,13 +32,13 @@ npm --prefix _astro run preview
 
 | Existing files or routes | Astro foundation |
 | --- | --- |
-| `index.html` at `/` with the portfolio sections, project links, theme controls, and SEO/social metadata | The standalone Astro route reuses the live content, anchors, statistics IDs, and metadata, and applies the preview theme. |
+| `index.html` at `/` with the portfolio sections, project links, theme controls, and SEO/social metadata | The standalone Astro portfolio uses a dedicated layout with the existing anchors, SEO metadata, and published statistics snapshot. |
 | `404.html` | An Astro 404 route renders the custom page with the preview theme at build time. |
 | `style.css`, `script.js`, `fonts/`, favicons, touch icon, and `social-preview.png` | The dev and build commands copy these assets to a generated public directory. Restart dev after changing these files. The built site serves them at their existing URLs. |
 | `/docs/` | Starlight serves the directory from `_astro/src/content/docs/docs/index.md`. Add project content under `_astro/src/content/docs/docs/<project>/` for URLs under `/docs/<project>/`. |
 | Portfolio validation, browser smoke tests, and scheduled pub.dev refresh | The existing workflows continue to use the root files. Pull requests also check Astro types, the static build, and both themes in Chromium. |
 
-The Astro portfolio and docs share [theme tokens](_astro/assets/theme.css), including self-hosted Geist Sans and Geist Mono from [Vercel’s Geist 1.9.2 package](https://github.com/vercel/geist-font) under the [SIL Open Font License](_astro/assets/fonts/Geist-OFL.txt). The Theme selector follows the operating system in System mode and saves manual choices across both routes.
+The [design review](_astro/DESIGN-REVIEW.md) records the visual audit and approval gate. The Astro portfolio and docs share [theme tokens](_astro/assets/theme.css), including self-hosted Geist Sans and Geist Mono from [Vercel’s Geist 1.9.2 package](https://github.com/vercel/geist-font) under the [SIL Open Font License](_astro/assets/fonts/Geist-OFL.txt). The Theme selector follows the operating system in System mode and saves manual choices across both routes.
 
 GitHub Pages continues to publish the root of `main`. Its Jekyll build excludes `_astro/`, so the Astro output in `_astro/dist/` stays in preview until the production cutover in [#56](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/56) and the release review in [#57](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/57).
 
