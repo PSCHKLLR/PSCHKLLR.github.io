@@ -124,3 +124,23 @@ test('registry cards, links and pilot aliases survive the static build', async (
     for (const id of fragments) assert.ok(page.includes(`id="${id}"`), id);
   }
 });
+
+test('installation requires agreement and statistics keep their existing reader', async () => {
+  const { installVersion, projectMetadata } = await import('../src/data/project-metadata.ts');
+  const { packageStats } = await import('../src/data/package-stats.ts');
+  assert.equal(projectMetadata('flutter_true_time').statistics, packageStats);
+  assert.equal(projectMetadata('other').statistics, null);
+  assert.equal(installVersion(null), null);
+  const facts = {
+    release: { tag: 'v3.1.0', version: '3.1.0' },
+    package: { version: '3.1.0', available: true },
+    documented: { commit: 'a'.repeat(40), version: '3.1.0' },
+  };
+  assert.equal(installVersion(facts), '3.1.0');
+  for (const version of [null, '3.0.0']) {
+    assert.equal(installVersion({ ...facts, documented: { version } }), null);
+    assert.equal(installVersion({ ...facts, release: { version } }), null);
+    assert.equal(installVersion({ ...facts, package: { version, available: true } }), null);
+  }
+  assert.equal(installVersion({ ...facts, package: { version: '3.1.0', available: false } }), null);
+});

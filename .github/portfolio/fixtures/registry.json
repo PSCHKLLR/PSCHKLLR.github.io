@@ -29,6 +29,7 @@
     "invalid package": {"pubPackage": "../escape"},
     "unknown key": {"sync": false},
     "unsafe slug": {"slug": "../sample"},
+    "reserved selector": {"slug": "all"},
     "directory collision": {"slug": "archive"},
     "control character": {"slug": "sample\n"},
     "unrestricted docs": {"docsPath": "docs"},
