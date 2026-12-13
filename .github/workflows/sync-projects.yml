@@ -1,0 +1,61 @@
+name: Preview project synchronization
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Registered project slug or all
+        type: string
+        default: all
+        required: true
+      publish:
+        description: Preview all enabled projects (publication is disabled)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/portfolio/requirements.txt
+      - run: python -m pip install -r .github/portfolio/requirements.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          cache: npm
+          cache-dependency-path: _astro/package-lock.json
+      - name: Resolve public inputs and prepare an isolated preview
+        id: prepare
+        env:
+          SYNC_PROJECT: ${{ inputs.project || 'all' }}
+          SYNC_PUBLISH: ${{ inputs.publish && 'true' || 'false' }}
+        run: python .github/portfolio/preview_projects.py --candidate "$RUNNER_TEMP/candidate"
+      - name: Validate the combined candidate
+        working-directory: ${{ runner.temp }}/candidate
+        run: |
+          python -m unittest discover -s .github/portfolio
+          npm --prefix _astro ci
+          npm --prefix _astro run check
+          npm --prefix _astro run build
+          npm --prefix _astro test
+          python .github/portfolio/validate.py --root _astro/dist --project-links
+          python .github/portfolio/theme_smoke.py --chromium "$(command -v google-chrome)"
+      - name: Report rejected sources after checking independent changes
+        if: steps.prepare.outputs.failed == 'true'
+        run: |
+          echo "::error::At least one project retained its previous snapshot. See the preview summary."
+          exit 1
