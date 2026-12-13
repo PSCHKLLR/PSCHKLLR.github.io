@@ -85,3 +85,42 @@ test('home and project overview read the same published snapshot', async () => {
   assert.ok(overview.includes(`<dd>${downloads}</dd>`));
   assert.ok(overview.includes(`datetime="${date}"`));
 });
+
+test('project registry enforces the shared public file contract', async () => {
+  const { validateRegistry } = await import('../src/data/projects.ts');
+  const cases = JSON.parse(await readFile(new URL('.github/portfolio/fixtures/registry.json', repository)));
+  const { base, valid, invalid } = cases;
+  for (const [name, patch] of Object.entries(valid)) {
+    assert.doesNotThrow(() => validateRegistry([{ ...base, ...patch }]), name);
+  }
+  for (const [name, patch] of Object.entries(invalid)) {
+    assert.throws(() => validateRegistry([{ ...base, ...patch }]), name);
+  }
+  assert.throws(() => validateRegistry([base, base]));
+  delete base.repository;
+  assert.throws(() => validateRegistry([base]));
+  validateRegistry([{ ...base, syncStrategy: 'manual', syncEnabled: false, include: [] }]);
+});
+
+test('registry cards, links and pilot aliases survive the static build', async () => {
+  const { projects, projectUrl } = await import('../src/data/projects.ts');
+  const home = await readFile(new URL('index.html', dist), 'utf8');
+  for (const project of projects) {
+    for (const value of [project.title, project.description, project.status, projectUrl(project.slug)]) {
+      assert.ok(home.includes(value), value);
+    }
+    const page = await readFile(new URL(`docs/${project.slug}/index.html`, dist), 'utf8');
+    for (const url of [project.source, project.package].filter(Boolean)) {
+      assert.ok((home + page).includes(`href="${url}"`), url);
+    }
+  }
+  const [pilot] = JSON.parse(await readFile(new URL('../src/data/project-registry.json', import.meta.url)));
+  for (const [source, fragments] of Object.entries({
+    troubleshooting: ['while-disconnected', 'after-a-restart', 'retry-boot-verification', 'when-a-read-fails'],
+    migration: ['300-release-notes', 'migrate-to-300', 'migrate-from-1x', 'migrate-from-the-trusted_time-package', 'release-history-and-sources'],
+  })) {
+    const route = pilot.routeMap[`docs/public/${source}.md`];
+    const page = await readFile(new URL(`docs/${pilot.slug}/${route}/index.html`, dist), 'utf8');
+    for (const id of fragments) assert.ok(page.includes(`id="${id}"`), id);
+  }
+});

@@ -13,7 +13,8 @@ npm --prefix _astro run dev
 
 Open [the portfolio](http://localhost:4321/) or [the docs directory](http://localhost:4321/docs/). Use `npm --prefix _astro run build` followed by `npm --prefix _astro run preview` to check the output that Pages serves, including Pagefind search.
 
-- Edit [the Astro homepage](_astro/src/pages/index.astro) and [typed project records](_astro/src/data/projects.ts) to update the portfolio.
+- Edit [the Astro homepage](_astro/src/pages/index.astro) and [project registry](_astro/src/data/project-registry.json) to update the portfolio.
+- Follow the [public documentation contract](.github/portfolio/PUBLIC_DOCS.md) for proposed imports, route ownership and exclusions. The [typed adapter](_astro/src/data/projects.ts) and Python loader share one [schema](_astro/src/data/project-registry.schema.json).
 - Add project Markdown or MDX in [the docs collection](_astro/src/content/docs/docs/) with a title and description. A project topic at `docs/<project>/<topic>.md` in the collection builds to `/docs/<project>/<topic>/`. Keep navigation links in [the Starlight configuration](_astro/astro.config.mjs) scoped to the current project.
 - Preserve public source links, add evidence for new claims, and mark in-progress work honestly. For package API changes, cite the version used and verify sample calls against that release.
 - Follow the [approved design](design/DESIGN_SPEC.md) and [visual checks](design/ACCEPTANCE_CRITERIA.md). Keep palette values in [the shared theme CSS](_astro/assets/theme.css). Astro stages the public fonts, icons, scripts and social preview during dev and build.

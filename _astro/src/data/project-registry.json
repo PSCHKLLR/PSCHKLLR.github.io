@@ -1,0 +1,79 @@
+[
+  {
+    "slug": "flutter_true_time",
+    "title": "flutter_true_time",
+    "description": "Reliable time synchronization for cross-platform Flutter applications.",
+    "status": "Published",
+    "icon": "clock",
+    "repository": "PSCHKLLR/flutter_true_time",
+    "pubPackage": "flutter_true_time",
+    "syncEnabled": false,
+    "syncStrategy": "latest-release",
+    "docsPath": "docs/public",
+    "include": [
+      "docs/public/installation.md",
+      "docs/public/quick-start.md",
+      "docs/public/platform-support.md",
+      "docs/public/architecture.md",
+      "docs/public/configuration.md",
+      "docs/public/troubleshooting.md",
+      "docs/public/api.md",
+      "docs/public/examples.md",
+      "docs/public/migration.md"
+    ],
+    "exclude": [],
+    "routeMap": {
+      "docs/public/troubleshooting.md": "offline-and-errors",
+      "docs/public/migration.md": "changelog"
+    }
+  },
+  {
+    "slug": "secure_scramble_keypad",
+    "title": "Secure Scramble Keypad",
+    "description": "A randomized PIN keypad for Flutter with native screen privacy controls.",
+    "status": "In progress",
+    "icon": "shield",
+    "repository": "PSCHKLLR/secure_scramble_keypad",
+    "syncEnabled": false,
+    "syncStrategy": "manual",
+    "docsPath": "docs/public",
+    "include": [],
+    "exclude": []
+  },
+  {
+    "slug": "live_note_editor",
+    "title": "Live Note Editor",
+    "description": "A Flutter editor for styled plain text and Markdown source.",
+    "status": "In progress",
+    "icon": "document",
+    "syncEnabled": false,
+    "syncStrategy": "manual",
+    "docsPath": "docs/public",
+    "include": [],
+    "exclude": []
+  },
+  {
+    "slug": "interactive_sparkline_chart",
+    "title": "Interactive Sparkline",
+    "description": "Custom rendering and interactive charts.",
+    "status": "In development",
+    "icon": "chart",
+    "syncEnabled": false,
+    "syncStrategy": "manual",
+    "docsPath": "docs/public",
+    "include": [],
+    "exclude": []
+  },
+  {
+    "slug": "kinconnect",
+    "title": "KinConnect",
+    "description": "A hybrid elder care app.",
+    "status": "In development",
+    "icon": "heart",
+    "syncEnabled": false,
+    "syncStrategy": "manual",
+    "docsPath": "docs/public",
+    "include": [],
+    "exclude": []
+  }
+]
