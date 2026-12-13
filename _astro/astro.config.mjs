@@ -9,7 +9,11 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Project documentation',
-      favicon: '/favicon.svg',
+      favicon: '/favicon.svg?v=3',
+      head: [
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png?v=3' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=3' } },
+      ],
       disable404Route: true,
       customCss: ['./src/styles/docs.css'],
       expressiveCode: {

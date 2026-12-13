@@ -81,10 +81,12 @@ def capture_review(browser, origin, output, revision):
         (1440, 1000, "light", ("docs",)),
     ):
         if width in (390, 1440):
-            routes += ("api", "changelog")
+            routes += ("api", "changelog", "quick-start", "interactive_sparkline_chart")
         for name in routes:
             path = "/" if name == "portfolio" else "/docs/flutter_true_time/"
-            if name in ("api", "changelog"):
+            if name == "interactive_sparkline_chart":
+                path = "/docs/interactive_sparkline_chart/"
+            elif name in ("api", "changelog", "quick-start"):
                 path += name + "/"
             viewport = {"width": width, "height": height}
             page = browser.new_page(viewport=viewport, color_scheme=scheme, reduced_motion="reduce")
@@ -102,6 +104,49 @@ def capture_review(browser, origin, output, revision):
             page.close()
     manifest = {"revision": revision, "chromium": browser.version, "captures": captures}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def check_project_switcher(page, origin):
+    for width in (390, 1440):
+        page.set_viewport_size({"width": width, "height": 844})
+        page.goto(origin + "/docs/")
+        for label in ("Interactive Sparkline", "KinConnect", "Live Note Editor", "Secure Scramble Keypad"):
+            menu = page.get_by_role("button", name="Menu", exact=True)
+            if width == 390:
+                menu.click()
+            selector = page.locator(".project-selector")
+            summary = selector.locator("summary")
+            summary.click()
+            selector.get_by_role("link", name=label, exact=True).click()
+            expect(page.locator("h1")).to_have_text(label)
+            page.reload()
+            if width == 390:
+                menu.click()
+            expect(summary).to_have_text(label)
+            expect(summary).to_have_accessible_name(f"Select project: {label}")
+            expect(selector.locator('[aria-current="true"]')).to_have_text(label)
+            if width == 390:
+                page.keyboard.press("Escape")
+
+
+def check_code_frames(page, overview):
+    for topic in ("quick-start/", "installation/", ""):
+        page.set_viewport_size({"width": 320, "height": 844})
+        page.goto(overview + topic)
+        pre = page.locator("main pre")
+        copy = page.get_by_role("button", name="Copy to clipboard")
+        lines = pre.locator(".ec-line").all_text_contents()
+        # Expressive Code renders an empty line as a newline inside its own div.
+        source = "\n".join(line.removesuffix("\n") for line in lines)
+        for width, theme in ((320, "light"), (390, "dark"), (1440, "light")):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.emulate_media(color_scheme=theme)
+            page.evaluate("document.fonts.ready")
+            assert pre.evaluate("e => e.scrollWidth <= e.clientWidth"), (topic, width)
+            button = copy.bounding_box()
+            assert button["y"] + button["height"] <= pre.locator(".ec-line").first.bounding_box()["y"]
+            copy.click()
+            assert page.evaluate("navigator.clipboard.readText()") == source
 
 
 def check_documentation(context, origin):
@@ -161,6 +206,8 @@ def check_documentation(context, origin):
         page.locator(f'main a[href="{target}"]').click()
         expect(page.locator("#retry-boot-verification")).to_be_in_viewport()
 
+    check_code_frames(page, overview)
+    check_project_switcher(page, origin)
     response = page.goto(origin + "/missing-portfolio-page-for-smoke-test/")
     assert response is not None and response.status == 404
     expect(page.get_by_role("heading", name="Page not found")).to_be_visible()
