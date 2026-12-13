@@ -9,7 +9,7 @@ test('the standalone home and custom 404 preserve public content and metadata', 
   for (const file of ['index.html', '404.html']) {
     const original = await readFile(new URL(file, repository), 'utf8');
     const built = await readFile(new URL(file, dist), 'utf8');
-    assert.ok(built.includes('<link rel="stylesheet" href="/theme.css" />'), file);
+    assert.ok(built.includes('<link rel="stylesheet" href="/theme.css?v=8" />'), file);
     assert.equal(built.match(/src="\/?script\.js[^"]*"/g)?.length, 1, file);
     const protectedMarkup = original.matchAll(/<title>[^<]+<\/title>|<link rel="canonical"[^>]+>|<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]+>|id="(?:main|projects|about|skills|contact)"/g);
     for (const [markup] of protectedMarkup) assert.ok(built.includes(markup), markup);
@@ -20,7 +20,7 @@ test('the documentation directory has Starlight chrome and links back to the por
   const docs = await readFile(new URL('docs/index.html', dist), 'utf8');
   assert.match(docs, /<h1[^>]*>Project directory<\/h1>/);
   assert.ok(docs.includes('popovertarget="starlight__sidebar"'), 'Starlight sidebar toggle');
-  assert.ok(docs.includes('<link rel="stylesheet" href="/theme.css" />'));
+  assert.ok(docs.includes('<link rel="stylesheet" href="/theme.css?v=8" />'));
   await readFile(new URL('pagefind/pagefind.js', dist));
 });
 

@@ -7,5 +7,5 @@ export function stylePortfolio(document: string) {
     .replace(/ +<meta name="theme-color"[^>]*>\n/g, '')
     .replace(/ +<script src="script\.js\?v=\d+"><\/script>\n/, '')
     .replace('</head>', `${themeHead}<link rel="stylesheet" href="/portfolio.css" />\n</head>`)
-    .replace(/<button\b[^>]*\bid="theme-toggle"[^>]*>[\s\S]*?<\/button>/, themeSelect);
+    .replace(/<button\b[^>]*\bdata-theme-toggle[^>]*>[\s\S]*?<\/button>/, themeSelect);
 }

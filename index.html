@@ -46,8 +46,8 @@
   <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png?v=3" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" sizes="180x180" />
-  <link rel="stylesheet" href="style.css?v=9" />
-  <script src="script.js?v=7"></script>
+  <link rel="stylesheet" href="style.css?v=10" />
+  <script src="script.js?v=8"></script>
 </head>
 
 <body>
@@ -59,10 +59,7 @@
         <span class="wordmark__mark" aria-hidden="true"></span>
         <span>Ridwan</span>
       </a>
-      <button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" hidden>
-        <span class="theme-toggle__track" aria-hidden="true"></span>
-        <span>Dark mode</span>
-      </button>
+      <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme <span data-theme-label>Default</span></button>
       <nav class="site-nav" id="section-menu" aria-label="Main" tabindex="-1">
         <ul>
           <li><a href="#projects">Projects</a></li>
