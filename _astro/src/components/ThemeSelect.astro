@@ -2,13 +2,8 @@
 import UtilityIcon from './UtilityIcon.astro';
 ---
 
-<label class="theme-select theme-select--icon" hidden>
-  <span class="visually-hidden">Theme</span>
-  <UtilityIcon name="moon" class="theme-moon" />
-  <UtilityIcon name="sun" class="theme-sun" />
-  <select data-theme-select title="Theme">
-    <option value="system">System</option>
-    <option value="light">Light</option>
-    <option value="dark">Dark</option>
-  </select>
-</label>
+<button type="button" class="theme-select" data-theme-toggle hidden>
+  <UtilityIcon name="monitor" class="theme-system" />
+  <UtilityIcon name="sun" class="theme-light" />
+  <UtilityIcon name="moon" class="theme-dark" />
+</button>
