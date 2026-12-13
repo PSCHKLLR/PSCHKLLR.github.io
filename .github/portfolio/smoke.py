@@ -22,7 +22,7 @@ def check_focus_indicators(browser, url):
             controls = (
                 page.get_by_role("link", name="Skip to content"),
                 page.get_by_role("navigation").get_by_role("link", name="Projects", exact=True),
-                page.get_by_role("switch", name="Dark mode"),
+                page.get_by_role("button", name="Theme:"),
             )
             for control in controls:
                 control.focus()
@@ -84,7 +84,7 @@ def read_navigation_layout(header):
                 faces: Array.from(document.fonts, ({ family, status }) => ({ family, status })),
             },
             header: rect(header),
-            switch: rect(header.querySelector('[role="switch"]')),
+            switch: rect(header.querySelector('[data-theme-toggle]')),
             links: Array.from(header.querySelectorAll('nav a'), rect),
         };
     }""")
@@ -95,13 +95,13 @@ def check_navigation_page(page, url, layout, expected_row):
     navigation = header.get_by_role("navigation")
     sections = ("Projects", "About", "Skills", "Contact")
     links = [navigation.get_by_role("link", name=section, exact=True) for section in sections]
-    switch = header.get_by_role("switch", name="Dark mode")
+    switch = header.get_by_role("button", name="Theme:")
 
     width = layout["viewport"]["width"]
     assert layout["scrollWidth"] <= width, f"Navigation must fit at {width} CSS px"
     switch_box = layout["switch"]
     first_link = layout["links"][0]
-    for label, box in zip(("Dark mode", *sections), (switch_box, *layout["links"]), strict=True):
+    for label, box in zip(("Theme", *sections), (switch_box, *layout["links"]), strict=True):
         assert min(box["width"], box["height"]) >= 44, f"{label} touch target is too small"
 
     switch_bottom = switch_box["y"] + switch_box["height"]
@@ -176,7 +176,7 @@ def check_section_navigation(browser, url, artifacts):
         try:
             page.goto(url, wait_until="domcontentloaded")
             header = page.get_by_role("banner")
-            expect(header.get_by_role("switch", name="Dark mode")).to_be_visible()
+            expect(header.get_by_role("button", name="Theme:")).to_be_visible()
             layout = read_navigation_layout(header)
             if fallback:
                 assert all(face["status"] != "loaded" for face in layout["fonts"]["faces"]), (
@@ -311,13 +311,15 @@ def smoke(url, executable, artifacts, expected_html=None):
         expect(page).to_have_url(homepage + "#projects")
         expect(page.get_by_role("heading", name="Projects", exact=True)).to_be_in_viewport()
 
-        switch = page.get_by_role("switch", name="Dark mode")
-        expect(switch).not_to_be_checked()
+        switch = page.get_by_role("button", name="Theme:")
+        expect(switch).to_have_attribute("data-mode", "system")
         switch.click()
-        expect(switch).to_be_checked()
+        expect(switch).to_have_attribute("data-mode", "light")
+        switch.click()
+        expect(switch).to_have_attribute("data-mode", "dark")
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.reload(wait_until="domcontentloaded")
-        expect(switch).to_be_checked()
+        expect(switch).to_have_attribute("data-mode", "dark")
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.close()
         check_focus_indicators(browser, homepage)

@@ -19,7 +19,6 @@
     root.dataset.theme = theme;
     // The browser chooses the active tag from the OS scheme even for a manual override.
     themeColors.forEach((meta) => { meta.content = colors[theme === 'dark' ? 1 : 0]; });
-    return theme;
   }
 
   function initSectionMenu() {
@@ -94,13 +93,20 @@
   applyTheme();
 
   document.addEventListener('DOMContentLoaded', () => {
-    const toggle = document.getElementById('theme-toggle');
-    const selectors = document.querySelectorAll('[data-theme-select]');
+    const buttons = document.querySelectorAll('[data-theme-toggle]');
+    const nextMode = { system: 'light', light: 'dark', dark: 'system' };
+    const labels = { system: 'Default (follow system)', light: 'Light', dark: 'Dark' };
 
     function updateControls() {
-      const theme = applyTheme();
-      toggle?.setAttribute('aria-checked', String(theme === 'dark'));
-      selectors.forEach((select) => { select.value = preference; });
+      applyTheme();
+      const description = `Theme: ${labels[preference]}. Switch to ${labels[nextMode[preference]]}`;
+      buttons.forEach((button) => {
+        button.dataset.mode = preference;
+        button.title = description;
+        button.setAttribute('aria-label', description);
+        const label = button.querySelector('[data-theme-label]');
+        if (label) label.textContent = preference === 'system' ? 'Default' : labels[preference];
+      });
     }
 
     function setPreference(value) {
@@ -116,15 +122,9 @@
     }
 
     updateControls();
-    if (toggle) {
-      toggle.hidden = false;
-      toggle.addEventListener('click', () => {
-        setPreference(root.dataset.theme === 'dark' ? 'light' : 'dark');
-      });
-    }
-    selectors.forEach((select) => {
-      select.closest('label').hidden = false;
-      select.addEventListener('change', () => setPreference(select.value));
+    buttons.forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', () => setPreference(nextMode[preference]));
     });
 
     function syncPreference() {
