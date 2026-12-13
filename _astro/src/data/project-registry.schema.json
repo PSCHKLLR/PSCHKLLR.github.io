@@ -8,7 +8,7 @@
     "additionalProperties": false,
     "required": ["slug", "title", "description", "status", "icon", "syncEnabled", "syncStrategy", "docsPath", "include", "exclude"],
     "properties": {
-      "slug": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])", "not": { "const": "archive" } },
+      "slug": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])", "not": { "enum": ["archive", "all"] } },
       "title": { "$ref": "#/definitions/text" },
       "description": { "$ref": "#/definitions/text" },
       "status": { "$ref": "#/definitions/text" },

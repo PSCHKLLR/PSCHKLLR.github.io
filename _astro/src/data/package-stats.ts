@@ -1,4 +1,4 @@
-import snapshot from './pubdev-snapshot.json';
+import snapshot from './pubdev-snapshot.json' with { type: 'json' };
 
 const { grantedPoints, maxPoints, downloadCount30Days, date } = snapshot;
 const day = new Date(`${date}T00:00:00Z`);
