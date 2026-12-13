@@ -95,6 +95,13 @@ def capture_review(browser, origin, output, revision):
             file = f"{name}-{width}-{scheme}.png"
             page.screenshot(path=output / file, full_page=True)
             captures.append({"file": file, "route": path, "theme": scheme, "viewport": viewport})
+            if name in ("portfolio", "docs") and width == 390 and scheme == "light":
+                button = page.get_by_role("button", name="Theme:")
+                for mode in ("light", "dark", "system"):
+                    button.click()
+                    header_file = f"{name}-theme-{mode}.png"
+                    page.get_by_role("banner").screenshot(path=output / header_file)
+                    captures.append({"file": header_file, "route": path, "mode": mode, "viewport": viewport})
             if name == "docs" and width == 390:
                 page.get_by_role("button", name="Menu", exact=True).click()
                 expect(page.get_by_role("link", name="Installation", exact=True)).to_be_visible()
@@ -214,6 +221,36 @@ def check_documentation(context, origin):
     page.close()
 
 
+def check_theme(page, mode, palette):
+    button = page.get_by_role("button", name="Theme:")
+    names = {
+        "system": "Theme: Default (follow system). Switch to Light",
+        "light": "Theme: Light. Switch to Dark",
+        "dark": "Theme: Dark. Switch to Default (follow system)",
+    }
+    expect(button).to_have_accessible_name(names[mode])
+    expect(button.locator("svg:visible")).to_have_class(f"theme-{mode}")
+    expect(page.locator("html")).to_have_attribute("data-theme", palette)
+
+
+def check_theme_cycle(page, scheme, touch=False):
+    page.emulate_media(color_scheme=scheme)
+    check_theme(page, "system", scheme)
+    button = page.get_by_role("button", name="Theme:")
+    for mode, key in (("light", None), ("dark", "Enter"), ("system", "Space")):
+        if touch:
+            button.tap()
+        elif key:
+            button.press(key)
+            expect(button).to_be_focused()
+            expect(button).to_have_css("outline-style", "solid")
+        else:
+            button.click()
+        check_theme(page, mode, scheme if mode == "system" else mode)
+        saved = page.evaluate("localStorage.getItem('theme')")
+        assert saved == (None if mode == "system" else mode)
+
+
 def smoke(origin, executable, screenshots=None, revision=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
@@ -232,31 +269,46 @@ def smoke(origin, executable, screenshots=None, revision=None):
             if route == "/":
                 check_live_note_card(page)
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
-            expect(page.get_by_role("combobox", name="Theme")).to_have_value("system")
+            check_theme(page, "system", "light")
             check_contrast(page)
             check_layout_and_fonts(page, route)
             page.emulate_media(color_scheme="dark")
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             check_contrast(page)
 
-        docs.get_by_role("combobox", name="Theme").select_option("light")
-        expect(portfolio.locator("html")).to_have_attribute("data-theme", "light")
-        expect(portfolio.get_by_role("combobox", name="Theme")).to_have_value("light")
+            for scheme in ("light", "dark"):
+                check_theme_cycle(page, scheme)
+
+        docs.get_by_role("button", name="Theme:").click()
+        check_theme(portfolio, "light", "light")
         portfolio.reload()
-        expect(portfolio.locator("html")).to_have_attribute("data-theme", "light")
         portfolio.emulate_media(color_scheme="light")
         portfolio.emulate_media(color_scheme="dark")
-        expect(portfolio.locator("html")).to_have_attribute("data-theme", "light")
-        portfolio.get_by_role("combobox", name="Theme").select_option("system")
-        expect(docs.locator("html")).to_have_attribute("data-theme", "dark")
-        expect(docs.get_by_role("combobox", name="Theme")).to_have_value("system")
+        check_theme(portfolio, "light", "light")
+        portfolio.get_by_role("button", name="Theme:").click()
+        docs.emulate_media(color_scheme="light")
+        check_theme(docs, "dark", "dark")
+        docs.reload()
+        check_theme(docs, "dark", "dark")
+        docs.get_by_role("button", name="Theme:").click()
+        check_theme(docs, "system", "light")
+        check_theme(portfolio, "system", "dark")
 
         docs.evaluate("localStorage.setItem('starlight-theme', 'light')")
         docs.reload()
-        expect(docs.get_by_role("combobox", name="Theme")).to_have_value("light")
-        docs.get_by_role("combobox", name="Theme").select_option("system")
+        check_theme(docs, "light", "light")
+        docs.get_by_role("button", name="Theme:").click()
+        docs.get_by_role("button", name="Theme:").click()
         docs.reload()
-        expect(docs.get_by_role("combobox", name="Theme")).to_have_value("system")
+        check_theme(docs, "system", "light")
+        assert docs.evaluate("localStorage.getItem('starlight-theme')") is None
+
+        phone = browser.new_page(has_touch=True, viewport={"width": 390, "height": 844})
+        for route in ("/", "/docs/"):
+            phone.goto(origin + route)
+            for scheme in ("light", "dark"):
+                check_theme_cycle(phone, scheme, touch=True)
+        phone.close()
 
         mobile = context.new_page()
         mobile.set_viewport_size({"width": 320, "height": 760})
