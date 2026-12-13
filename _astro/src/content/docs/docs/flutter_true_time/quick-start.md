@@ -7,7 +7,7 @@ description: Initialize the package and wait for a usable time reading.
 
 Install the [published release](/docs/flutter_true_time/installation/) and call this function from your app after its startup. The readiness wait returns a reading already sampled against the current policy.
 
-```dart
+```dart frame="terminal" title="Dart"
 import 'package:flutter/widgets.dart';
 import 'package:flutter_true_time/flutter_true_time.dart';
 
