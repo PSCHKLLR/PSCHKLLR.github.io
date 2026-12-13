@@ -130,3 +130,30 @@ main footer:has(.docs-pagination) { margin-top: 1.75rem; }
   .package-stats { grid-template-columns: 1fr; gap: .35rem; }
   .package-stats div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 }
+
+/* Keep column headers available to assistive technology when pairs stack. */
+@media (max-width: 35rem) {
+  .reference-pairs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .reference-pairs tbody { display: block; }
+  .reference-pairs tr {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .reference-pairs td {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .type-renames td:last-child::before { content: "→ " / ""; }
+}
