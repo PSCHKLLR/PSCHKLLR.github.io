@@ -1,0 +1,54 @@
+{
+  "base": {
+    "slug": "sample",
+    "title": "Sample",
+    "description": "A minimal example.",
+    "status": "In progress",
+    "icon": "document",
+    "syncEnabled": true,
+    "syncStrategy": "default-branch",
+    "repository": "example/sample",
+    "docsPath": "docs/public",
+    "include": ["docs/public/installation.md"],
+    "exclude": []
+  },
+  "valid": {
+    "minimal branch": {},
+    "stable package": {"syncStrategy": "latest-release", "pubPackage": "sample"},
+    "reviewed root and image": {
+      "include": ["README.md", "docs/public/assets/intro.png"],
+      "routeMap": {"README.md": "guide"},
+      "assetMap": {"docs/public/assets/intro.png": "overview.png"}
+    },
+    "explicit exclusion": {"exclude": ["docs/public/obsolete.md"]}
+  },
+  "invalid": {
+    "bad strategy": {"syncStrategy": "auto"},
+    "enabled manual": {"syncStrategy": "manual"},
+    "arbitrary URL": {"repository": "https://example.test/sample"},
+    "invalid package": {"pubPackage": "../escape"},
+    "unknown key": {"sync": false},
+    "unsafe slug": {"slug": "../sample"},
+    "directory collision": {"slug": "archive"},
+    "control character": {"slug": "sample\n"},
+    "unrestricted docs": {"docsPath": "docs"},
+    "missing files": {"include": []},
+    "hidden": {"include": ["docs/public/.env"]},
+    "workflow": {"include": [".github/workflows/publish.yml"]},
+    "internal": {"include": ["docs/public/audit.md"]},
+    "traversal": {"include": ["docs/public/../private.md"]},
+    "encoded path": {"include": ["docs/public/%2e%2e.md"]},
+    "unmapped root": {"include": ["CHANGELOG.md"]},
+    "mdx": {"include": ["docs/public/index.mdx"]},
+    "local index": {"include": ["docs/public/index.md"]},
+    "local statistics": {"routeMap": {"docs/public/installation.md": "statistics"}},
+    "duplicate topic": {"include": ["docs/public/installation.md", "README.md"], "routeMap": {"README.md": "installation"}},
+    "missing mapping source": {"routeMap": {"docs/public/api.md": "guide"}},
+    "conflicting exclusion": {"exclude": ["docs/public/installation.md"]},
+    "unsafe route": {"routeMap": {"docs/public/installation.md": "../escape"}},
+    "unsafe exclude": {"exclude": ["/tmp/file.md"]},
+    "unsafe image": {"include": ["docs/public/installation.md", "docs/public/assets/a.svg"]},
+    "asset escape": {"assetMap": {"docs/public/assets/a.png": "../escape.png"}, "include": ["docs/public/installation.md", "docs/public/assets/a.png"]},
+    "changed type": {"assetMap": {"docs/public/assets/a.png": "a.jpg"}, "include": ["docs/public/installation.md", "docs/public/assets/a.png"]}
+  }
+}
