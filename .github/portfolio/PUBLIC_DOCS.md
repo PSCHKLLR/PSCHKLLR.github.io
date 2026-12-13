@@ -104,3 +104,11 @@ The parser accepts the two-line frontmatter shown above. For punctuation such as
 - For an existing Markdown page, compare the local file to the proposed transformation in an isolated checkout. Review incoming anchors and notices. Under `handoff`, set the destination's `local` and `incoming` hashes. Both must match on transfer. Remove the approval after use. MDX, symlinks and existing unowned assets are never transferred.
 - For retirement, review the route transition and incoming links first. Under `retire`, set the destination's `sha256` to its unchanged generated hash and `replacement` to an included destination of the same kind. Remove the original from the selection. The pinned tree must also prove the original file is absent. Changing configuration alone cannot remove content. The mapping records review and does not create a redirect. Preserve required URLs through aliases or portfolio routing before retirement.
 - If a generated file changes locally, stop and reconcile the edits with the source owner before resuming. Never regenerate the manifest from the edited output to clear a failure.
+
+## Combined read-only preview
+
+[Preview project synchronization](../workflows/sync-projects.yml) runs on main at minute 17 of 00, 06, 12 and 18 UTC, subject to Actions scheduling delays. In Actions, select **Run workflow** on main, choose `all` or one registered slug and leave **publish** off. Asking to publish currently expands the preview to all enabled projects and still cannot write. No App key, persisted Git credentials or Pages jobs are used.
+
+The job summary lists outcomes, verified revision pins and proposed path changes without source text. The job runs the site checks in a temporary copy. A failed source keeps its old snapshot and is reported as an error after checking independent candidates. Any combined validation failure fails the run. Check the failing step and resolve it before a subsequent preview.
+
+To reproduce locally, run `python3 .github/portfolio/preview_projects.py --candidate "$scratch/candidate"` in a clean checkout. Set `SYNC_PROJECT` to narrow the preview. Run the README validation commands from the candidate directory, including a clean npm install. This command copies tracked files only.
