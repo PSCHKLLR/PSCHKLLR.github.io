@@ -80,8 +80,12 @@ def capture_review(browser, origin, output, revision):
         (390, 844, "dark", ("portfolio", "docs")),
         (1440, 1000, "light", ("docs",)),
     ):
+        if width in (390, 1440):
+            routes += ("api", "changelog")
         for name in routes:
             path = "/" if name == "portfolio" else "/docs/flutter_true_time/"
+            if name in ("api", "changelog"):
+                path += name + "/"
             viewport = {"width": width, "height": height}
             page = browser.new_page(viewport=viewport, color_scheme=scheme, reduced_motion="reduce")
             page.goto(origin + path)
@@ -115,6 +119,8 @@ def check_documentation(context, origin):
     search = page.get_by_role("dialog", name="Search documentation")
     search.get_by_role("textbox").fill("monotonic")
     expect(search.locator('a[href="/docs/flutter_true_time/"]').first).to_be_visible()
+    search.get_by_role("textbox").fill("retryBootEpoch")
+    expect(search.locator('a[href="/docs/flutter_true_time/api/"]').first).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.get_by_role("button", name="Search documentation")).to_be_focused()
 
@@ -131,6 +137,29 @@ def check_documentation(context, origin):
     clipboard = page.evaluate("navigator.clipboard.readText()")
     assert "Future<void> logNetworkTime() async {\n" in clipboard
     assert "\x7f" not in clipboard
+
+    for topic in ("api", "changelog"):
+        page.goto(overview + topic + "/")
+        table = page.get_by_role("main").get_by_role("table")
+        expect(table.get_by_role("columnheader")).to_have_count(2)
+        for width in (320, 390, 560, 561, 1440):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.evaluate("document.fonts.ready")
+            assert table.evaluate("""(table, stacked) => {
+              if (table.scrollWidth > table.clientWidth) return false;
+              return Array.from(table.tBodies[0].rows).every(row => {
+                const [first, second] = row.cells;
+                const a = first.getBoundingClientRect();
+                const b = second.getBoundingClientRect();
+                return stacked ? b.top >= a.bottom : b.left >= a.right;
+              });
+            }""", width <= 560), (topic, width)
+
+    for topic in ("api", "offline-and-errors"):
+        page.goto(overview + "changelog/")
+        target = f"/docs/flutter_true_time/{topic}/#retry-boot-verification"
+        page.locator(f'main a[href="{target}"]').click()
+        expect(page.locator("#retry-boot-verification")).to_be_in_viewport()
 
     response = page.goto(origin + "/missing-portfolio-page-for-smoke-test/")
     assert response is not None and response.status == 404
