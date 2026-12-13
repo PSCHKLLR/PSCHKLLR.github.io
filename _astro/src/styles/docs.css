@@ -157,3 +157,11 @@ main footer:has(.docs-pagination) { margin-top: 1.75rem; }
   }
   .type-renames td:last-child::before { content: "→ " / ""; }
 }
+
+@media (max-width: 35rem) {
+  .sl-markdown-content .expressive-code .ec-line .code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}

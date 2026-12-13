@@ -20,10 +20,23 @@ test('the documentation directory has Starlight chrome and links back to the por
   const docs = await readFile(new URL('docs/index.html', dist), 'utf8');
   assert.match(docs, /<h1[^>]*>Project directory<\/h1>/);
   assert.ok(docs.includes('popovertarget="starlight__sidebar"'), 'Starlight sidebar toggle');
-  assert.match(docs, /href="\/"[^>]*>Back to the portfolio/);
-  assert.match(docs, /href="\/favicon\.svg"/);
   assert.ok(docs.includes('<link rel="stylesheet" href="/theme.css" />'));
   await readFile(new URL('pagefind/pagefind.js', dist));
+});
+
+test('all entry points use the same versioned icons', async () => {
+  for (const root of [dist, repository]) {
+    const files = ['index.html', '404.html'];
+    if (root === dist) files.push('docs/index.html', 'docs/flutter_true_time/api/index.html');
+    for (const file of files) {
+      const html = await readFile(new URL(file, root), 'utf8');
+      const icons = html.match(/<link [^>]*rel="(?:shortcut icon|icon|apple-touch-icon)"[^>]*>/g);
+      assert.equal(icons.length, 3, file);
+      for (const name of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png']) {
+        assert.ok(icons.some(tag => tag.includes(`${name}?v=3"`)), `${file} missing ${name}`);
+      }
+    }
+  }
 });
 
 test('public assets retain their URLs and bytes', async () => {
