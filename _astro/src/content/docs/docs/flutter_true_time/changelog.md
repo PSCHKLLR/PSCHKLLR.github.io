@@ -11,7 +11,7 @@ These notes cover the [published 3.0.0 package](https://pub.dev/packages/flutter
 - Synchronization can still succeed when an independent quorum remains after excluding a sample with unsupported projected uncertainty or a sample paired with a monotonic timestamp ahead of receipt.
 - The NTP client keeps waiting for a valid reply after discarding an invalid datagram, within the original deadline.
 - Failures while cancelling injected scheduler tasks are contained so synchronization, lifecycle transitions, and disposal can complete.
-- The optional `retryBootEpoch()` API retries boot-epoch verification without discarding a healthy live reading. It requires a clock and provider that support verified boot continuity. See the [API reference](/docs/flutter_true_time/api/) and [offline behavior](/docs/flutter_true_time/offline-and-errors/).
+- The optional `retryBootEpoch()` API retries boot-epoch verification without discarding a healthy live reading. It requires a clock and provider that support verified boot continuity. See the [API reference](/docs/flutter_true_time/api/#retry-boot-verification) and [offline behavior](/docs/flutter_true_time/offline-and-errors/#retry-boot-verification).
 
 ## Migrate to 3.0.0
 
@@ -23,12 +23,16 @@ These notes cover the [published 3.0.0 package](https://pub.dev/packages/flutter
 
 Version 2.0.0 introduced these breaking renames, which also apply when upgrading directly to 3.0.0.
 
+<div class="reference-pairs type-renames">
+
 | Through 1.0.0 | From 2.0.0 |
 | --- | --- |
 | `TrustedTime` | `TrueTime` |
 | `TrustedTimeEngine` | `TrueTimeEngine` |
 | `TrustedTimeConfig` | `TrueTimeConfig` |
 | `TrustedTimeException` | `TrueTimeException` |
+
+</div>
 
 Replace references to the old types in app code and tests. The rename kept the package imports, method names, and persisted anchor schema v2. If you are jumping to 3.0.0, also follow the HTTPS migration steps above.
 
