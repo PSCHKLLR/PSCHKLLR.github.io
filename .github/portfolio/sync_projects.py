@@ -23,6 +23,7 @@ class Candidate:
     source: dict
     contents: dict[str, bytes]
     facts: dict
+    confirmed_absent: frozenset[str] = frozenset()
 
 
 def resolve_tag(api, root, tag):
@@ -67,8 +68,8 @@ def resolve(api, root, project, repo, release, package, previous):
     return tag, commit, number
 
 
-def fetch_files(api, root, commit, paths):
-    if len(paths) > MAX_FILES:
+def fetch_files(api, root, commit, paths, removed=frozenset()):
+    if len(paths) > MAX_FILES or len(removed) > MAX_FILES:
         raise ValueError("too many files")
     obj = api.get(root + "/git/commits/" + commit)
     if obj["sha"] != commit:
@@ -77,7 +78,7 @@ def fetch_files(api, root, commit, paths):
     trees = {}
     contents = {}
     total = 0
-    for path in sorted(paths):
+    for path in sorted(set(paths) | removed):
         tree = root_tree
         parts = path.split("/")
         for index, name in enumerate(parts):
@@ -91,10 +92,16 @@ def fetch_files(api, root, commit, paths):
                 trees[tree] = entries
             entry = trees[tree].get(name)
             if entry is None:
+                if path in removed:
+                    break
                 raise ValueError("missing approved file or directory")
             tree = commit_id(entry["sha"])
             if index < len(parts) - 1 and (entry["type"], entry["mode"]) != ("tree", "040000"):
                 raise ValueError("invalid directory")
+        if path in removed:
+            if entry is not None:
+                raise ValueError("previous source still present")
+            continue
         if (entry["type"], entry["mode"]) != ("blob", "100644"):
             raise ValueError("expected a regular file")
         size = entry["size"]
@@ -123,7 +130,8 @@ def stage(api, project, previous):
     name = project.get("pubPackage")
     package = package_info(name, api.get(PUB + name, optional=True) if name else None)
     ref, commit, number = resolve(api, root, project, repo, release, package, previous)
-    files = fetch_files(api, root, commit, project["include"])
+    removed = frozenset((previous or {}).get("files", {})).difference(project["include"])
+    files = fetch_files(api, root, commit, project["include"], removed)
     source = {
         "repository": project["repository"], "ref": ref, "commit": commit, "version": number,
         "strategy": project["syncStrategy"],
@@ -131,7 +139,7 @@ def stage(api, project, previous):
         "routeMap": project.get("routeMap", {}), "assetMap": project.get("assetMap", {}),
     }
     license_data = api.get(root + "/license?ref=" + commit, optional=True)
-    return Candidate(source, files, metadata(repo, release, package, license_data, source))
+    return Candidate(source, files, metadata(repo, release, package, license_data, source), removed)
 
 
 def reconcile(projects, previous, facts, target="all", api=None):
