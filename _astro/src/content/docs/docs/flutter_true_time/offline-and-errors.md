@@ -11,6 +11,12 @@ An existing continuous monotonic anchor can continue to project UTC without the 
 
 Restoration requires opt-in persistence and evidence that the clock and boot epoch still match. The default providers can prove continuity on qualifying Android and Linux configurations. On iOS, macOS, Windows, and the web, plan for a fresh network sync after restart. See the [persistence policy](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.0.0/docs/SPECIFICATION.md#persistence-and-restart-policy).
 
+## Retry boot verification
+
+If persistence is enabled and the boot provider was temporarily unavailable, call [`TrueTime.retryBootEpoch()`](/docs/flutter_true_time/api/#retry-boot-verification) while the app is running. This works offline and preserves a usable live reading. The clock must include sleep time and support boot verification. The provider must supply valid evidence for that clock’s domain.
+
+A later successful sync can save the recovered evidence for the next launch. If you have already restarted without a usable anchor, wait for connectivity and use `forceResync()` to request network time. Retrying boot verification alone cannot supply a missing time reading.
+
 ## When a read fails
 
 Catch `TrueTimeException` around initialization, readiness waits, and reads. Show an unavailable or stale state appropriate to the operation. Use `forceResync()` for a deliberate retry and check its outcome. Keep system-wall-clock time separate from network-derived timestamps.
