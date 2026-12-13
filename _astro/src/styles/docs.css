@@ -95,6 +95,21 @@
 :root { --sl-line-height: 1.55; }
 .docs-breadcrumbs + h1 { margin-top: 1rem; }
 .sl-markdown-content { color: var(--color-text-muted); }
+
+.sl-markdown-content a[href]:not(.sl-anchor-link) {
+  color: color-mix(in srgb, var(--color-text) 78%, var(--color-link));
+  font-weight: 500;
+  text-decoration: underline dotted 1px;
+  text-decoration-color: color-mix(in srgb, var(--color-link) 45%, var(--color-text-muted));
+  text-underline-offset: .21em;
+}
+
+.sl-markdown-content a[href]:not(.sl-anchor-link):is(:hover, :focus-visible) {
+  color: var(--color-link);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
 .sl-markdown-content > .sl-heading-wrapper:not(:first-child) { margin-top: 1.1rem; }
 .package-stats > div { margin-top: 0; }
 .sl-markdown-content .package-stats dd { padding: 0; }

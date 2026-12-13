@@ -82,9 +82,13 @@ def capture_review(browser, origin, output, revision):
     ):
         if width in (390, 1440):
             routes += ("api", "changelog", "quick-start", "interactive_sparkline_chart")
+        if width in (390, 904):
+            routes += ("directory",)
         for name in routes:
             path = "/" if name == "portfolio" else "/docs/flutter_true_time/"
-            if name == "interactive_sparkline_chart":
+            if name == "directory":
+                path = "/docs/"
+            elif name == "interactive_sparkline_chart":
                 path = "/docs/interactive_sparkline_chart/"
             elif name in ("api", "changelog", "quick-start"):
                 path += name + "/"
@@ -163,7 +167,23 @@ def check_documentation(context, origin):
     overview = directory + "flutter_true_time/"
     page.goto(directory)
     expect(page.get_by_role("heading", name="Project directory")).to_be_visible()
-    page.get_by_role("main").get_by_role("link", name="flutter_true_time", exact=True).click()
+    package = page.get_by_role("main").get_by_role("link", name="flutter_true_time", exact=True)
+    expect(package).to_have_css("text-decoration-style", "dotted")
+    expect(package).to_have_css("text-decoration-line", "underline")
+    page.evaluate("document.fonts.ready")
+    bounds = package.bounding_box()
+    package.hover()
+    expect(package).to_have_css("text-decoration-style", "dotted")
+    expect(package).to_have_css("text-decoration-thickness", "2px")
+    assert package.bounding_box() == bounds
+    page.mouse.move(0, 0)
+    package.focus()
+    page.keyboard.press("Tab")
+    page.keyboard.press("Shift+Tab")
+    expect(package).to_be_focused()
+    expect(package).to_have_css("outline-style", "solid")
+    expect(package).to_have_css("text-decoration-style", "dotted")
+    package.press("Enter")
     expect(page).to_have_url(overview)
     expect(page.get_by_role("heading", name="On this page")).to_be_visible()
 
