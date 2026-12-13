@@ -74,3 +74,21 @@ For example, `migration.md#migrate-from-1x` resolves to `/docs/flutter_true_time
 ## Review fixtures
 
 Run the [validation commands](../../README.md#validate). Python and Node both read the [registry fixtures](fixtures/registry.json). Apply each patch to the minimal entry. Valid examples cover a branch, a stable package, an excluded file and a mapped README with image. Rejections cover unsafe paths and types, hidden and internal material, invalid strategies, missing mappings, conflicting exclusions and local or duplicate targets. Both suites also check duplicate slugs and manual records. The build tests verify the cards, links and both pilot aliases against rendered HTML. Content, public visibility, release and handoff checks belong to the import pipeline. Schema validation alone cannot establish them.
+
+## Inspect a source preview
+
+Install the [validation dependencies](../../README.md#validate) and run this from the repository root. Use a fresh temporary directory outside the checkout.
+
+```sh
+scratch=$(mktemp -d)
+python3 .github/portfolio/sync_projects.py --stage "$scratch/inputs" --project all
+```
+
+Replace `all` with one registered slug to narrow a preview. The command never enables a project. It stages untrusted source bytes for inspection, without touching the site, statistics or checked-in data. Do not build or publish the raw staging directory. An unknown selector fails before network access. Disabled projects make no requests.
+
+- `report.json` distinguishes disabled, failed, staged and unchanged projects. A failure sets a nonzero exit status. The candidate JSON retains prior entries for failed or unselected projects. Keep their existing files. Absence of a staged file never authorizes deletion.
+- `sources.json` records the strategy, exact repository, ref, commit, stable version (null means **Unreleased**), source SHA-256 hashes and mappings. The resolver uses the latest stable release endpoint or the declared default branch, follows annotated tags and reads only selected paths through Git trees pinned to that commit. It rejects truncated trees, unexpected pagination and non-regular files. Final ownership and approval checks still apply before replacement.
+- `project-metadata.json` records the candidate's documentation revision separately from GitHub's latest stable release and pub.dev's latest package. Compare all three before displaying an install version. The package API supplies declared platforms. GitHub supplies the SPDX identifier at the pinned commit, stars and forks. Recheck these facts on each reconciliation. Unknown values stay null. Issue totals are omitted because the repository total includes pull requests.
+- The [statistics reader](../../_astro/src/data/package-stats.ts) still reads the single existing snapshot. Its date is the Malaysian fetch date. Only the statistics workflow refreshes points and rolling 30-day downloads at 09:17 MYT on the first and fifteenth. No polling timestamps enter project metadata.
+
+Public API calls are anonymous with redirects disabled. Allow up to 50 requests per run, including retries, three attempts per request with a ten-second timeout and at most 4 MiB per response. Each project may stage up to 32 files of at most 1 MiB each and 5 MiB in total. Investigate unexpected file growth, rate limits, release lag or missing files before retrying. Do not relax verification or switch strategies to work around a failure.
