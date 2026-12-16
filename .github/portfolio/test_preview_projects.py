@@ -3,6 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+import yaml
+
 from preview_projects import apply_plan, select_target, summary
 from sync_docs import prepare
 from test_sync_docs import fixture, PAGE, SETUP, SETUP_OUT
@@ -52,5 +54,13 @@ class PreviewTests(unittest.TestCase):
                          "unittest discover", "npm --prefix _astro ci", "run check", "run build",
                          "npm --prefix _astro test", "--project-links", "theme_smoke.py"):
             self.assertIn(expected, workflow)
-        for forbidden in ("secrets.", ": write", "deploy-pages", "create-github-app-token", "git push"):
+        for forbidden in (": write", "deploy-pages", "create-github-app-token", "git push"):
             self.assertNotIn(forbidden, workflow)
+        # The preview and approved writer now have separate jobs in the same workflow.
+        parsed = yaml.load(workflow, Loader=yaml.BaseLoader)
+        preview = parsed["jobs"]["preview"]
+        self.assertNotIn("secrets.", json.dumps(preview))
+        self.assertNotIn("secrets", preview)
+        self.assertIn("vars.PORTFOLIO_SYNC_APPROVED != 'true'", preview["if"])
+        self.assertIn("!inputs.publish", preview["if"])
+        self.assertIn("theme_smoke.py", json.dumps(preview["steps"]))

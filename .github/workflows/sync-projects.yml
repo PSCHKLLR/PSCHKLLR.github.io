@@ -11,16 +11,22 @@ on:
         default: all
         required: true
       publish:
-        description: Preview all enabled projects (publication is disabled)
+        description: Request all-project publication (requires prior pilot approval)
         type: boolean
         default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && vars.PORTFOLIO_SYNC_APPROVED == 'true' && (github.event_name == 'schedule' || inputs.publish) && 'portfolio-writers-main' || format('project-preview-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   preview:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (vars.PORTFOLIO_SYNC_APPROVED != 'true' || (github.event_name == 'workflow_dispatch' && !inputs.publish))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -59,3 +65,27 @@ jobs:
         run: |
           echo "::error::At least one project retained its previous snapshot. See the preview summary."
           exit 1
+
+  synchronize:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.PORTFOLIO_SYNC_APPROVED == 'true' &&
+      (github.event_name == 'schedule' || inputs.publish)
+    uses: ./.github/workflows/portfolio-writer.yml
+    with:
+      mode: projects
+      project: ${{ inputs.project || 'all' }}
+      publish: true
+    secrets:
+      PORTFOLIO_STATS_APP_PRIVATE_KEY: ${{ secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY }}
+
+  regenerate:
+    needs: synchronize
+    if: needs.synchronize.outputs.drift == 'true'
+    uses: ./.github/workflows/portfolio-writer.yml
+    with:
+      mode: projects
+      project: ${{ inputs.project || 'all' }}
+      publish: true
+      retry: true
+    secrets:
+      PORTFOLIO_STATS_APP_PRIVATE_KEY: ${{ secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY }}
