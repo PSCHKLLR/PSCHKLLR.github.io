@@ -144,3 +144,43 @@ test('installation requires agreement and statistics keep their existing reader'
   }
   assert.equal(installVersion({ ...facts, package: { version: '3.1.0', available: false } }), null);
 });
+
+test('App audit checks the full selection with a temporary metadata-only token', async () => {
+  const { verifyInstallation } = await import('../../.github/portfolio/verify-app.mjs');
+  const installation = {
+    id: 42, account: { login: 'PSCHKLLR' }, app_slug: 'pschkllr-portfolio-stats',
+    permissions: { contents: 'write', metadata: 'read' }, repository_selection: 'selected',
+    suspended_at: null,
+  };
+  const calls = [];
+  let total = 1;
+  async function request(path, method, body, token) {
+    calls.push(path);
+    if (path.startsWith('/app/installations?')) return [installation];
+    if (path === '/app/installations/42/access_tokens') {
+      assert.equal(method, 'POST');
+      assert.deepEqual(body, { permissions: { metadata: 'read' } });
+      return { token: 'fixture', permissions: body.permissions };
+    }
+    assert.equal(token, 'fixture');
+    if (path === '/installation/token') {
+      assert.equal(method, 'DELETE');
+      return;
+    }
+    assert.equal(path, '/installation/repositories?per_page=2');
+    return { total_count: total, repositories: [{ full_name: 'PSCHKLLR/PSCHKLLR.github.io' }] };
+  }
+  await verifyInstallation(request);
+  assert.equal(calls.at(-1), '/installation/token');
+  total = 2;
+  await assert.rejects(verifyInstallation(request));
+  assert.equal(calls.filter(p => p === '/installation/token').length, 2);
+  for (const installs of [
+    [], [installation, installation], [{ ...installation, repository_selection: 'all' }],
+    [{ ...installation, suspended_at: 'today' }],
+    [{ ...installation, permissions: { contents: 'write', actions: 'write' } }],
+    [{ ...installation, permissions: { contents: 'read' } }],
+  ]) {
+    await assert.rejects(verifyInstallation(async () => installs), /verification failed/);
+  }
+});
