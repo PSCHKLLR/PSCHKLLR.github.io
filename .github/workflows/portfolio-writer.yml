@@ -1,0 +1,153 @@
+name: Validate one portfolio publication attempt
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+      retry:
+        type: boolean
+        default: false
+      project:
+        type: string
+        default: all
+    secrets:
+      PORTFOLIO_STATS_APP_PRIVATE_KEY:
+        required: false
+    outputs:
+      drift:
+        value: ${{ jobs.publish.outputs.drift }}
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'PSCHKLLR/PSCHKLLR.github.io' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      (inputs.mode != 'projects' || vars.PORTFOLIO_SYNC_APPROVED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      base: ${{ steps.plan.outputs.base }}
+      digest: ${{ steps.plan.outputs.digest }}
+      changed: ${{ steps.plan.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r .github/portfolio/requirements.txt
+      - name: Regenerate from current main
+        id: plan
+        env:
+          MODE: ${{ inputs.mode }}
+          SYNC_PROJECT: ${{ inputs.project }}
+        run: |
+          python -B .github/portfolio/prepare_publication.py --mode="$MODE" \
+            --candidate "$RUNNER_TEMP/candidate" --bundle "$RUNNER_TEMP/delta.json"
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.changed == 'true'
+        with:
+          name: delta-${{ github.run_attempt }}-${{ inputs.retry }}
+          path: ${{ runner.temp }}/delta.json
+          if-no-files-found: error
+          retention-days: 1
+
+  validate:
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.base }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: delta-${{ github.run_attempt }}-${{ inputs.retry }}
+          path: ${{ runner.temp }}/plan
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Apply the exact delta to this disposable checkout
+        env:
+          BASE: ${{ needs.prepare.outputs.base }}
+          DIGEST: ${{ needs.prepare.outputs.digest }}
+          MODE: ${{ inputs.mode }}
+        run: python -B .github/portfolio/publish.py apply "$RUNNER_TEMP/plan/delta.json"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Check the combined site
+        run: |
+          python -m pip install -r .github/portfolio/requirements.txt
+          python -m unittest discover -s .github/portfolio
+          npm --prefix _astro ci
+          npm --prefix _astro run check
+          npm --prefix _astro run build
+          npm --prefix _astro test
+          python .github/portfolio/validate.py --root _astro/dist --project-links
+          python .github/portfolio/theme_smoke.py --chromium "$(command -v google-chrome)"
+
+  publish:
+    needs: [prepare, validate]
+    if: >-
+      inputs.publish && github.ref == 'refs/heads/main' && needs.prepare.outputs.changed == 'true' &&
+      needs.validate.result == 'success' && (inputs.mode != 'projects' || vars.PORTFOLIO_SYNC_APPROVED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      drift: ${{ steps.check.outputs.result == 'drift' || steps.commit.outputs.result == 'drift' }}
+    env:
+      BASE: ${{ needs.prepare.outputs.base }}
+      DIGEST: ${{ needs.prepare.outputs.digest }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: delta-${{ github.run_attempt }}-${{ inputs.retry }}
+          path: ${{ runner.temp }}/plan
+      - name: Recheck paths, hashes, branch rules and current main
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/portfolio/publish.py preflight "$RUNNER_TEMP/plan/delta.json"
+      - name: Verify installation scope
+        if: steps.check.outputs.result == 'ready'
+        env:
+          CLIENT_ID: ${{ vars.PORTFOLIO_STATS_APP_CLIENT_ID }}
+          PRIVATE_KEY: ${{ secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY }}
+        run: node .github/portfolio/verify-app.mjs
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        id: app
+        if: steps.check.outputs.result == 'ready'
+        with:
+          client-id: ${{ vars.PORTFOLIO_STATS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Commit only against the validated base
+        id: commit
+        if: steps.check.outputs.result == 'ready'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 -B .github/portfolio/publish.py commit "$RUNNER_TEMP/plan/delta.json"
+      - name: Stop after the second conflict
+        if: inputs.retry && (steps.check.outputs.result == 'drift' || steps.commit.outputs.result == 'drift')
+        run: |
+          echo "::error::Main advanced twice. No stale changes were applied. Retry from current main."
+          exit 1
