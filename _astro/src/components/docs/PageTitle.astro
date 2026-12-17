@@ -1,4 +1,5 @@
 ---
+import ProjectSource from './ProjectSource.astro';
 const route = Astro.locals.starlightRoute;
 const parts = route.id.split('/');
 const overview = route.id === 'docs/flutter_true_time';
@@ -22,6 +23,8 @@ const section = route.sidebar.find((entry) =>
     <div class="docs-status"><span>● Published</span><a href="https://github.com/PSCHKLLR/flutter_true_time">Open source</a></div>
   </div>
 )}
+
+<ProjectSource />
 
 <style>
   @layer starlight.core {

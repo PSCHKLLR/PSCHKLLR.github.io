@@ -93,6 +93,14 @@ Replace `all` with one registered slug to narrow a preview. The command never en
 
 Public API calls are anonymous with redirects disabled. Allow up to 50 requests per run, including retries, three attempts per request with a ten-second timeout and at most 4 MiB per response. Each project may stage up to 32 files of at most 1 MiB each and 5 MiB in total. Investigate unexpected file growth, rate limits, release lag or missing files before retrying. Do not relax verification or switch strategies to work around a failure.
 
+## Check the static documentation
+
+Keep the [sidebar](../../_astro/astro.config.mjs) in reading order. List the directory and each project overview and topic exactly once, with each project's links together. The archive remains outside the project groups. The build compares these entries with the content tree and checks each generated page against its manifest owner, source mapping and SHA-256. A missing manifest leaves the local pages in place. A registry change alone cannot transfer ownership.
+
+The [source label](../../_astro/src/components/docs/ProjectSource.astro) links to the pinned tree on a project overview and to the exact file on an imported topic. Local topics retain their own context. Branch snapshots show **Unreleased**. The package link in the label requires agreement among the manifest, documented revision, GitHub release and pub.dev version. Missing values stay unknown. Keep the existing statistics snapshot for points, downloads in 30 days and the Malaysian date.
+
+Preview a clean build after a first handoff. At 320 and 390 px check the stacked API and migration tables and the copy controls on installation and quick start. The portfolio supplies these styles and code frame labels. Keep HTML wrappers and fence options out of the imported files. Recheck search, the project switcher, previous and next links, and the existing heading IDs with the [validation commands](../../README.md#validate).
+
 ## Review transformed output
 
 Use `python3 .github/portfolio/sync_docs.py --stage "$scratch/site" --project all` with a new directory under the temporary location above. This command fetches its own verified inputs. It writes changed files under `overlay/`, lists proposed removals in `remove.json` and records project outcomes in `report.json`. No overlay is needed for an identical replay. Never apply a partial directory after a failed command. Publication requires a separate combined build, link checks and browser validation.

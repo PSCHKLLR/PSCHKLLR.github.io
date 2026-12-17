@@ -1,3 +1,4 @@
+import { frameProjectCode, projectSidebar } from './scripts/project-docs.mjs';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 
@@ -21,6 +22,7 @@ export default defineConfig({
         plugins: [{
           name: 'Focusable code blocks',
           hooks: {
+            preprocessMetadata: frameProjectCode,
             postprocessRenderedBlockGroup({ renderedGroupContents }) {
               for (const { renderedBlockAst } of renderedGroupContents) {
                 const pre = renderedBlockAst.tagName === 'pre' ? renderedBlockAst
@@ -51,7 +53,7 @@ export default defineConfig({
         Pagination: './src/components/docs/Pagination.astro',
       },
       routeMiddleware: './src/route-docs.ts',
-      sidebar: [
+      sidebar: projectSidebar([
         { label: 'Project directory', slug: 'docs' },
         {
           label: 'Getting started',
@@ -83,7 +85,7 @@ export default defineConfig({
         { label: 'Live Note Editor', slug: 'docs/live_note_editor' },
         { label: 'Interactive Sparkline', slug: 'docs/interactive_sparkline_chart' },
         { label: 'KinConnect', slug: 'docs/kinconnect' },
-      ],
+      ]),
     }),
   ],
 });
