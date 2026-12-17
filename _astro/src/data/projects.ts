@@ -56,7 +56,9 @@ export function validateRegistry(records: unknown): Project[] {
   return records;
 }
 
-export const projects: readonly Card[] = validateRegistry(registry).map(
+export const projectRegistry = validateRegistry(registry);
+
+export const projects: readonly Card[] = projectRegistry.map(
   ({ slug, title, description, status, icon, repository, pubPackage }) => ({
     slug, title, description, status, icon,
     ...(repository && { source: `https://github.com/${repository}` }),

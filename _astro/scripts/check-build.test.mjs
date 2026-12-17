@@ -114,14 +114,33 @@ test('registry cards, links and pilot aliases survive the static build', async (
       assert.ok((home + page).includes(`href="${url}"`), url);
     }
   }
+  const { projectSource } = await import('../src/data/project-metadata.ts');
   const [pilot] = JSON.parse(await readFile(new URL('../src/data/project-registry.json', import.meta.url)));
-  for (const [source, fragments] of Object.entries({
-    troubleshooting: ['while-disconnected', 'after-a-restart', 'retry-boot-verification', 'when-a-read-fails'],
-    migration: ['300-release-notes', 'migrate-to-300', 'migrate-from-1x', 'migrate-from-the-trusted_time-package', 'release-history-and-sources'],
-  })) {
-    const route = pilot.routeMap[`docs/public/${source}.md`];
-    const page = await readFile(new URL(`docs/${pilot.slug}/${route}/index.html`, dist), 'utf8');
+  const headings = {
+    installation: ['install-the-package', 'check-compatibility'],
+    'quick-start': ['read-the-clock-on-a-native-platform'],
+    'platform-support': ['declared-platforms', 'platform-differences', 'browser-configuration'],
+    architecture: ['synchronization', 'reading-time', 'clock-limits'],
+    configuration: ['read-policy', 'sources-and-storage'],
+    'offline-and-errors': ['while-disconnected', 'after-a-restart', 'retry-boot-verification', 'when-a-read-fails'],
+    api: ['retry-boot-verification'],
+    examples: ['native-setup', 'web-setup'],
+    changelog: ['300-release-notes', 'migrate-to-300', 'migrate-from-1x', 'migrate-from-the-trusted_time-package', 'release-history-and-sources'],
+    statistics: ['published-snapshot', 'sources'],
+  };
+  assert.equal(pilot.routeMap['docs/public/troubleshooting.md'], 'offline-and-errors');
+  assert.equal(pilot.routeMap['docs/public/migration.md'], 'changelog');
+  for (const [topic, fragments] of Object.entries(headings)) {
+    const path = `docs/${pilot.slug}/${topic}/`;
+    const page = await readFile(new URL(path + 'index.html', dist), 'utf8');
     for (const id of fragments) assert.ok(page.includes(`id="${id}"`), id);
+    assert.ok(page.includes(`href="https://pschkllr.github.io/${path}"`), path);
+    assert.match(page, /<meta name="description" content="[^"]+"/);
+    assert.match(page, /<meta property="og:description" content="[^"]+"/);
+    assert.ok(page.includes('aria-label="Breadcrumb"'));
+    const source = projectSource(pilot.slug, topic);
+    assert.equal(page.includes('class="docs-source"'), Boolean(source));
+    if (source) assert.ok(page.includes(`href="${source.url}"`));
   }
 });
 
@@ -183,4 +202,59 @@ test('App audit checks the full selection with a temporary metadata-only token',
   ]) {
     await assert.rejects(verifyInstallation(async () => installs), /verification failed/);
   }
+});
+
+test('only owned topics get a pinned source and verified install version', async () => {
+  const { resolveSource } = await import('../src/data/project-metadata.ts');
+  const { projectRegistry } = await import('../src/data/projects.ts');
+  const project = { ...projectRegistry[0], syncStrategy: 'latest-release' };
+  const { slug, repository } = project;
+  const commit = 'a'.repeat(40);
+  const version = '3.1.1';
+  const source = 'docs/public/migration.md';
+  const output = `_astro/src/content/docs/docs/${slug}/changelog.md`;
+  const snapshot = {
+    repository, commit, version, strategy: 'latest-release', ref: 'v3.1.1',
+    files: { [source]: '1'.repeat(64) },
+    outputs: { [output]: { owner: slug, source, sha256: '2'.repeat(64) } },
+  };
+  const facts = {
+    repository, documented: { version, commit }, release: { version, tag: 'v3.1.1' },
+    package: { name: project.pubPackage, version, available: true },
+  };
+  const read = (entry, data, topic = 'changelog') => resolveSource(project, topic, entry, data);
+  assert.equal(read(null, facts), null);
+  assert.equal(read(snapshot, facts, 'statistics'), null);
+  assert.equal(read(snapshot, facts, 'installation'), null);
+  const verified = read(snapshot, facts);
+  assert.equal(verified.url, `https://github.com/${repository}/blob/${commit}/${source}`);
+  assert.equal(verified.installVersion, version);
+  assert.equal(read(snapshot, null).published, null);
+  assert.equal(read(snapshot, null).installVersion, null);
+  const lag = read(snapshot, { ...facts, package: { ...facts.package, version: '3.1.2' } });
+  assert.equal(lag.published, '3.1.2');
+  assert.equal(lag.installVersion, null);
+  assert.equal(read(snapshot, { ...facts, documented: { version, commit: 'f'.repeat(40) } }).installVersion, null);
+  const branch = resolveSource(
+    { ...project, syncStrategy: 'default-branch' }, 'changelog',
+    { ...snapshot, strategy: 'default-branch', version: null, ref: 'trunk' }, facts,
+  );
+  assert.equal(branch.version, null);
+  assert.equal(branch.installVersion, null);
+  assert.equal(branch.url, verified.url);
+  for (const change of [
+    { repository: 'other/repo' }, { commit: 'main' },
+    { outputs: { [output]: { ...snapshot.outputs[output], owner: 'other' } } },
+  ]) assert.throws(() => read({ ...snapshot, ...change }, facts));
+});
+
+test('sidebar covers the inventory once and keeps projects together', async () => {
+  const { checkSidebar } = await import('./project-docs.mjs');
+  const ids = ['docs', 'docs/package', 'docs/package/install', 'docs/demo'];
+  const links = ids.map(slug => ({ slug }));
+  assert.doesNotThrow(() => checkSidebar([{ items: links }], ids));
+  assert.throws(() => checkSidebar(links.slice(1), ids));
+  assert.throws(() => checkSidebar([...links, links[1]], ids));
+  assert.throws(() => checkSidebar([...links, { slug: 'docs/extra' }], ids));
+  assert.throws(() => checkSidebar([links[0], links[1], links[3], links[2]], ids));
 });
