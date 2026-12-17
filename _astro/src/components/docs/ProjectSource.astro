@@ -1,0 +1,30 @@
+---
+import { projectSource } from '../../data/project-metadata';
+
+const [, slug, topic] = Astro.locals.starlightRoute.id.split('/');
+const source = slug && projectSource(slug, topic);
+---
+
+{source && (
+  <div class="docs-source" data-topic={topic} data-pagefind-ignore>
+    <p>
+      {source.version ? `Documentation ${source.version}` : 'Unreleased'}{' · '}<a href={source.url}>Source at <code>{source.commit.slice(0, 8)}</code></a>
+    </p>
+    <p>
+      {source.release ? `GitHub release ${source.release}` : 'GitHub release unknown'}
+      {source.packageName && (
+        source.installVersion
+          ? <> · <a href={`https://pub.dev/packages/${source.packageName}/versions/${source.installVersion}`}>pub.dev {source.installVersion}</a></>
+          : <> · {source.published ? `pub.dev ${source.published}` : 'pub.dev version unknown'}</>
+      )}
+    </p>
+    {source.version && source.packageName && !source.installVersion && (
+      <p>Check the package version before following these installation instructions.</p>
+    )}
+    {!topic && (
+      <p>
+        GitHub stars {source.stars ?? 'unknown'} · Forks {source.forks ?? 'unknown'} · License {source.license ?? 'unknown'}
+      </p>
+    )}
+  </div>
+)}
