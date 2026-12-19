@@ -9,11 +9,15 @@ Version 1.0.0 declares Android API 24+ and iOS 15+. Other targets have no native
 
 ## Screen privacy
 
+<div class="reference-pairs">
+
 | Target | What the plugin requests or observes | Limit |
 | --- | --- | --- |
 | Android API 24–34 | Window protection with `FLAG_SECURE` | No recording callback. A false query cannot rule out recording. |
 | Android API 35+ | Window protection and recording detection with the merged permission | Detection depends on a connected Activity and can arrive after capture starts. |
 | iOS 15+ | Blur when the app resigns active, detection of recording or mirroring | Screenshots remain possible. iOS 15–16 use the legacy capture path. |
+
+</div>
 
 An active capture signal replaces the keypad with a shield. Protect account details and transaction amounts outside the keypad separately. A camera pointed at the display is outside the reach of these controls.
 
