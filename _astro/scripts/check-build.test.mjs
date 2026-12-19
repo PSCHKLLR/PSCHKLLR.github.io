@@ -102,6 +102,36 @@ test('project registry enforces the shared public file contract', async () => {
   validateRegistry([{ ...base, syncStrategy: 'manual', syncEnabled: false, include: [] }]);
 });
 
+test('published cards and the fallback identify both released projects', async () => {
+  const home = await readFile(new URL('index.html', dist), 'utf8');
+  const fallback = await readFile(new URL('index.html', repository), 'utf8');
+  for (const html of [home, fallback]) {
+    assert.match(html, /id="featured-title">Flutter True Time<\/h3>/);
+    const cards = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/g);
+    for (const marker of ['id="featured-title"', 'secure_scramble_keypad']) {
+      const card = cards.find(item => item.includes(marker));
+      assert.ok(card?.includes('published">Published<'), marker);
+      assert.ok(!card.includes('In progress'), marker);
+    }
+  }
+  assert.ok(home.includes('aria-label="Flutter True Time source on GitHub"'));
+  assert.ok(fallback.includes('Read the Flutter True Time case study'));
+});
+
+test('Flutter True Time display names keep technical identifiers and legacy links intact', async () => {
+  const { projectRegistry } = await import('../src/data/projects.ts');
+  const project = projectRegistry.find(item => item.slug === 'flutter_true_time');
+  assert.equal(project.title, 'Flutter True Time');
+  assert.equal(project.pubPackage, 'flutter_true_time');
+  assert.equal(project.repository, 'PSCHKLLR/flutter_true_time');
+  const directory = await readFile(new URL('docs/index.html', dist), 'utf8');
+  assert.match(directory, /href="\/docs\/flutter_true_time\/"[^>]*>Flutter True Time<\/a>/);
+  const overview = await readFile(new URL('docs/flutter_true_time/index.html', dist), 'utf8');
+  assert.ok(overview.includes('id="why-flutter_true_time"'));
+  assert.ok(overview.includes('href="#why-flutter-true-time"'));
+  assert.ok(overview.includes('Why Flutter True Time?'));
+});
+
 test('registry cards, links and pilot aliases survive the static build', async () => {
   const { projects, projectUrl } = await import('../src/data/projects.ts');
   const home = await readFile(new URL('index.html', dist), 'utf8');
@@ -138,6 +168,8 @@ test('registry cards, links and pilot aliases survive the static build', async (
     assert.match(page, /<meta name="description" content="[^"]+"/);
     assert.match(page, /<meta property="og:description" content="[^"]+"/);
     assert.ok(page.includes('aria-label="Breadcrumb"'));
+    assert.ok(page.includes('aria-label="Select project: Flutter True Time"'), path);
+    assert.doesNotMatch(page, /<(?:title>|meta (?:name|property)="(?:og:)?(?:title|description)" content=")[^<"]*flutter_true_time/);
     const source = projectSource(pilot.slug, topic);
     assert.equal(page.includes('class="docs-source"'), Boolean(source));
     if (source) assert.ok(page.includes(`href="${source.url}"`));

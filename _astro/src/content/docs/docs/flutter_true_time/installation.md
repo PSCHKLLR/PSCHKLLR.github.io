@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Add flutter_true_time to a Flutter application.
+description: Add Flutter True Time to a Flutter application.
 ---
 
 ## Install the package

@@ -1,7 +1,7 @@
 [
   {
     "slug": "flutter_true_time",
-    "title": "flutter_true_time",
+    "title": "Flutter True Time",
     "description": "Reliable time synchronization for cross-platform Flutter applications.",
     "status": "Published",
     "icon": "clock",
@@ -31,7 +31,7 @@
     "slug": "secure_scramble_keypad",
     "title": "Secure Scramble Keypad",
     "description": "A randomized PIN keypad for Flutter with native screen privacy controls.",
-    "status": "In progress",
+    "status": "Published",
     "icon": "shield",
     "repository": "PSCHKLLR/secure_scramble_keypad",
     "pubPackage": "secure_scramble_keypad",

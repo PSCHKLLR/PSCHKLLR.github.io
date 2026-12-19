@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Common Flutter facade methods and types in flutter_true_time 3.0.0.
+description: Common Flutter facade methods and types in Flutter True Time 3.0.0.
 ---
 
 <div class="reference-pairs">
