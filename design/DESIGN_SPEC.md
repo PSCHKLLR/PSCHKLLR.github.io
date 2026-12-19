@@ -12,7 +12,7 @@ Keep surfaces flat with modest radii and minimal iconography. Exclude gradient b
 
 Serve an independent portfolio at `/`. Use a compact header with the wordmark on the left and Work, About, Docs, and the theme control on the right. Work and About lead to page sections. Docs opens the project directory. Preserve useful existing fragments such as `#projects`, `#about`, `#skills`, and `#contact`.
 
-Start with a left-aligned hero containing the role and location, name, a short statement of work, supporting copy, an action leading to selected work, and professional links. Follow it with selected work. Place the published package in a full-width featured card and follow it with a two-column grid of selected project cards. Give each card a title, concise description, explicit status, and a meaningful project link. Use verified public links and claims.
+Start with a left-aligned hero containing the role and location, name, a short statement of work, supporting copy, an action leading to selected work, and professional links. Follow it with selected work. Stack full-width cards for all published packages in registry order. Follow them with a two-column grid of compact cards for the remaining projects. Give each card a title, concise description, explicit status, and a meaningful project link. Use verified public links and claims.
 
 Follow the work with an engineering experience and about section, technology labels, contact links, and a small copyright footer. Use section rules and consistent vertical rhythm. Keep detailed technical content in docs.
 
@@ -24,11 +24,11 @@ Preserve Starlight’s Pagefind search and syntax highlighting. Use short, acces
 
 ## Project statistics
 
-Use the existing automated pub.dev refresh and its saved snapshot. Show compact points and rolling 30-day downloads inside the featured published-project card. Put the fuller set on the project overview with points and the total available, downloads and their window, supported platforms, snapshot date, and source links. Preserve comparable metrics and values when the data source is migrated. Cards for projects without verified metrics use their actual project status. Demo numbers have no place in either view.
+Use the existing automated pub.dev refresh and its saved snapshot. Show compact points and rolling 30-day downloads on each published card using that package’s own snapshot. Put the fuller set on the project overview with points and the total available, downloads and their window, supported platforms, snapshot date, and source links. Preserve comparable metrics and values when the data source is migrated. Cards for projects without verified metrics use their actual project status. Demo numbers have no place in either view.
 
 ## Responsive layout and hierarchy
 
-- At the reference-width desktop viewport, keep the homepage header compact and the featured card separate from the two-column grid. Docs should show its left rail and article. Add the right rail at the wide breakpoint.
+- At the reference-width desktop viewport, keep the homepage header compact and the published cards separate from the two-column grid. Docs should show its left rail and article. Add the right rail at the wide breakpoint.
 - On mobile, stack work cards, keep the hero left-aligned, allow navigation and technology labels to wrap, and keep the main article in one readable column. Long code may scroll inside its code block.
 - Use the page title as the strongest heading, then section headings and card or topic headings. Keep labels and supporting copy quieter, with text colors chosen for their actual surfaces.
 - Use consistent padding within like components, small gaps within groups, and larger gaps between sections. Follow the breakpoints, content widths, and spacing values in the [token register](DESIGN_TOKENS.md).

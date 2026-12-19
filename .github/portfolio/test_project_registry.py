@@ -23,8 +23,7 @@ class ProjectRegistryTests(unittest.TestCase):
         validate_registry([base | {"syncStrategy": "manual", "syncEnabled": False, "include": []}])
 
     def test_pilot_destinations_match_the_local_collection(self):
-        pilot = load_registry()[0]
-        self.assertEqual("flutter_true_time", pilot["slug"])
+        pilot = next(item for item in load_registry() if item["slug"] == "flutter_true_time")
         root = Path(__file__).resolve().parents[2] / "_astro/src/content/docs/docs" / pilot["slug"]
         topics = {pilot["routeMap"].get(name, Path(name).stem) for name in pilot["include"]
                   if name.endswith(".md")}

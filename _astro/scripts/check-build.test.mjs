@@ -73,17 +73,28 @@ test('shared styles and licensed fonts are present in the build', async () => {
   }
 });
 
-test('home and project overview read the same published snapshot', async () => {
-  const snapshot = JSON.parse(await readFile(new URL('../src/data/pubdev-snapshot.json', import.meta.url), 'utf8'));
-  const { grantedPoints: points, maxPoints: total, date } = snapshot;
-  const downloads = new Intl.NumberFormat('en-US').format(snapshot.downloadCount30Days);
+test('each published card shares its own dated snapshot with its guide', async () => {
+  const { projectMetadata } = await import('../src/data/project-metadata.ts');
+  const { projects } = await import('../src/data/projects.ts');
   const home = await readFile(new URL('index.html', dist), 'utf8');
-  const overview = await readFile(new URL('docs/flutter_true_time/index.html', dist), 'utf8');
-  assert.ok(home.includes(`<dd>${points}/${total}</dd>`));
-  assert.ok(home.includes(`<dd>${downloads}</dd>`));
-  assert.ok(overview.includes(`<dd>${points} / ${total}</dd>`));
-  assert.ok(overview.includes(`<dd>${downloads}</dd>`));
-  assert.ok(overview.includes(`datetime="${date}"`));
+  const ids = Array.from(home.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Homepage IDs must be unique');
+  const cards = home.match(/<article\b[^>]*>[\s\S]*?<\/article>/g);
+  for (const { slug, status } of projects) {
+    if (status !== 'Published') continue;
+    const { statistics: stats } = projectMetadata(slug);
+    assert.ok(stats, `Missing verified snapshot for ${slug}`);
+    const matches = cards.filter(card => card.includes(`id="${slug}"`));
+    assert.equal(matches.length, 1, slug);
+    const [card] = matches;
+    assert.ok(card.includes(`<dd>${stats.score}/${stats.maxScore}</dd>`), slug);
+    assert.ok(card.includes(`<dd>${stats.downloads}</dd>`), slug);
+    assert.ok(card.includes(`aria-label="pub.dev snapshot, ${stats.dateLabel}"`), slug);
+    const overview = await readFile(new URL(`docs/${slug}/index.html`, dist), 'utf8');
+    assert.ok(overview.includes(`<dd>${stats.score} / ${stats.maxScore}</dd>`), slug);
+    assert.ok(overview.includes(`<dd>${stats.downloads}</dd>`), slug);
+    assert.ok(overview.includes(`datetime="${stats.date}"`), slug);
+  }
 });
 
 test('project registry enforces the shared public file contract', async () => {
@@ -100,6 +111,29 @@ test('project registry enforces the shared public file contract', async () => {
   delete base.repository;
   assert.throws(() => validateRegistry([base]));
   validateRegistry([{ ...base, syncStrategy: 'manual', syncEnabled: false, include: [] }]);
+});
+
+test('publication status groups cards in registry order, including new packages', async () => {
+  const { groupProjects, projects } = await import('../src/data/projects.ts');
+  const [first, second] = projects.filter(item => item.status === 'Published');
+  const [editor, chart] = projects.filter(item => item.status !== 'Published');
+  const third = { ...first, slug: 'third' };
+  const groups = groupProjects([editor, second, chart, third, first]);
+  assert.deepEqual(groups.published, [second, third, first]);
+  assert.deepEqual(groups.standard, [editor, chart]);
+  assert.deepEqual(groupProjects([first]), { published: [first], standard: [] });
+  assert.deepEqual(groupProjects([editor]), { published: [], standard: [editor] });
+});
+
+test('published entries need a technology line and both public destinations', async () => {
+  const { validateRegistry, projects, projectRegistry } = await import('../src/data/projects.ts');
+  const published = projectRegistry.find(item => item.slug === 'secure_scramble_keypad');
+  for (const key of ['technologyLine', 'repository', 'pubPackage']) {
+    const incomplete = { ...published };
+    delete incomplete[key];
+    assert.throws(() => validateRegistry([incomplete]), /secure_scramble_keypad/, key);
+  }
+  assert.equal(projects.find(item => item.slug === published.slug).technologyLine, 'Flutter · Android · iOS');
 });
 
 test('published cards and the fallback identify both released projects', async () => {
@@ -133,7 +167,7 @@ test('Flutter True Time display names keep technical identifiers and legacy link
 });
 
 test('registry cards, links and pilot aliases survive the static build', async () => {
-  const { projects, projectUrl } = await import('../src/data/projects.ts');
+  const { projects, projectRegistry, projectUrl } = await import('../src/data/projects.ts');
   const home = await readFile(new URL('index.html', dist), 'utf8');
   for (const project of projects) {
     for (const value of [project.title, project.description, project.status, projectUrl(project.slug)]) {
@@ -145,7 +179,7 @@ test('registry cards, links and pilot aliases survive the static build', async (
     }
   }
   const { projectSource } = await import('../src/data/project-metadata.ts');
-  const [pilot] = JSON.parse(await readFile(new URL('../src/data/project-registry.json', import.meta.url)));
+  const pilot = projectRegistry.find(item => item.slug === 'flutter_true_time');
   const headings = {
     installation: ['install-the-package', 'check-compatibility'],
     'quick-start': ['read-the-clock-on-a-native-platform'],
@@ -178,7 +212,9 @@ test('registry cards, links and pilot aliases survive the static build', async (
 
 test('installation requires agreement and statistics keep their existing reader', async () => {
   const { installVersion, projectMetadata } = await import('../src/data/project-metadata.ts');
-  const { packageStats } = await import('../src/data/package-stats.ts');
+  const { packageStats, formatStats } = await import('../src/data/package-stats.ts');
+  const snapshot = JSON.parse(await readFile(new URL('../src/data/pubdev-snapshot.json', import.meta.url)));
+  assert.deepEqual(packageStats, formatStats(snapshot, 6));
   assert.equal(projectMetadata('flutter_true_time').statistics, packageStats);
   assert.equal(projectMetadata('other').statistics, null);
   assert.equal(installVersion(null), null);
@@ -239,7 +275,8 @@ test('App audit checks the full selection with a temporary metadata-only token',
 test('only owned topics get a pinned source and verified install version', async () => {
   const { resolveSource } = await import('../src/data/project-metadata.ts');
   const { projectRegistry } = await import('../src/data/projects.ts');
-  const project = { ...projectRegistry[0], syncStrategy: 'latest-release' };
+  const pilot = projectRegistry.find(item => item.slug === 'flutter_true_time');
+  const project = { ...pilot, syncStrategy: 'latest-release' };
   const { slug, repository } = project;
   const commit = 'a'.repeat(40);
   const version = '3.1.1';
