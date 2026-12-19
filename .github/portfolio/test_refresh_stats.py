@@ -16,6 +16,11 @@ class ScoreTests(unittest.TestCase):
     def test_accepts_zero_downloads(self):
         self.assertEqual(read_score(dict(PAYLOAD, downloadCount30Days=0)), (160, 160, 0))
 
+    def test_unavailable_downloads_are_distinct_from_missing_and_zero(self):
+        self.assertEqual(read_score(dict(PAYLOAD, downloadCount30Days=None)), (160, 160, None))
+        with self.assertRaises(StatsError):
+            read_score({"grantedPoints": 160, "maxPoints": 160})
+
     def test_rejects_missing_or_invalid_numbers(self):
         for invalid in ({}, dict(PAYLOAD, grantedPoints=161), dict(PAYLOAD, maxPoints=0),
                         dict(PAYLOAD, downloadCount30Days=-1), dict(PAYLOAD, downloadCount30Days=True),

@@ -80,7 +80,7 @@ def capture_review(browser, origin, output, revision):
         (390, 844, "dark", ("portfolio", "docs")),
         (1440, 1000, "light", ("docs",)),
     ]
-    views.extend((width, 900, scheme, ("keypad", "keypad-quick-start", "keypad-configuration"))
+    views.extend((width, 900, scheme, ("keypad", "keypad-quick-start", "keypad-configuration", "keypad-api", "keypad-statistics"))
                  for width in (320, 390, 768, 1440) for scheme in ("light", "dark"))
     for width, height, scheme, routes in views:
         if "docs" in routes and width in (390, 1440):
