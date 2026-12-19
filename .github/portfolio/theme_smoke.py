@@ -167,6 +167,34 @@ def check_code_frames(page, overview):
             assert page.evaluate("navigator.clipboard.readText()") == source
 
 
+def check_keypad(page, directory):
+    overview = directory + "secure_scramble_keypad/"
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(overview)
+    page.get_by_role("button", name="Copy to clipboard").press("Enter")
+    page.wait_for_function("""async () => (await navigator.clipboard.readText()) ===
+                            'flutter pub add secure_scramble_keypad:1.0.0'""", timeout=5000)
+    page.get_by_role("button", name="Menu", exact=True).click()
+    sidebar = page.locator("nav.sidebar")
+    expect(sidebar.locator('a[aria-current="page"]')).to_have_text("Introduction")
+    expect(sidebar.locator('a[href^="/docs/flutter_true_time/"]:not(.project-selector a)')).to_have_count(0)
+    sidebar.get_by_role("link", name="API reference", exact=True).press("Enter")
+    expect(page).to_have_url(overview + "api/")
+    page.locator('a[rel="next"]').click()
+    expect(page).to_have_url(overview + "examples/")
+    page.locator('a[rel="prev"]').click()
+    expect(page).to_have_url(overview + "api/")
+    for topic in ("api", "configuration", "platform-support"):
+        page.goto(overview + topic + "/")
+        tables = page.locator("main table")
+        assert tables.count() > 0
+        for width in (320, 390, 768, 1440):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.evaluate("document.fonts.ready")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (topic, width)
+            assert tables.evaluate_all("tables => tables.every(t => t.scrollWidth <= t.clientWidth)"), (topic, width)
+
+
 def check_documentation(context, origin):
     page = context.new_page()
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -200,6 +228,8 @@ def check_documentation(context, origin):
     expect(search.locator('a[href="/docs/flutter_true_time/"]').first).to_be_visible()
     search.get_by_role("textbox").fill("retryBootEpoch")
     expect(search.locator('a[href="/docs/flutter_true_time/api/"]').first).to_be_visible()
+    search.get_by_role("textbox").fill("clearIfOwnedBy")
+    expect(search.locator('a[href^="/docs/secure_scramble_keypad/api/"]').first).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.get_by_role("button", name="Search documentation")).to_be_focused()
 
@@ -242,6 +272,7 @@ def check_documentation(context, origin):
 
     check_code_frames(page, overview)
     check_project_switcher(page, origin)
+    check_keypad(page, directory)
     response = page.goto(origin + "/missing-portfolio-page-for-smoke-test/")
     assert response is not None and response.status == 404
     expect(page.get_by_role("heading", name="Page not found")).to_be_visible()
