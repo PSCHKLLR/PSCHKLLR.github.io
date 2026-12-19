@@ -80,7 +80,7 @@ def capture_review(browser, origin, output, revision):
         (390, 844, "dark", ("portfolio", "docs")),
         (1440, 1000, "light", ("docs",)),
     ]
-    views.extend((width, 900, scheme, ("keypad", "keypad-quick-start"))
+    views.extend((width, 900, scheme, ("keypad", "keypad-quick-start", "keypad-configuration"))
                  for width in (320, 390, 768, 1440) for scheme in ("light", "dark"))
     for width, height, scheme, routes in views:
         if "docs" in routes and width in (390, 1440):
@@ -91,8 +91,8 @@ def capture_review(browser, origin, output, revision):
             path = "/" if name == "portfolio" else "/docs/flutter_true_time/"
             if name.startswith("keypad"):
                 path = "/docs/secure_scramble_keypad/"
-                if name == "keypad-quick-start":
-                    path += "quick-start/"
+                if name.startswith("keypad-"):
+                    path += name.removeprefix("keypad-") + "/"
             elif name == "directory":
                 path = "/docs/"
             elif name == "interactive_sparkline_chart":

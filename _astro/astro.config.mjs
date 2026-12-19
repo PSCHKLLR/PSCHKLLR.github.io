@@ -90,6 +90,16 @@ export default defineConfig({
             { slug: 'docs/secure_scramble_keypad/platform-support' },
           ],
         },
+        {
+          label: 'Core concepts',
+          items: [
+            { label: 'Architecture', slug: 'docs/secure_scramble_keypad/technical-overview' },
+            { slug: 'docs/secure_scramble_keypad/configuration' },
+            { slug: 'docs/secure_scramble_keypad/customization' },
+            { slug: 'docs/secure_scramble_keypad/security-and-privacy' },
+            { slug: 'docs/secure_scramble_keypad/lifecycle-and-errors' },
+          ],
+        },
         { label: 'Live Note Editor', slug: 'docs/live_note_editor' },
         { label: 'Interactive Sparkline', slug: 'docs/interactive_sparkline_chart' },
         { label: 'KinConnect', slug: 'docs/kinconnect' },
