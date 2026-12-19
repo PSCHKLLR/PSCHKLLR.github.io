@@ -11,8 +11,8 @@ interface Props {
 const { project } = Astro.props;
 const { slug, title } = project;
 const { statistics } = projectMetadata(slug);
-// Preserve the original Flutter True Time heading fragment.
-const headingId = slug === 'flutter_true_time' ? 'featured-title' : `${slug}-title`;
+// Preserve the original fragment. Colons keep other heading IDs distinct from slugs.
+const headingId = slug === 'flutter_true_time' ? 'featured-title' : `title:${slug}`;
 ---
 
 <article class="card featured" id={slug} aria-labelledby={headingId}>
