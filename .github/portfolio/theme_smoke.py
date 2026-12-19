@@ -9,6 +9,8 @@ import threading
 
 from playwright.sync_api import expect, sync_playwright
 
+from project_registry import load_registry
+
 
 def check_contrast(page):
     ratios = page.evaluate(r"""() => {
@@ -61,18 +63,36 @@ def check_layout_and_fonts(page, route):
 
 
 def check_project_cards(page):
-    editor = page.locator("#live_note_editor")
-    keypad = page.locator("#secure_scramble_keypad")
-    expect(editor.get_by_role("heading", name="Live Note Editor")).to_be_visible()
-    expect(editor.get_by_text("A Flutter editor for styled plain text and Markdown source.", exact=True)).to_be_visible()
-    expect(editor.get_by_text("In progress", exact=True)).to_be_visible()
-    featured = page.locator(".card.featured")
-    expect(featured.get_by_role("heading", name="Flutter True Time", exact=True)).to_be_visible()
-    for card in (featured, keypad):
+    projects = load_registry()
+    published = [item for item in projects if item["status"] == "Published"]
+    expect(page.locator("#projects .featured")).to_have_count(len(published))
+    expect(page.locator("#projects .card")).to_have_count(len(projects))
+    for project in projects:
+        slug, title = project["slug"], project["title"]
+        card = page.locator(f"article#{slug}")
+        expect(card.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        expect(card.get_by_text(project["description"], exact=True)).to_be_visible()
+        expect(card.get_by_text(project["status"], exact=True)).to_be_visible()
+        if project["status"] != "Published":
+            expect(page.locator(f".project-grid > #{slug}")).to_be_visible()
+            expect(card.locator("dl")).to_have_count(0)
+            expect(card.get_by_role("link")).to_have_attribute("href", f"/docs/{slug}/")
+            expect(card.get_by_role("link")).to_have_accessible_name(f"View project: {title}")
+            continue
+
+        expect(card).to_have_accessible_name(title)
         expect(card.locator(".published")).to_have_text("Published")
-        expect(card.locator(".published")).to_be_visible()
-    expect(keypad.get_by_role("link")).to_have_attribute("href", "/docs/secure_scramble_keypad/")
-    expect(editor.get_by_role("link")).to_have_attribute("href", "/docs/live_note_editor/")
+        expect(card.get_by_text(project["technologyLine"], exact=True)).to_be_visible()
+        expect(card.locator(".compact-stats")).to_be_visible()
+        links = {
+            f"pub.dev points for {title}": f"https://pub.dev/packages/{project['pubPackage']}",
+            f"Documentation for {title}": f"/docs/{slug}/",
+            f"{title} source on GitHub": f"https://github.com/{project['repository']}",
+        }
+        for label, href in links.items():
+            link = card.get_by_role("link", name=label, exact=True)
+            expect(link).to_be_visible()
+            expect(link).to_have_attribute("href", href)
 
 
 def capture_review(browser, origin, output, revision):

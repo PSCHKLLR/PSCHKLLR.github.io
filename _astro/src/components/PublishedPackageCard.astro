@@ -1,0 +1,43 @@
+---
+import ProjectIcon from './ProjectIcon.astro';
+import UtilityIcon from './UtilityIcon.astro';
+import { projectMetadata } from '../data/project-metadata';
+import { projectUrl, type Card } from '../data/projects';
+
+interface Props {
+  project: Card;
+}
+
+const { project } = Astro.props;
+const { slug, title } = project;
+const { statistics } = projectMetadata(slug);
+// Preserve the original Flutter True Time heading fragment.
+const headingId = slug === 'flutter_true_time' ? 'featured-title' : `${slug}-title`;
+---
+
+<article class="card featured" id={slug} aria-labelledby={headingId}>
+  <div class="card-top">
+    <ProjectIcon name={project.icon} />
+    <span class="published">{project.status}</span>
+  </div>
+  <h3 id={headingId}>{title}</h3>
+  <p>{project.description}</p>
+  <p class="muted">{project.technologyLine}</p>
+  {statistics && (
+    <dl class="compact-stats" aria-label={`pub.dev snapshot, ${statistics.dateLabel}`}>
+      <div>
+        <dt><a href={project.package} aria-label={`pub.dev points for ${title}`}>pub.dev points</a></dt>
+        <dd>{statistics.score}/{statistics.maxScore}</dd>
+      </div>
+      <div><dt>30-day downloads</dt><dd>{statistics.downloads}</dd></div>
+    </dl>
+  )}
+  <div class="card-actions">
+    <a href={projectUrl(slug)} aria-label={`Documentation for ${title}`}>
+      Documentation <span aria-hidden="true">↗</span>
+    </a>
+    <a href={project.source} class="icon-link" aria-label={`${title} source on GitHub`}>
+      <UtilityIcon name="github" />
+    </a>
+  </div>
+</article>
