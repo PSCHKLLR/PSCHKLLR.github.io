@@ -1,0 +1,28 @@
+---
+title: Secure Scramble Keypad
+description: Add randomized PIN entry to a Flutter app with a controller, custom keys and native screen privacy controls on Android and iOS.
+---
+
+## Overview
+
+Secure Scramble Keypad shuffles the ten digits each time you create a controller. Use it for a PIN prompt at sign-in or before confirming a transaction. You can reshuffle after each accepted digit and show progress without reading the partial PIN.
+
+This guide covers [version 1.0.0 on pub.dev](https://pub.dev/packages/secure_scramble_keypad). [View the source on GitHub](https://github.com/PSCHKLLR/secure_scramble_keypad).
+
+## Installation
+
+```sh title="Terminal"
+flutter pub add secure_scramble_keypad:1.0.0
+```
+
+Check the [SDK and native build requirements](/docs/secure_scramble_keypad/installation/), then [run a six-digit keypad](/docs/secure_scramble_keypad/quick-start/).
+
+## Native integration
+
+Android requests window protection. On iOS the plugin blurs the app switcher preview and monitors active capture. iOS screenshots remain possible. See [platform support](/docs/secure_scramble_keypad/platform-support/) before deciding what can appear alongside the keypad.
+
+## Project scope and verification
+
+Your app verifies the completed PIN, limits retries and authorizes actions. Someone who sees both the digits and the taps can still learn the PIN. Test the privacy controls on your target devices before relying on them.
+
+The [published API](https://pub.dev/documentation/secure_scramble_keypad/1.0.0/) and [reviewed source](https://github.com/PSCHKLLR/secure_scramble_keypad/tree/a422fe615a7904c06ed74c4f26c4dd3f4ea4e819) describe the version used here. [Report an issue](https://github.com/PSCHKLLR/secure_scramble_keypad/issues) with SDK and device details only. Omit PINs and sensitive screenshots.

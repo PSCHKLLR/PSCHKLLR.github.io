@@ -73,20 +73,27 @@ def check_live_note_card(page):
 def capture_review(browser, origin, output, revision):
     output.mkdir(parents=True, exist_ok=True)
     captures = []
-    for width, height, scheme, routes in (
+    views = [
         (904, 900, "light", ("portfolio", "docs")),
         (904, 900, "dark", ("portfolio", "docs")),
         (390, 844, "light", ("portfolio", "docs")),
         (390, 844, "dark", ("portfolio", "docs")),
         (1440, 1000, "light", ("docs",)),
-    ):
-        if width in (390, 1440):
+    ]
+    views.extend((width, 900, scheme, ("keypad", "keypad-quick-start"))
+                 for width in (320, 390, 768, 1440) for scheme in ("light", "dark"))
+    for width, height, scheme, routes in views:
+        if "docs" in routes and width in (390, 1440):
             routes += ("api", "changelog", "quick-start", "interactive_sparkline_chart")
-        if width in (390, 904):
+        if "docs" in routes and width in (390, 904):
             routes += ("directory",)
         for name in routes:
             path = "/" if name == "portfolio" else "/docs/flutter_true_time/"
-            if name == "directory":
+            if name.startswith("keypad"):
+                path = "/docs/secure_scramble_keypad/"
+                if name == "keypad-quick-start":
+                    path += "quick-start/"
+            elif name == "directory":
                 path = "/docs/"
             elif name == "interactive_sparkline_chart":
                 path = "/docs/interactive_sparkline_chart/"
@@ -106,10 +113,10 @@ def capture_review(browser, origin, output, revision):
                     header_file = f"{name}-theme-{mode}.png"
                     page.get_by_role("banner").screenshot(path=output / header_file)
                     captures.append({"file": header_file, "route": path, "mode": mode, "viewport": viewport})
-            if name == "docs" and width == 390:
+            if name in ("docs", "keypad") and width == 390:
                 page.get_by_role("button", name="Menu", exact=True).click()
                 expect(page.get_by_role("link", name="Installation", exact=True)).to_be_visible()
-                drawer_file = f"docs-{width}-{scheme}-menu.png"
+                drawer_file = f"{name}-{width}-{scheme}-menu.png"
                 page.screenshot(path=output / drawer_file)
                 captures.append({**captures[-1], "file": drawer_file, "state": "menu open"})
             page.close()

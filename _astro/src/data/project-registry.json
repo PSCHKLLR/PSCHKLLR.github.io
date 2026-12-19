@@ -34,6 +34,7 @@
     "status": "In progress",
     "icon": "shield",
     "repository": "PSCHKLLR/secure_scramble_keypad",
+    "pubPackage": "secure_scramble_keypad",
     "syncEnabled": false,
     "syncStrategy": "manual",
     "docsPath": "docs/public",
