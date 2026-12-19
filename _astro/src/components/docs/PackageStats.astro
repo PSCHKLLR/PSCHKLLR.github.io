@@ -1,13 +1,17 @@
 ---
-import { projectSource } from '../../data/project-metadata';
-import { packageStats as stats } from '../../data/package-stats';
+import { projectMetadata, projectSource } from '../../data/project-metadata';
+import { projectRegistry } from '../../data/projects';
 
-const source = projectSource('flutter_true_time');
+const { slug = 'flutter_true_time' } = Astro.props;
+const source = projectSource(slug);
+const { statistics: stats } = projectMetadata(slug);
+const name = projectRegistry.find(project => project.slug === slug)?.pubPackage;
+if (!stats || !name) throw new Error(`Missing package statistics for ${slug}`);
 ---
 
 <dl class="package-stats">
   <div><dt>pub.dev points</dt><dd>{stats.score} / {stats.maxScore}</dd></div>
   <div><dt>Downloads in 30 days</dt><dd>{stats.downloads}</dd></div>
-  <div><dt>{source ? 'Declared platforms' : 'Supported platforms'}</dt><dd>{source ? source.platforms?.length ?? 'Unknown' : stats.platforms}</dd></div>
+  <div><dt>{source || slug === 'secure_scramble_keypad' ? 'Declared platforms' : 'Supported platforms'}</dt><dd>{source ? source.platforms?.length ?? 'Unknown' : stats.platforms}</dd></div>
 </dl>
-<p>Snapshot from <time datetime={stats.date}>{stats.dateLabel}</time>. <a href="https://pub.dev/packages/flutter_true_time/score">View the score on pub.dev</a>.</p>
+<p>Snapshot from <time datetime={stats.date}>{stats.dateLabel}</time>. <a href={`https://pub.dev/packages/${name}/score`}>View the score on pub.dev</a>.</p>

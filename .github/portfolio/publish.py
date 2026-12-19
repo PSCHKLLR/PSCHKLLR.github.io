@@ -16,6 +16,8 @@ from refresh_stats import SCORE_KEYS, read_score, snapshot_date
 REPO = "PSCHKLLR/PSCHKLLR.github.io"
 DATA = "_astro/src/data"
 STATS = f"{DATA}/pubdev-snapshot.json"
+KEYPAD_STATS = f"{DATA}/pubdev-keypad-snapshot.json"
+STATS_PACKAGES = {STATS: "flutter_true_time", KEYPAD_STATS: "secure_scramble_keypad"}
 MANIFEST = f"{DATA}/sync-manifest.json"
 METADATA = f"{DATA}/project-metadata.json"
 MAX_BUNDLE = 24 * 1024 * 1024
@@ -61,7 +63,7 @@ def verify_projects(root, changes):
     facts = json.loads(changes[METADATA]) if METADATA in changes else old_facts
     approvals = read(root, ".github/portfolio/handoffs.json")
     enabled = {p["slug"]: p for p in read(root, f"{DATA}/project-registry.json") if p["syncEnabled"]}
-    allowed = {MANIFEST, METADATA, STATS}
+    allowed = {MANIFEST, METADATA, *STATS_PACKAGES}
     for before, after in ((previous, updated), (old_facts, facts)):
         require(isinstance(after, dict) and before.keys() <= after.keys(), "Lost project data")
         for slug in after:
@@ -113,15 +115,16 @@ def verify(root, changes, mode):
         dest = root / path
         require(dest.resolve() == dest and (dest.is_file() or not dest.exists()), "Invalid destination")
         require((dest.read_bytes() if dest.exists() else None) != content, "Unchanged file in candidate")
-    if STATS in changes:
-        snapshot = json.loads(changes[STATS])
+    for path in changes.keys() & STATS_PACKAGES.keys():
+        require(changes[path] is not None, "Cannot remove statistics")
+        snapshot = json.loads(changes[path])
         read_score(snapshot)
         require(set(snapshot) == {*SCORE_KEYS, "date"}
-                and snapshot_date(snapshot) >= snapshot_date(read(root, STATS)), "Invalid statistics update")
+                and snapshot_date(snapshot) >= snapshot_date(read(root, path)), "Invalid statistics update")
     if mode == "projects":
         verify_projects(root, changes)
     else:
-        require(set(changes) == {STATS}, "Unexpected statistics path")
+        require(changes.keys() <= STATS_PACKAGES.keys(), "Unexpected statistics path")
 
 
 def encode(base, changes):
@@ -177,8 +180,8 @@ def current(base):
 def publish(base, files):
     if not current(base):
         return "drift"
-    title = ("Refresh flutter_true_time statistics" if files["additions"] and
-             [item["path"] for item in files["additions"]] == [STATS] and not files["deletions"]
+    title = ("Refresh portfolio package statistics" if files["additions"] and
+             all(item["path"] in STATS_PACKAGES for item in files["additions"]) and not files["deletions"]
              else "Synchronize verified portfolio projects")
     result = github("graphql", {"query": MUTATION, "variables": {"input": {
         "branch": {"repositoryNameWithOwner": REPO, "branchName": "main"},

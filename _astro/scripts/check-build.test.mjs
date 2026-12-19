@@ -258,3 +258,24 @@ test('sidebar covers the inventory once and keeps projects together', async () =
   assert.throws(() => checkSidebar([...links, { slug: 'docs/extra' }], ids));
   assert.throws(() => checkSidebar([links[0], links[1], links[3], links[2]], ids));
 });
+
+test('Keypad statistics distinguish unavailable downloads from zero and use their own source', async () => {
+  const { projectMetadata } = await import('../src/data/project-metadata.ts');
+  const { formatStats } = await import('../src/data/package-stats.ts');
+  const snapshot = JSON.parse(await readFile(new URL('../src/data/pubdev-keypad-snapshot.json', import.meta.url)));
+  const stats = projectMetadata('secure_scramble_keypad').statistics;
+  assert.deepEqual(stats, formatStats(snapshot, 2));
+  assert.equal(formatStats({ ...snapshot, downloadCount30Days: null }, 2).downloads, 'Unavailable');
+  assert.equal(formatStats({ ...snapshot, downloadCount30Days: 0 }, 2).downloads, '0');
+  for (const value of [undefined, -2, false, '12']) {
+    assert.throws(() => formatStats({ ...snapshot, downloadCount30Days: value }, 2));
+  }
+  for (const topic of ['', 'statistics/']) {
+    const html = await readFile(new URL(`docs/secure_scramble_keypad/${topic}index.html`, dist), 'utf8');
+    assert.ok(html.includes(`<dd>${stats.score} / ${stats.maxScore}</dd>`));
+    assert.ok(html.includes(`<dd>${stats.downloads}</dd>`));
+    assert.ok(html.includes(`datetime="${stats.date}"`));
+    assert.ok(html.includes('href="https://pub.dev/packages/secure_scramble_keypad/score"'));
+    assert.ok(!html.includes('href="https://pub.dev/packages/flutter_true_time/score"'));
+  }
+});
