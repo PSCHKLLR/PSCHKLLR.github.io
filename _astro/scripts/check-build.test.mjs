@@ -279,3 +279,29 @@ test('Keypad statistics distinguish unavailable downloads from zero and use thei
     assert.ok(!html.includes('href="https://pub.dev/packages/flutter_true_time/score"'));
   }
 });
+
+test('all Keypad routes have unique summaries, scoped pagination and stable anchors', async () => {
+  const topics = [
+    '', 'installation/', 'quick-start/', 'platform-support/', 'technical-overview/',
+    'configuration/', 'customization/', 'security-and-privacy/', 'lifecycle-and-errors/',
+    'api/', 'examples/', 'changelog/', 'statistics/',
+  ];
+  const paths = topics.map(topic => `/docs/secure_scramble_keypad/${topic}`);
+  const summaries = new Set();
+  for (const [i, path] of paths.entries()) {
+    const html = await readFile(new URL(`.${path}index.html`, dist), 'utf8');
+    assert.ok(html.includes(`<link rel="canonical" href="https://pschkllr.github.io${path}"`), path);
+    const summary = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(summary && !summaries.has(summary), path);
+    summaries.add(summary);
+    assert.ok(html.includes(`<meta property="og:description" content="${summary}"`), path);
+    assert.ok(html.includes(`href="${path}" aria-current="page"`), path);
+    assert.equal(html.match(/<a href="([^"]+)" rel="prev"/)?.[1], paths[i - 1], path);
+    assert.equal(html.match(/<a href="([^"]+)" rel="next"/)?.[1], paths[i + 1], path);
+    if (!i) {
+      for (const anchor of ['overview', 'native-integration', 'project-scope-and-verification']) {
+        assert.ok(html.includes(`id="${anchor}"`), anchor);
+      }
+    }
+  }
+});

@@ -22,11 +22,19 @@ Open [the portfolio](http://localhost:4321/) or [the docs directory](http://loca
 
 ## Refresh package statistics
 
-[Refresh portfolio statistics](.github/workflows/refresh-statistics.yml) runs at 09:17 Malaysia time on the 1st and 15th of each month. It validates the pub.dev score, rolling 30-day downloads, and Malaysian fetch date, then updates [one JSON snapshot](_astro/src/data/pubdev-snapshot.json). Both Astro routes use that snapshot. Failed requests and invalid responses preserve the last good data.
+[Refresh portfolio statistics](.github/workflows/refresh-statistics.yml) runs at 09:17 Malaysia time on the 1st and 15th of each month. It validates the pub.dev score, rolling 30-day downloads, and Malaysian fetch date, then updates separate [Flutter True Time](_astro/src/data/pubdev-snapshot.json) and [Secure Scramble Keypad](_astro/src/data/pubdev-keypad-snapshot.json) snapshots. Each guide and its statistics page share the same values. An explicit null download count renders as “Unavailable”. Missing fields and invalid responses preserve the affected package’s previous data and date. Check the run for warnings. Recovery retries only overdue packages.
 
 In GitHub Actions, open **Refresh portfolio statistics → Run workflow** on `main`. Leave **publish** off for a dry run. Enable it to commit valid changes and let the normal Pages pipeline rebuild the site. Select **audit** for a separate installation check with no statistics refresh or publication. A six-hourly recovery check makes up missed scheduled snapshots. See [publication controls and recovery](.github/portfolio/PUBLIC_DOCS.md#publication-controls-and-recovery).
 
 The publishing GitHub App is installed on this repository only and needs **Contents: Read and write**. Configure its client ID in `PORTFOLIO_STATS_APP_CLIENT_ID` and private key in `PORTFOLIO_STATS_APP_PRIVATE_KEY`. The publisher requests a short-lived repository-scoped write token after validation and commits against the exact revision it checked. [GitHub App setup](https://docs.github.com/en/apps/creating-github-apps/setting-up-a-github-app/creating-a-github-app)
+
+## Maintaining Secure Scramble Keypad
+
+The [13-page guide](_astro/src/content/docs/docs/secure_scramble_keypad/) covers [pub.dev 1.0.0](https://pub.dev/packages/secure_scramble_keypad/versions/1.0.0), reviewed 19 December 2026 against [a422fe6](https://github.com/PSCHKLLR/secure_scramble_keypad/tree/a422fe615a7904c06ed74c4f26c4dd3f4ea4e819). The archive SHA-256 was `b16313687bfc9fdfefcf89f91b4d14a343357e1b0c65740874112c4eb8f0cdc6`. Recheck the hosted archive and public exports when updating the version. Keep the introduction, installation command, changelog and clipboard test aligned. Review Android and iOS limitations separately. Record hardware verification gaps.
+
+For each review, create a disposable Flutter app, run the pinned install command and copy the Dart fences from Quick start, Customization and Examples to the indicated files under `lib/`. Replace the template counter test with tests for pending submission, rejection, stale authorization after capture, and custom actions. Extend `SecureScrambleKeypadPlatform` in widget tests to simulate native events. Run `flutter pub get`, `flutter analyze`, `flutter test` and `flutter build bundle`. Check native behavior on target devices separately.
+
+Keep the guide manual pending [#94](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/94). During an approved [handoff](.github/portfolio/PUBLIC_DOCS.md), preserve the local introduction and statistics. Map the source index to `technical-overview`. Review hashes for each overlapping Markdown destination and retain all other local topics. Keep candidate-only instructions out of hosted installation guidance.
 
 ## Validate
 
@@ -46,6 +54,6 @@ The [release review](_astro/RELEASE-REVIEW.md) records browser and performance e
 
 With repository **Settings → Pages → Source** set to **GitHub Actions**, a push to `main` builds `_astro/dist/` and deploys it through the **Portfolio checks** workflow. **Run workflow** on `main` redeploys the current revision. The production job waits for the exact SHA at `/build-revision.txt` before testing the live site. The workflow skips artifact publishing when the Pages source is set to a branch.
 
-For an Astro rollback, revert the faulty change on `main`. Wait for the replacement deployment and verify its revision marker and production smoke job. Keep the current JSON snapshot when reverting application or docs changes.
+For an Astro rollback, revert the faulty change on `main`. Wait for the replacement deployment and verify its revision marker and production smoke job. Keep the current statistics snapshots when reverting application or docs changes.
 
 For an emergency fallback, set Pages source to **Deploy from a branch**, branch `main`, folder `/ (root)`. GitHub serves the retained portfolio and custom 404. Verify the homepage, project links, and theme switch in the resulting Pages deployment. The legacy fallback includes its last HTML snapshot. Return Pages source to **GitHub Actions** and run **Portfolio checks** on `main` to restore Astro and the current structured snapshot.
