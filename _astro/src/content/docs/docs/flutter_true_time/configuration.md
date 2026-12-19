@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Configure freshness, synchronization and persistence for flutter_true_time 3.0.0.
+description: Configure freshness, synchronization and persistence for Flutter True Time 3.0.0.
 ---
 
 ## Read policy

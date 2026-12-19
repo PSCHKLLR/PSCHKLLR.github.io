@@ -1,6 +1,6 @@
 ---
 title: Examples
-description: Examples for apps adopting flutter_true_time 3.0.0.
+description: Examples for apps adopting Flutter True Time 3.0.0.
 ---
 
 ## Native setup
