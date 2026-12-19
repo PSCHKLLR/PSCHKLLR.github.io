@@ -60,13 +60,18 @@ def check_layout_and_fonts(page, route):
     expect(page.locator("main:focus, main :focus")).to_have_count(1)
 
 
-def check_live_note_card(page):
+def check_project_cards(page):
     editor = page.locator("#live_note_editor")
     keypad = page.locator("#secure_scramble_keypad")
     expect(editor.get_by_role("heading", name="Live Note Editor")).to_be_visible()
     expect(editor.get_by_text("A Flutter editor for styled plain text and Markdown source.", exact=True)).to_be_visible()
-    for card in (editor, keypad):
-        expect(card.get_by_text("In progress", exact=True)).to_be_visible()
+    expect(editor.get_by_text("In progress", exact=True)).to_be_visible()
+    featured = page.locator(".card.featured")
+    expect(featured.get_by_role("heading", name="Flutter True Time", exact=True)).to_be_visible()
+    for card in (featured, keypad):
+        expect(card.locator(".published")).to_have_text("Published")
+        expect(card.locator(".published")).to_be_visible()
+    expect(keypad.get_by_role("link")).to_have_attribute("href", "/docs/secure_scramble_keypad/")
     expect(editor.get_by_role("link")).to_have_attribute("href", "/docs/live_note_editor/")
 
 
@@ -202,7 +207,7 @@ def check_documentation(context, origin):
     overview = directory + "flutter_true_time/"
     page.goto(directory)
     expect(page.get_by_role("heading", name="Project directory")).to_be_visible()
-    package = page.get_by_role("main").get_by_role("link", name="flutter_true_time", exact=True)
+    package = page.get_by_role("main").get_by_role("link", name="Flutter True Time", exact=True)
     expect(package).to_have_css("text-decoration-style", "dotted")
     expect(package).to_have_css("text-decoration-line", "underline")
     page.evaluate("document.fonts.ready")
@@ -220,6 +225,7 @@ def check_documentation(context, origin):
     expect(package).to_have_css("text-decoration-style", "dotted")
     package.press("Enter")
     expect(page).to_have_url(overview)
+    expect(page.locator(".project-selector summary")).to_have_text("Flutter True Time")
     expect(page.get_by_role("heading", name="On this page")).to_be_visible()
 
     page.get_by_role("button", name="Search documentation").click()
@@ -270,6 +276,8 @@ def check_documentation(context, origin):
         page.locator(f'main a[href="{target}"]').click()
         expect(page.locator("#retry-boot-verification")).to_be_in_viewport()
 
+    page.goto(overview + "#why-flutter_true_time")
+    expect(page.locator("#why-flutter_true_time")).to_be_in_viewport()
     check_code_frames(page, overview)
     check_project_switcher(page, origin)
     check_keypad(page, directory)
@@ -325,7 +333,7 @@ def smoke(origin, executable, screenshots=None, revision=None):
         for page, route in ((portfolio, "/"), (docs, "/docs/flutter_true_time/")):
             page.goto(origin + route)
             if route == "/":
-                check_live_note_card(page)
+                check_project_cards(page)
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             check_theme(page, "system", "light")
             check_contrast(page)
@@ -374,7 +382,7 @@ def smoke(origin, executable, screenshots=None, revision=None):
         for route in ("/", "/docs/flutter_true_time/"):
             mobile.goto(origin + route)
             if route == "/":
-                check_live_note_card(mobile)
+                check_project_cards(mobile)
             expect(mobile.locator("h1")).to_be_visible()
             assert mobile.evaluate("""async () => {
               await document.fonts.ready;

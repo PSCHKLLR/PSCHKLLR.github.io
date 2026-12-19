@@ -308,7 +308,7 @@ main:focus { outline: none; }
   border-radius: 50%;
 }
 
-.featured .status::before { background: currentColor; }
+.status.published::before { background: currentColor; }
 
 .metrics {
   display: grid;

@@ -44,7 +44,7 @@ p { color: var(--color-text-muted); }
 .icon-link { display: inline-flex; align-items: center; }
 .featured { gap: .65rem; }
 .featured h3 { font-size: 1.5rem; }
-.published { color: var(--color-success); font-size: .9rem; }
+.card .published { color: var(--color-success); font-size: .9rem; }
 .published::before { content: ''; display: inline-block; width: .68rem; height: .68rem; margin-inline-end: .3rem; border-radius: 50%; background: currentColor; }
 .muted { color: var(--color-text-secondary); }
 .compact-stats { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0; }
