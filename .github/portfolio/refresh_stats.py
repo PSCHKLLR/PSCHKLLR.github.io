@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import date, datetime
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -13,7 +14,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-SCORE_URL = "https://pub.dev/api/packages/flutter_true_time/score"
+SCORE_URLS = {
+    package: f"https://pub.dev/api/packages/{package}/score"
+    for package in ("flutter_true_time", "secure_scramble_keypad")
+}
 SCORE_KEYS = ("grantedPoints", "maxPoints", "downloadCount30Days")
 MAX_RESPONSE_BYTES = 64 * 1024
 ATTEMPTS = 3
@@ -23,19 +27,19 @@ class StatsError(ValueError):
 
 
 def read_score(payload):
-    if not isinstance(payload, dict):
-        raise StatsError("Expected a JSON object from the score endpoint.")
-    values = tuple(payload.get(key) for key in SCORE_KEYS)
+    if not isinstance(payload, dict) or not all(key in payload for key in SCORE_KEYS):
+        raise StatsError("Expected a score object with points and a download field.")
+    points, maximum, downloads = (payload[key] for key in SCORE_KEYS)
+    values = (points, maximum) if downloads is None else (points, maximum, downloads)
     if any(type(value) is not int or not 0 <= value <= 2**53 - 1 for value in values):
         raise StatsError("The score and download count must be nonnegative safe integers.")
-    points, maximum, downloads = values
     if not 0 < maximum or points > maximum:
         raise StatsError("The granted score must not exceed a positive maximum.")
     return points, maximum, downloads
 
 
-def fetch_score():
-    request = Request(SCORE_URL, headers={"Accept": "application/json", "User-Agent": "PSCHKLLR portfolio stats/1.0"})
+def fetch_score(package="flutter_true_time"):
+    request = Request(SCORE_URLS[package], headers={"Accept": "application/json", "User-Agent": "PSCHKLLR portfolio stats/1.0"})
     for attempt in range(1, ATTEMPTS + 1):
         delay = attempt
         try:
@@ -55,7 +59,7 @@ def fetch_score():
                 retry_after = error.headers.get("Retry-After", "")
                 if re.fullmatch(r"[0-9]{1,5}", retry_after):
                     delay = min(10, int(retry_after))
-        except (URLError, OSError) as error:
+        except (URLError, OSError, HTTPException) as error:
             reason = str(error)
 
         if attempt < ATTEMPTS:
@@ -93,6 +97,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     fetch = commands.add_parser("fetch", help="Fetch and save a dated snapshot")
     fetch.add_argument("snapshot", type=Path)
+    fetch.add_argument("--package", choices=SCORE_URLS, default="flutter_true_time")
     apply = commands.add_parser("apply", help="Apply a snapshot to the structured data")
     apply.add_argument("snapshot", type=Path)
     apply.add_argument("data", type=Path)
@@ -100,11 +105,13 @@ def main():
 
     try:
         if args.command == "fetch":
-            score = fetch_score()
+            score = fetch_score(args.package)
             snapshot_date = datetime.now(ZoneInfo("Asia/Kuala_Lumpur")).date()
             snapshot = dict(zip(SCORE_KEYS, score), date=snapshot_date.isoformat())
             args.snapshot.write_text(json.dumps(snapshot) + "\n", encoding="utf-8")
-            print(f"Retrieved {score[0]}/{score[1]} points and {score[2]} rolling 30-day downloads on {snapshot_date}.")
+            downloads = score[2] if score[2] is not None else "unavailable"
+            print(f"Retrieved {args.package} on {snapshot_date}. Points {score[0]}/{score[1]}, "
+                  f"30-day downloads {downloads}.")
         else:
             snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
             if apply_snapshot(args.data, snapshot):

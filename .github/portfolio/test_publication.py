@@ -12,7 +12,7 @@ import yaml
 
 import prepare_publication as prepare
 import publish
-from publish import MANIFEST, METADATA, STATS, Rejected, decode, encode, sha, verify
+from publish import KEYPAD_STATS, MANIFEST, METADATA, STATS, Rejected, decode, encode, sha, verify
 from test_sync_docs import PAGE, SETUP, SETUP_OUT, fixture
 from sync_docs import plan_project
 
@@ -35,6 +35,7 @@ class PublicationTests(unittest.TestCase):
         self.output = Path(temp.name) / "disposable"
         (self.root / STATS).parent.mkdir(parents=True)
         (self.root / STATS).write_bytes(payload(OLD))
+        (self.root / KEYPAD_STATS).write_bytes(payload(NEW))
         self.delta = {STATS: payload(NEW)}
 
     def test_statistics_slot_boundaries(self):
@@ -58,6 +59,49 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(prepare.generate(self.root, self.output, "due", "all", NOW), {})
         fetch.assert_called_once()
         copy.assert_called_once()
+
+    @patch("prepare_publication.copy_checkout", side_effect=shutil.copytree)
+    @patch("prepare_publication.fetch_score")
+    def test_refresh_isolates_failures_and_retries_only_missing_slot(self, fetch, copy):
+        (self.root / KEYPAD_STATS).write_bytes(payload(OLD))
+        fetch.side_effect = [prepare.StatsError("unavailable"), (160, 160, None)]
+        changes = prepare.generate(self.root, self.output, "refresh", "all", NOW)
+        self.assertEqual([call.args[0] for call in fetch.call_args_list],
+                         ["flutter_true_time", "secure_scramble_keypad"])
+        self.assertEqual(set(changes), {KEYPAD_STATS})
+        self.assertEqual(json.loads(changes[KEYPAD_STATS]), NEW | {"grantedPoints": 160,
+                                                                 "downloadCount30Days": None})
+        self.assertEqual(json.loads((self.output / STATS).read_bytes()), OLD)
+        fetch.side_effect = [(150, 160, 0)]
+        retry = prepare.generate(self.output, self.output.parent / "retry", "due", "all", NOW)
+        self.assertEqual(set(retry), {STATS})
+        self.assertEqual(fetch.call_args.args, ("flutter_true_time",))
+        self.assertEqual(json.loads(retry[STATS])["downloadCount30Days"], 0)
+
+    @patch("prepare_publication.copy_checkout", side_effect=shutil.copytree)
+    @patch("prepare_publication.fetch_score", return_value=(150, 160, 107))
+    def test_same_day_replay_and_keypad_writer_guards(self, fetch, copy):
+        (self.root / STATS).write_bytes(payload(NEW))
+        self.assertEqual(prepare.generate(self.root, self.output, "refresh", "all", NOW), {})
+        for invalid in (payload(OLD), payload(NEW | {"untrusted": 1}), None):
+            with self.assertRaises(Rejected):
+                verify(self.root, {KEYPAD_STATS: invalid}, "refresh")
+
+    @patch("prepare_publication.copy_checkout", side_effect=shutil.copytree)
+    @patch("prepare_publication.fetch_score")
+    def test_joint_statistics_update_and_total_failure(self, fetch, copy):
+        fetch.side_effect = [(100, 160, 23), (160, 160, None)]
+        changes = prepare.generate(self.root, self.output, "refresh", "all", NOW)
+        self.assertEqual(set(changes), {STATS, KEYPAD_STATS})
+        self.assertEqual(json.loads(changes[STATS])["downloadCount30Days"], 23)
+        self.assertIsNone(json.loads(changes[KEYPAD_STATS])["downloadCount30Days"])
+        bundle = encode(BASE, changes)
+        self.assertEqual(len(decode(self.root, bundle, sha(bundle), BASE, "refresh")["additions"]), 2)
+        fetch.side_effect = prepare.StatsError("bad response")
+        with self.assertRaises(prepare.StatsError):
+            prepare.generate(self.root, self.output.parent / "failed", "refresh", "all", NOW)
+        self.assertEqual(json.loads((self.root / STATS).read_bytes()), OLD)
+        self.assertEqual(json.loads((self.root / KEYPAD_STATS).read_bytes()), NEW)
 
     def setup_project(self):
         project, candidate = fixture({SETUP: PAGE})
