@@ -81,7 +81,15 @@ export default defineConfig({
             { slug: 'docs/flutter_true_time/statistics' },
           ],
         },
-        { label: 'Secure Scramble Keypad', slug: 'docs/secure_scramble_keypad' },
+        {
+          label: 'Getting started',
+          items: [
+            { label: 'Introduction', slug: 'docs/secure_scramble_keypad' },
+            { slug: 'docs/secure_scramble_keypad/installation' },
+            { slug: 'docs/secure_scramble_keypad/quick-start' },
+            { slug: 'docs/secure_scramble_keypad/platform-support' },
+          ],
+        },
         { label: 'Live Note Editor', slug: 'docs/live_note_editor' },
         { label: 'Interactive Sparkline', slug: 'docs/interactive_sparkline_chart' },
         { label: 'KinConnect', slug: 'docs/kinconnect' },
