@@ -79,4 +79,4 @@ This example lets screen readers announce digits. Consider who can hear spoken f
 
 ## Connect verification
 
-Replace the delay with an awaited call to your app’s verifier. Pass the PIN as a string to preserve leading zeros. Keep the controller and submit method stable across rebuilds. Use `controller.setError` for a rejected entry, enforce retry limits in the host and check `mounted` before navigating. Never put the PIN in a log, error message or analytics event.
+Replace the delay with an awaited call to your app’s verifier. Pass the PIN as a string to preserve leading zeros. Keep the controller and submit method stable across rebuilds. Use `controller.setError` for a rejected entry, enforce retry limits in the host and check `mounted` before navigating. Never put the PIN in a log, error message or analytics event. See [login and transaction examples](/docs/secure_scramble_keypad/examples/) for a verifier that discards stale results.
