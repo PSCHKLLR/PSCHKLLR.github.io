@@ -12,6 +12,7 @@
       "title": { "$ref": "#/definitions/text" },
       "description": { "$ref": "#/definitions/text" },
       "status": { "$ref": "#/definitions/text" },
+      "technologyLine": { "$ref": "#/definitions/text" },
       "icon": { "enum": ["clock", "shield", "document", "chart", "heart"] },
       "repository": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*(?![\\s\\S])" },
       "pubPackage": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])" },
@@ -31,14 +32,22 @@
         "additionalProperties": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*\\.(png|jpg|jpeg|webp)(?![\\s\\S])" }
       }
     },
-    "if": { "properties": { "syncEnabled": { "const": true } } },
-    "then": {
-      "required": ["repository"],
-      "properties": {
-        "syncStrategy": { "enum": ["default-branch", "latest-release"] },
-        "include": { "type": "array", "contains": { "$ref": "#/definitions/page" } }
+    "allOf": [
+      {
+        "if": { "properties": { "status": { "const": "Published" } } },
+        "then": { "required": ["repository", "pubPackage", "technologyLine"] }
+      },
+      {
+        "if": { "properties": { "syncEnabled": { "const": true } } },
+        "then": {
+          "required": ["repository"],
+          "properties": {
+            "syncStrategy": { "enum": ["default-branch", "latest-release"] },
+            "include": { "type": "array", "contains": { "$ref": "#/definitions/page" } }
+          }
+        }
       }
-    }
+    ]
   },
   "definitions": {
     "text": { "type": "string", "pattern": "\\S" },

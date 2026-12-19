@@ -20,6 +20,14 @@ Open [the portfolio](http://localhost:4321/) or [the docs directory](http://loca
 - Follow the [approved design](design/DESIGN_SPEC.md) and [visual checks](design/ACCEPTANCE_CRITERIA.md). Keep palette values in [the shared theme CSS](_astro/assets/theme.css). Astro stages the public fonts, icons, scripts and social preview during dev and build.
 - Root `index.html`, `404.html`, and the legacy assets support the branch-publishing fallback. Astro uses their established metadata and custom 404 markup. Edit homepage content in Astro and retain the root section anchors for incoming links.
 
+## Publish a package card
+
+The homepage shows one full-width card per `Published` entry, in registry order, above the compact project grid. To add a package, follow these steps.
+
+1. Add the title, description, icon and short `technologyLine` to the [registry](_astro/src/data/project-registry.json). Set `repository` to the public GitHub owner and repository and `pubPackage` to the pub.dev identifier. Verify the overview at `/docs/<slug>/`.
+2. Connect the package to the [statistics writer](.github/portfolio/publish.py) and its refresh tests. Register the verified snapshot by slug in [`statsByProject`](_astro/src/data/package-stats.ts). Use the same slug for the guide’s `PackageStats` component.
+3. Set `status` to `Published`. Build the site and check the points, download count, snapshot date and all three links against the guide and public sources. The shared card renders automatically.
+
 ## Refresh package statistics
 
 [Refresh portfolio statistics](.github/workflows/refresh-statistics.yml) runs at 09:17 Malaysia time on the 1st and 15th of each month. It validates the pub.dev score, rolling 30-day downloads, and Malaysian fetch date, then updates separate [Flutter True Time](_astro/src/data/pubdev-snapshot.json) and [Secure Scramble Keypad](_astro/src/data/pubdev-keypad-snapshot.json) snapshots. Each guide and its statistics page share the same values. An explicit null download count renders as “Unavailable”. Missing fields and invalid responses preserve the affected package’s previous data and date. Check the run for warnings. Recovery retries only overdue packages.

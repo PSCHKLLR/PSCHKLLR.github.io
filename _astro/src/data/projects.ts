@@ -2,12 +2,13 @@ import { Ajv } from 'ajv';
 import registry from './project-registry.json' with { type: 'json' };
 import schema from './project-registry.schema.json' with { type: 'json' };
 
-type Card = Readonly<{
+export type Card = Readonly<{
   slug: string;
   title: string;
   description: string;
   status: string;
   icon: 'clock' | 'shield' | 'document' | 'chart' | 'heart';
+  technologyLine?: string;
   source?: string;
   package?: string;
 }>;
@@ -28,7 +29,11 @@ const ajv = new Ajv();
 const valid = ajv.compile<Project[]>(schema);
 
 export function validateRegistry(records: unknown): Project[] {
-  if (!valid(records)) throw new Error(ajv.errorsText(valid.errors));
+  if (!valid(records)) {
+    const index = valid.errors?.[0]?.instancePath.split('/')[1];
+    const slug = index && Array.isArray(records) && records[Number(index)]?.slug;
+    throw new Error(`${slug || 'Project registry'}: ${ajv.errorsText(valid.errors)}`);
+  }
   const slugs = new Set<string>();
   for (const project of records) {
     const { slug, include, exclude, routeMap = {}, assetMap = {} } = project;
@@ -59,11 +64,21 @@ export function validateRegistry(records: unknown): Project[] {
 export const projectRegistry = validateRegistry(registry);
 
 export const projects: readonly Card[] = projectRegistry.map(
-  ({ slug, title, description, status, icon, repository, pubPackage }) => ({
-    slug, title, description, status, icon,
+  ({ slug, title, description, status, icon, technologyLine, repository, pubPackage }) => ({
+    slug, title, description, status, icon, technologyLine,
     ...(repository && { source: `https://github.com/${repository}` }),
     ...(pubPackage && { package: `https://pub.dev/packages/${pubPackage}` }),
   }),
 );
+
+export function groupProjects(items: readonly Card[]) {
+  const published: Card[] = [];
+  const standard: Card[] = [];
+  for (const project of items) {
+    if (project.status === 'Published') published.push(project);
+    else standard.push(project);
+  }
+  return { published, standard };
+}
 
 export const projectUrl = (slug: string) => `/docs/${slug}/`;

@@ -43,6 +43,7 @@ p { color: var(--color-text-muted); }
 .card-actions a { padding-block: .15rem; }
 .icon-link { display: inline-flex; align-items: center; }
 .featured { gap: .65rem; }
+.featured + .featured { margin-top: .65rem; }
 .featured h3 { font-size: 1.5rem; }
 .card .published { color: var(--color-success); font-size: .9rem; }
 .published::before { content: ''; display: inline-block; width: .68rem; height: .68rem; margin-inline-end: .3rem; border-radius: 50%; background: currentColor; }
