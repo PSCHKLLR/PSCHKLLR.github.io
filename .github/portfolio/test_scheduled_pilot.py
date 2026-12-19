@@ -14,7 +14,7 @@ from unittest.mock import patch
 from prepare_publication import generate
 from project_registry import load_registry
 import publish
-from publish import MANIFEST, METADATA, STATS, Rejected, encode, read, sha
+from publish import KEYPAD_STATS, MANIFEST, METADATA, STATS, Rejected, encode, read, sha
 from test_publication import NEW, NOW
 from test_sync_docs import PAGE, SETUP, SETUP_OUT
 from test_sync_projects import COMMIT, GITHUB, PUB, PUBLIC, ROOT, STABLE, responses, tree
@@ -31,7 +31,7 @@ class ScheduledPilotTests(unittest.TestCase):
         self.root = self.scratch / "portfolio"
         self.root.mkdir()
         self.git("init", "-q")
-        for path, value in [(REGISTRY, [STABLE]), (APPROVALS, {}), (STATS, NEW),
+        for path, value in [(REGISTRY, [STABLE]), (APPROVALS, {}), (STATS, NEW), (KEYPAD_STATS, NEW),
                             (MANIFEST, {}), (METADATA, {})]:
             dest = self.root / path
             dest.parent.mkdir(parents=True, exist_ok=True)

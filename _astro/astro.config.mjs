@@ -100,6 +100,15 @@ export default defineConfig({
             { slug: 'docs/secure_scramble_keypad/lifecycle-and-errors' },
           ],
         },
+        {
+          label: 'Reference',
+          items: [
+            { slug: 'docs/secure_scramble_keypad/api' },
+            { slug: 'docs/secure_scramble_keypad/examples' },
+            { slug: 'docs/secure_scramble_keypad/changelog' },
+            { slug: 'docs/secure_scramble_keypad/statistics' },
+          ],
+        },
         { label: 'Live Note Editor', slug: 'docs/live_note_editor' },
         { label: 'Interactive Sparkline', slug: 'docs/interactive_sparkline_chart' },
         { label: 'KinConnect', slug: 'docs/kinconnect' },

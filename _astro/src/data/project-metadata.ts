@@ -1,7 +1,7 @@
 import manifest from './sync-manifest.json' with { type: 'json' };
 import { projectRegistry } from './projects.ts';
 import snapshots from './project-metadata.json' with { type: 'json' };
-import { packageStats } from './package-stats.ts';
+import { statsByProject } from './package-stats.ts';
 
 export type ProjectMetadata = {
   repository: string;
@@ -34,7 +34,7 @@ export function projectMetadata(slug: string) {
   return {
     facts,
     installVersion: installVersion(facts),
-    statistics: slug === 'flutter_true_time' ? packageStats : null,
+    statistics: statsByProject.get(slug) ?? null,
   };
 }
 

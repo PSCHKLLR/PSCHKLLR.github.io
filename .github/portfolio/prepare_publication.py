@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 
 from preview_projects import apply_plan, copy_checkout, select_target
 from project_registry import load_registry
-from publish import MANIFEST, MAX_BUNDLE, METADATA, STATS, encode, read, require, sha, verify
-from refresh_stats import SCORE_KEYS, apply_snapshot, fetch_score, snapshot_date
+from publish import MANIFEST, MAX_BUNDLE, METADATA, STATS_PACKAGES, encode, read, require, sha, verify
+from refresh_stats import SCORE_KEYS, StatsError, apply_snapshot, fetch_score, snapshot_date
 from sync_docs import ROOT, prepare
 from sync_projects import reconcile
 
@@ -43,16 +43,26 @@ def stage_projects(root, candidate, hint):
 
 def generate(root, candidate, mode, hint, now):
     require(mode in ("refresh", "due", "projects"), "Unknown operation")
-    due = snapshot_date(read(root, STATS)) < due_date(now)
-    if mode == "due" and not due:
+    slot = due_date(now)
+    targets = {path: package for path, package in STATS_PACKAGES.items()
+               if mode == "refresh" or snapshot_date(read(root, path)) < slot}
+    if mode == "due" and not targets:
         return {}
     copy_checkout(root, candidate)
     paths = stage_projects(root, candidate, hint) if mode == "projects" else []
-    if due or mode == "refresh":
-        score = fetch_score()
+    failures = 0
+    for path, package in targets.items():
+        try:
+            score = fetch_score(package)
+        except StatsError:
+            print(f"::warning::Keeping the previous {package} statistics after a failed refresh.")
+            failures += 1
+            continue
         updated = dict(zip(SCORE_KEYS, score), date=now.astimezone(MYT).date().isoformat())
-        if apply_snapshot(candidate / STATS, updated):
-            paths.append(("modify", STATS))
+        if apply_snapshot(candidate / path, updated):
+            paths.append(("modify", path))
+    if failures and failures == len(targets) and not paths:
+        raise StatsError("All requested statistics refreshes failed.")
     changes = {path: None if action == "remove" else (candidate / path).read_bytes()
                for action, path in paths}
     if changes:
