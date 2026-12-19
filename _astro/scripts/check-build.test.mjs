@@ -73,17 +73,26 @@ test('shared styles and licensed fonts are present in the build', async () => {
   }
 });
 
-test('home and project overview read the same published snapshot', async () => {
-  const snapshot = JSON.parse(await readFile(new URL('../src/data/pubdev-snapshot.json', import.meta.url), 'utf8'));
-  const { grantedPoints: points, maxPoints: total, date } = snapshot;
-  const downloads = new Intl.NumberFormat('en-US').format(snapshot.downloadCount30Days);
+test('each published card shares its own dated snapshot with its guide', async () => {
+  const { projectMetadata } = await import('../src/data/project-metadata.ts');
+  const { projects } = await import('../src/data/projects.ts');
   const home = await readFile(new URL('index.html', dist), 'utf8');
-  const overview = await readFile(new URL('docs/flutter_true_time/index.html', dist), 'utf8');
-  assert.ok(home.includes(`<dd>${points}/${total}</dd>`));
-  assert.ok(home.includes(`<dd>${downloads}</dd>`));
-  assert.ok(overview.includes(`<dd>${points} / ${total}</dd>`));
-  assert.ok(overview.includes(`<dd>${downloads}</dd>`));
-  assert.ok(overview.includes(`datetime="${date}"`));
+  const cards = home.match(/<article\b[^>]*>[\s\S]*?<\/article>/g);
+  for (const { slug, status } of projects) {
+    if (status !== 'Published') continue;
+    const { statistics: stats } = projectMetadata(slug);
+    assert.ok(stats, `Missing verified snapshot for ${slug}`);
+    const matches = cards.filter(card => card.includes(`id="${slug}"`));
+    assert.equal(matches.length, 1, slug);
+    const [card] = matches;
+    assert.ok(card.includes(`<dd>${stats.score}/${stats.maxScore}</dd>`), slug);
+    assert.ok(card.includes(`<dd>${stats.downloads}</dd>`), slug);
+    assert.ok(card.includes(`aria-label="pub.dev snapshot, ${stats.dateLabel}"`), slug);
+    const overview = await readFile(new URL(`docs/${slug}/index.html`, dist), 'utf8');
+    assert.ok(overview.includes(`<dd>${stats.score} / ${stats.maxScore}</dd>`), slug);
+    assert.ok(overview.includes(`<dd>${stats.downloads}</dd>`), slug);
+    assert.ok(overview.includes(`datetime="${stats.date}"`), slug);
+  }
 });
 
 test('project registry enforces the shared public file contract', async () => {
@@ -201,7 +210,9 @@ test('registry cards, links and pilot aliases survive the static build', async (
 
 test('installation requires agreement and statistics keep their existing reader', async () => {
   const { installVersion, projectMetadata } = await import('../src/data/project-metadata.ts');
-  const { packageStats } = await import('../src/data/package-stats.ts');
+  const { packageStats, formatStats } = await import('../src/data/package-stats.ts');
+  const snapshot = JSON.parse(await readFile(new URL('../src/data/pubdev-snapshot.json', import.meta.url)));
+  assert.deepEqual(packageStats, formatStats(snapshot, 6));
   assert.equal(projectMetadata('flutter_true_time').statistics, packageStats);
   assert.equal(projectMetadata('other').statistics, null);
   assert.equal(installVersion(null), null);
