@@ -77,6 +77,8 @@ test('each published card shares its own dated snapshot with its guide', async (
   const { projectMetadata } = await import('../src/data/project-metadata.ts');
   const { projects } = await import('../src/data/projects.ts');
   const home = await readFile(new URL('index.html', dist), 'utf8');
+  const ids = Array.from(home.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Homepage IDs must be unique');
   const cards = home.match(/<article\b[^>]*>[\s\S]*?<\/article>/g);
   for (const { slug, status } of projects) {
     if (status !== 'Published') continue;
@@ -165,7 +167,7 @@ test('Flutter True Time display names keep technical identifiers and legacy link
 });
 
 test('registry cards, links and pilot aliases survive the static build', async () => {
-  const { projects, projectUrl } = await import('../src/data/projects.ts');
+  const { projects, projectRegistry, projectUrl } = await import('../src/data/projects.ts');
   const home = await readFile(new URL('index.html', dist), 'utf8');
   for (const project of projects) {
     for (const value of [project.title, project.description, project.status, projectUrl(project.slug)]) {
@@ -177,7 +179,7 @@ test('registry cards, links and pilot aliases survive the static build', async (
     }
   }
   const { projectSource } = await import('../src/data/project-metadata.ts');
-  const [pilot] = JSON.parse(await readFile(new URL('../src/data/project-registry.json', import.meta.url)));
+  const pilot = projectRegistry.find(item => item.slug === 'flutter_true_time');
   const headings = {
     installation: ['install-the-package', 'check-compatibility'],
     'quick-start': ['read-the-clock-on-a-native-platform'],
@@ -273,7 +275,8 @@ test('App audit checks the full selection with a temporary metadata-only token',
 test('only owned topics get a pinned source and verified install version', async () => {
   const { resolveSource } = await import('../src/data/project-metadata.ts');
   const { projectRegistry } = await import('../src/data/projects.ts');
-  const project = { ...projectRegistry[0], syncStrategy: 'latest-release' };
+  const pilot = projectRegistry.find(item => item.slug === 'flutter_true_time');
+  const project = { ...pilot, syncStrategy: 'latest-release' };
   const { slug, repository } = project;
   const commit = 'a'.repeat(40);
   const version = '3.1.1';
