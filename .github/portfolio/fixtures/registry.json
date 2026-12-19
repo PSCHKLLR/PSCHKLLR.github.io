@@ -14,6 +14,7 @@
   },
   "valid": {
     "minimal branch": {},
+    "published package": {"status": "Published", "technologyLine": "Flutter", "pubPackage": "sample"},
     "stable package": {"syncStrategy": "latest-release", "pubPackage": "sample"},
     "reviewed root and image": {
       "include": ["README.md", "docs/public/assets/intro.png"],
@@ -23,6 +24,8 @@
     "explicit exclusion": {"exclude": ["docs/public/obsolete.md"]}
   },
   "invalid": {
+    "published without technologies": {"status": "Published", "pubPackage": "sample"},
+    "published without package": {"status": "Published", "technologyLine": "Flutter"},
     "bad strategy": {"syncStrategy": "auto"},
     "enabled manual": {"syncStrategy": "manual"},
     "arbitrary URL": {"repository": "https://example.test/sample"},

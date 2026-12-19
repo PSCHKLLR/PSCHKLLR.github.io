@@ -102,6 +102,29 @@ test('project registry enforces the shared public file contract', async () => {
   validateRegistry([{ ...base, syncStrategy: 'manual', syncEnabled: false, include: [] }]);
 });
 
+test('publication status groups cards in registry order, including new packages', async () => {
+  const { groupProjects, projects } = await import('../src/data/projects.ts');
+  const [first, second] = projects.filter(item => item.status === 'Published');
+  const [editor, chart] = projects.filter(item => item.status !== 'Published');
+  const third = { ...first, slug: 'third' };
+  const groups = groupProjects([editor, second, chart, third, first]);
+  assert.deepEqual(groups.published, [second, third, first]);
+  assert.deepEqual(groups.standard, [editor, chart]);
+  assert.deepEqual(groupProjects([first]), { published: [first], standard: [] });
+  assert.deepEqual(groupProjects([editor]), { published: [], standard: [editor] });
+});
+
+test('published entries need a technology line and both public destinations', async () => {
+  const { validateRegistry, projects, projectRegistry } = await import('../src/data/projects.ts');
+  const published = projectRegistry.find(item => item.slug === 'secure_scramble_keypad');
+  for (const key of ['technologyLine', 'repository', 'pubPackage']) {
+    const incomplete = { ...published };
+    delete incomplete[key];
+    assert.throws(() => validateRegistry([incomplete]), /secure_scramble_keypad/, key);
+  }
+  assert.equal(projects.find(item => item.slug === published.slug).technologyLine, 'Flutter · Android · iOS');
+});
+
 test('published cards and the fallback identify both released projects', async () => {
   const home = await readFile(new URL('index.html', dist), 'utf8');
   const fallback = await readFile(new URL('index.html', repository), 'utf8');
