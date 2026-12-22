@@ -6,24 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b1018" media="(prefers-color-scheme: dark)" />
-  <title>Muhammad Ridwan | Mobile and Cross-Platform Developer</title>
+  <title>Muhammad Ridwan | Mobile &amp; SDK Developer</title>
   <meta name="description"
-    content="Portfolio of Muhammad Ridwan Bin Tambring, a mobile and cross-platform developer working with Flutter, Kotlin and Jetpack Compose." />
+    content="Explore Muhammad Ridwan’s mobile apps, open-source Flutter SDKs and developer tools, including Flutter True Time and Secure Scramble Keypad." />
   <link rel="canonical" href="https://pschkllr.github.io/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pschkllr.github.io/" />
-  <meta property="og:title" content="Muhammad Ridwan | Mobile and Cross-Platform Developer" />
-  <meta property="og:description" content="Mobile and cross-platform development with Flutter, Kotlin, and Jetpack Compose. Explore selected projects and work in progress." />
-  <meta property="og:image" content="https://pschkllr.github.io/social-preview.png" />
+  <meta property="og:title" content="Muhammad Ridwan | Mobile &amp; SDK Developer" />
+  <meta property="og:description" content="I build mobile applications, cross-platform SDKs and developer tools with a focus on security, reliability and performance." />
+  <meta property="og:image" content="https://pschkllr.github.io/social-preview.png?v=2" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Muhammad Ridwan Bin Tambring, mobile and cross-platform developer, beside a cyan circuit illustration." />
+  <meta property="og:image:alt" content="Muhammad Ridwan, Mobile &amp; SDK Developer. Flutter, Dart, Kotlin and Swift." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Muhammad Ridwan | Mobile and Cross-Platform Developer" />
-  <meta name="twitter:description" content="Mobile and cross-platform development with Flutter, Kotlin, and Jetpack Compose. Explore selected projects and work in progress." />
-  <meta name="twitter:image" content="https://pschkllr.github.io/social-preview.png" />
-  <meta name="twitter:image:alt" content="Muhammad Ridwan Bin Tambring, mobile and cross-platform developer, beside a cyan circuit illustration." />
+  <meta name="twitter:title" content="Muhammad Ridwan | Mobile &amp; SDK Developer" />
+  <meta name="twitter:description" content="I build mobile applications, cross-platform SDKs and developer tools with a focus on security, reliability and performance." />
+  <meta name="twitter:image" content="https://pschkllr.github.io/social-preview.png?v=2" />
+  <meta name="twitter:image:alt" content="Muhammad Ridwan, Mobile &amp; SDK Developer. Flutter, Dart, Kotlin and Swift." />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -34,7 +34,10 @@
         "@type": "Person",
         "@id": "https://pschkllr.github.io/#person",
         "name": "Muhammad Ridwan Bin Tambring",
-        "jobTitle": "Mobile and cross-platform developer",
+        "jobTitle": "Junior Mobile App Developer",
+        "description": "Mobile & SDK Developer building mobile applications, cross-platform SDKs and open-source developer tools.",
+        "worksFor": { "@type": "Organization", "name": "Datum ClearMind Sdn Bhd" },
+        "knowsAbout": ["Flutter", "Dart", "Kotlin", "Swift", "SDK development", "API design"],
         "url": "https://pschkllr.github.io/",
         "sameAs": [
           "https://github.com/PSCHKLLR",
@@ -46,7 +49,7 @@
   <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png?v=3" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" sizes="180x180" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <script src="script.js?v=8"></script>
 </head>
 
@@ -75,7 +78,8 @@
     <section class="hero wrap" aria-labelledby="intro-title">
       <div class="hero__copy">
         <h1 id="intro-title">Muhammad<br class="hero__break" /> Ridwan<br class="hero__break" /> Bin Tambring</h1>
-        <p class="hero__role">Mobile and cross-platform developer working with Flutter, Kotlin and Jetpack Compose.</p>
+        <p class="hero__role"><strong>Mobile &amp; SDK Developer</strong><br />
+          I build mobile applications, cross-platform SDKs and developer tools with a focus on security, reliability and performance.</p>
         <div class="actions">
           <a class="button button--primary" href="#projects">Explore projects</a>
           <a class="button" href="#contact">Get in touch</a>
@@ -103,6 +107,7 @@
 
     <section id="projects" class="section">
       <h2>Projects</h2>
+      <p class="status">SDKs &amp; Libraries</p>
       <article class="featured" aria-labelledby="featured-title">
         <div class="featured__intro">
           <p class="status published">Published</p>
@@ -115,7 +120,7 @@
               <div><dt>Problem</dt><dd>Flutter apps need UTC timestamps they can evaluate independently of the device’s wall clock.</dd></div>
               <div><dt>My role</dt><dd>I independently maintain and publish the Flutter package.</dd></div>
               <div><dt>Implementation</dt><dd>I anchored network-derived UTC to a monotonic clock so readings can advance between syncs. The <code>read()</code> API returns the anchor age and estimated uncertainty.</dd></div>
-              <div><dt>Outcome</dt><dd>The package is published on pub.dev and supports six platforms. Apps can decide whether a reading is fresh enough for their use case.</dd></div>
+              <div><dt>Outcome</dt><dd>The package is published on pub.dev and declares support for six platforms. Apps can decide whether a reading is fresh enough for their use case.</dd></div>
             </dl>
             <figure>
               <figcaption>How a reading is produced</figcaption>
@@ -143,7 +148,7 @@
               <dd id="pubdev-downloads">541</dd>
             </div>
             <div>
-              <dt>Supported platforms</dt>
+              <dt>Declared platforms</dt>
               <dd>6</dd>
             </div>
           </dl>
@@ -155,29 +160,39 @@
         </div>
       </article>
 
+      <article class="project" id="secure_scramble_keypad">
+        <h3>Secure Scramble Keypad</h3>
+        <p class="status published">Published</p>
+        <p>A Flutter plugin for randomized PIN entry with native screen privacy controls.</p>
+        <div class="actions">
+          <a class="project__link" href="https://pub.dev/packages/secure_scramble_keypad">View on pub.dev</a>
+          <a class="project__link" href="https://github.com/PSCHKLLR/secure_scramble_keypad">View source on GitHub</a>
+        </div>
+      </article>
+
       <section class="project-group" aria-labelledby="active-title">
-        <h3 id="active-title">Currently building</h3>
-        <!-- Update the visible status when each project's stage changes. -->
+        <h3 id="active-title">Developer Tools &amp; Components</h3>
         <div class="project-grid">
-          <article class="project">
-            <h4 id="kinconnect">KinConnect</h4>
-            <p class="status">In progress</p>
-            <p>A hybrid elder care app built with Expo, Next.js, and Supabase.</p>
+          <article class="project" id="live_note_editor">
+            <h4>Live Note Editor</h4>
+            <p class="status">In development</p>
+            <p>A Flutter editor for styled plain text and Markdown source.</p>
           </article>
-
-          <article class="project">
-            <h4>secure_scramble_keypad</h4>
-            <p class="status published">Published</p>
-            <p>A Flutter plugin for randomized PIN entry with native screen privacy controls.</p>
-            <a class="project__link" href="https://github.com/PSCHKLLR/secure_scramble_keypad">View secure_scramble_keypad on GitHub</a>
-          </article>
-
-          <article class="project">
-            <h4>interactive_sparkline_chart</h4>
-            <p class="status">In progress</p>
-            <p>An interactive sparkline chart for exploring data trends in a compact view.</p>
+          <article class="project" id="interactive_sparkline_chart">
+            <h4>Interactive Sparkline</h4>
+            <p class="status">In development</p>
+            <p>A compact, interactive chart for exploring trends in a data series.</p>
           </article>
         </div>
+      </section>
+
+      <section class="project-group" aria-labelledby="apps-title">
+        <h3 id="apps-title">Applications</h3>
+        <article class="project">
+          <h4 id="kinconnect">KinConnect</h4>
+          <p class="status">In development</p>
+          <p>An elder care app for mobile and web built with Expo, Next.js and Supabase.</p>
+        </article>
       </section>
 
       <section class="project-group" aria-labelledby="more-title">
@@ -234,11 +249,10 @@
       <h2>About</h2>
       <div class="section__body">
         <p>
-          I’m based in Kuala Lumpur and build production mobile apps at Datum ClearMind Sdn Bhd, including the M4 Work App.
-          I work with Flutter, React Native, and Kotlin and Jetpack Compose for native Android. I also have
-          experience with HarmonyOS. I maintain <a href="#featured-title">Flutter True Time</a>
-          and am building <a href="#kinconnect">KinConnect</a>, a hybrid elder care app. I graduated from
-          Tunku Abdul Rahman University of Management and Technology with a Bachelor of Information Technology
+          I work as a Junior Mobile App Developer at Datum ClearMind Sdn Bhd in Kuala Lumpur, where I build mobile apps including the M4 Work App.
+          I maintain <a href="#featured-title">Flutter True Time</a> and <a href="#secure_scramble_keypad">Secure Scramble Keypad</a>.
+          I design reusable Dart APIs, integrate native Android and iOS features, and maintain my packages with automated tests, CI/CD, semantic versioning and documentation.
+          I graduated from Tunku Abdul Rahman University of Management and Technology with a Bachelor of Information Technology
           (Honours) in Software Systems Development.
         </p>
       </div>
@@ -250,7 +264,7 @@
         <dl class="skills">
           <div>
             <dt>Mobile and cross-platform</dt>
-            <dd>Flutter, Dart, React Native, Kotlin, Jetpack Compose, HarmonyOS</dd>
+            <dd>Flutter, Dart, React Native, Kotlin, Swift, Jetpack Compose, HarmonyOS</dd>
           </div>
           <div>
             <dt>Languages</dt>

@@ -22,9 +22,9 @@ Open [the portfolio](http://localhost:4321/) or [the docs directory](http://loca
 
 ## Publish a package card
 
-The homepage shows one full-width card per `Published` entry, in registry order, above the compact project grid. To add a package, follow these steps.
+The homepage groups projects by `category` in registry order. Each group shows full-width cards for `Published` packages followed by a compact grid for work in development. To add a package, follow these steps.
 
-1. Add the title, description, icon and short `technologyLine` to the [registry](_astro/src/data/project-registry.json). Set `repository` to the public GitHub owner and repository and `pubPackage` to the pub.dev identifier. Verify the overview at `/docs/<slug>/`.
+1. Add the category, title, description, icon and short `technologyLine` to the [registry](_astro/src/data/project-registry.json). Set `repository` to the public GitHub owner and repository and `pubPackage` to the pub.dev identifier. Verify the overview at `/docs/<slug>/`.
 2. Connect the package to the [statistics writer](.github/portfolio/publish.py) and its refresh tests. Register the verified snapshot by slug in [`statsByProject`](_astro/src/data/package-stats.ts). Use the same slug for the guide’s `PackageStats` component.
 3. Set `status` to `Published`. Build the site and check the points, download count, snapshot date and all three links against the guide and public sources. The shared card renders automatically.
 

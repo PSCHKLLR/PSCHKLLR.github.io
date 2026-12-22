@@ -24,8 +24,13 @@ def inspect_site(root):
         parts = file.relative_to(root).parts
         if parts[0] == "_astro" or any(part.startswith(".") for part in parts):
             continue
-        parser = HTMLParser(namespaceHTMLElements=False)
         html = file.read_text(encoding="utf-8")
+        # Search Console uses a plain-text response at a root .html URL.
+        if len(parts) == 1 and re.fullmatch(r"google[0-9a-f]{16}\.html", file.name):
+            if html.strip() != f"google-site-verification: {file.name}":
+                problems.append(f"{file.name}: Invalid Google site verification response")
+            continue
+        parser = HTMLParser(namespaceHTMLElements=False)
         # Expressive Code uses DEL as its clipboard-only newline separator.
         html = re.sub(r'(<button[^>]*\bdata-code=")([^"]*)(")',
                       lambda match: match[1] + match[2].replace("\x7f", "\n") + match[3], html)
