@@ -17,6 +17,17 @@ class SiteValidationTests(unittest.TestCase):
             (generated / "index.html").write_text("<p>Preview output</p>")
             self.assertEqual([], inspect_site(root)[0])
 
+    def test_google_verification_requires_matching_root_file_and_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            file = root / "google0123456789abcdef.html"
+            file.write_text(f"google-site-verification: {file.name}")
+            self.assertEqual([], inspect_site(root)[0])
+            file.write_text("google-site-verification: google0000000000000000.html")
+            self.assertIn("Invalid Google site verification", inspect_site(root)[0][0])
+            file.rename(root / "index.html")
+            self.assertIn("expected-doctype", inspect_site(root)[0][0])
+
     def test_checks_cross_page_anchors_and_versioned_assets(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
