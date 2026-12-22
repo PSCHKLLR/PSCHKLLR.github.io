@@ -16,6 +16,32 @@ test('the standalone home and custom 404 preserve public content and metadata', 
   }
 });
 
+test('profile and search metadata separate the portfolio role from employment', async () => {
+  for (const root of [dist, repository]) {
+    const html = await readFile(new URL('index.html', root), 'utf8');
+    const role = 'Mobile &amp; SDK Developer';
+    assert.ok(html.includes(`<title>Muhammad Ridwan | ${role}</title>`));
+    assert.ok(html.split('<body>')[1].includes(role));
+    assert.ok(html.split('<body>')[1].includes('Junior Mobile App Developer'));
+    const profile = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(profile.mainEntity.jobTitle, 'Junior Mobile App Developer');
+    assert.ok(profile.mainEntity.description.includes('Mobile & SDK Developer'));
+  }
+});
+
+test('the directory keeps existing fragments and groups all project guides by category', async () => {
+  const { projects, projectUrl } = await import('../src/data/projects.ts');
+  const html = await readFile(new URL('docs/index.html', dist), 'utf8');
+  for (const id of ['published-packages', 'projects-in-development']) {
+    assert.ok(html.includes(`id="${id}"`), id);
+  }
+  const sections = html.split('<h2 ');
+  for (const { category, slug } of projects) {
+    const section = sections.find(part => part.split('</h2>')[0].includes(category.replaceAll('&', '&amp;')));
+    assert.ok(section?.includes(`href="${projectUrl(slug)}"`), slug);
+  }
+});
+
 test('the documentation directory has Starlight chrome and links back to the portfolio', async () => {
   const docs = await readFile(new URL('docs/index.html', dist), 'utf8');
   assert.match(docs, /<h1[^>]*>Project directory<\/h1>/);

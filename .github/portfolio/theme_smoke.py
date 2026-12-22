@@ -69,7 +69,8 @@ def check_project_cards(page):
     expect(page.locator("#projects .card")).to_have_count(len(projects))
     for project in projects:
         slug, title = project["slug"], project["title"]
-        card = page.locator(f"article#{slug}")
+        category = page.get_by_role("region", name=project["category"], exact=True)
+        card = category.locator(f"article#{slug}")
         expect(card.get_by_role("heading", name=title, exact=True)).to_be_visible()
         expect(card.get_by_text(project["description"], exact=True)).to_be_visible()
         expect(card.get_by_text(project["status"], exact=True)).to_be_visible()
