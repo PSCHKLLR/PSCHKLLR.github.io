@@ -2,6 +2,7 @@
   "base": {
     "slug": "sample",
     "title": "Sample",
+    "category": "SDKs & Libraries",
     "description": "A minimal example.",
     "status": "In progress",
     "icon": "document",
@@ -24,6 +25,7 @@
     "explicit exclusion": {"exclude": ["docs/public/obsolete.md"]}
   },
   "invalid": {
+    "unknown category": {"category": "Miscellaneous"},
     "published without technologies": {"status": "Published", "pubPackage": "sample"},
     "published without package": {"status": "Published", "technologyLine": "Flutter"},
     "bad strategy": {"syncStrategy": "auto"},

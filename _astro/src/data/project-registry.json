@@ -1,8 +1,9 @@
 [
   {
     "slug": "flutter_true_time",
+    "category": "SDKs & Libraries",
     "title": "Flutter True Time",
-    "description": "Reliable time synchronization for cross-platform Flutter applications.",
+    "description": "Network-synced UTC time for Flutter apps, even when the device clock changes.",
     "status": "Published",
     "technologyLine": "Flutter · Native APIs · Open source",
     "icon": "clock",
@@ -30,6 +31,7 @@
   },
   {
     "slug": "secure_scramble_keypad",
+    "category": "SDKs & Libraries",
     "title": "Secure Scramble Keypad",
     "description": "A randomized PIN keypad for Flutter with native screen privacy controls.",
     "status": "Published",
@@ -45,9 +47,10 @@
   },
   {
     "slug": "live_note_editor",
+    "category": "Developer Tools & Components",
     "title": "Live Note Editor",
     "description": "A Flutter editor for styled plain text and Markdown source.",
-    "status": "In progress",
+    "status": "In development",
     "icon": "document",
     "syncEnabled": false,
     "syncStrategy": "manual",
@@ -57,8 +60,9 @@
   },
   {
     "slug": "interactive_sparkline_chart",
+    "category": "Developer Tools & Components",
     "title": "Interactive Sparkline",
-    "description": "Custom rendering and interactive charts.",
+    "description": "A compact, interactive chart for exploring trends in a data series.",
     "status": "In development",
     "icon": "chart",
     "syncEnabled": false,
@@ -69,8 +73,9 @@
   },
   {
     "slug": "kinconnect",
+    "category": "Applications",
     "title": "KinConnect",
-    "description": "A hybrid elder care app.",
+    "description": "An elder care app for mobile and web.",
     "status": "In development",
     "icon": "heart",
     "syncEnabled": false,

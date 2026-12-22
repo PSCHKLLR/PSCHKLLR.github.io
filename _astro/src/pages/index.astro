@@ -7,11 +7,14 @@ import { groupProjects, projects, projectUrl } from '../data/projects';
 import productionHomepage from '../../../index.html?raw';
 import '../styles/home.css';
 
-const { published, standard } = groupProjects(projects);
+const categories = Array.from(
+  Map.groupBy(projects, project => project.category),
+  ([name, items]) => ({ name, ...groupProjects(items) }),
+);
 const metadata = productionHomepage.match(/<title>[^<]+<\/title>|<meta name="description"[^>]+>|<link rel="canonical"[^>]+>|<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]+>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g);
 const github = 'https://github.com/PSCHKLLR';
 const linkedin = 'https://www.linkedin.com/in/muhammadridwan5/';
-const skills = ['Flutter', 'Dart', 'Kotlin', 'Jetpack Compose', 'React Native', 'ASP.NET', 'SQL'];
+const skills = ['Flutter', 'Dart', 'Kotlin', 'Swift', 'Jetpack Compose', 'React Native', 'ASP.NET', 'SQL'];
 ---
 
 <!doctype html>
@@ -40,10 +43,10 @@ const skills = ['Flutter', 'Dart', 'Kotlin', 'Jetpack Compose', 'React Native', 
 
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="intro-title">
-        <p class="eyebrow">Software developer · Malaysia</p>
+        <p class="eyebrow">Mobile &amp; SDK Developer · Malaysia</p>
         <h1 id="intro-title">Muhammad Ridwan.</h1>
-        <p class="lead">I build mobile applications and open-source developer tools.</p>
-        <p>Focused on Flutter, native integrations, rendering engines and reliable software architecture.</p>
+        <p class="lead">I build mobile applications, cross-platform SDKs and developer tools with a focus on security, reliability and performance.</p>
+        <p>I maintain open-source Flutter packages for time synchronization and PIN entry.</p>
         <div class="hero-actions">
           <a class="button" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
           <a href={github}>GitHub <span aria-hidden="true">↗</span></a>
@@ -53,27 +56,33 @@ const skills = ['Flutter', 'Dart', 'Kotlin', 'Jetpack Compose', 'React Native', 
 
       <section id="projects" aria-labelledby="work-title">
         <h2 id="work-title">Selected work</h2>
-        {published.map((project) => <PublishedPackageCard project={project} />)}
-        {standard.length > 0 && (
-          <div class="project-grid">
-            {standard.map((project) => (
-              <article class="card" id={project.slug}>
-                <ProjectIcon name={project.icon} />
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <p class="muted">{project.status}</p>
-                <a href={projectUrl(project.slug)} aria-label={`View project: ${project.title}`}>View project <span aria-hidden="true">↗</span></a>
-              </article>
-            ))}
-          </div>
-        )}
+        {categories.map(({ name, published, standard }, index) => (
+          <section class="project-group" aria-labelledby={`category-${index}`}>
+            <p class="category" id={`category-${index}`}>{name}</p>
+            {published.map((project) => <PublishedPackageCard project={project} />)}
+            {standard.length > 0 && (
+              <div class="project-grid">
+                {standard.map((project) => (
+                  <article class="card" id={project.slug}>
+                    <ProjectIcon name={project.icon} />
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    <p class="muted">{project.status}</p>
+                    <a href={projectUrl(project.slug)} aria-label={`View project: ${project.title}`}>View project <span aria-hidden="true">↗</span></a>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
       </section>
 
       <section class="section" id="about" aria-labelledby="experience-title">
         <h2 id="experience-title">Engineering experience</h2>
-        <p>Mobile development · Software architecture · Native integration · Testing and debugging</p>
+        <p>I’m a Junior Mobile App Developer at Datum ClearMind in Kuala Lumpur. I work on the M4 Work App and other mobile applications.</p>
         <section class="about-details" aria-label="About">
-          <p>I’m based in Kuala Lumpur and build production mobile apps at Datum ClearMind, including the M4 Work App. I graduated from TAR UMT in Software Systems Development.</p>
+          <p>In my open-source work, I design reusable Dart APIs and connect Flutter to native Android and iOS features. I use CI/CD to run automated tests, follow semantic versioning for releases and write documentation with integration examples.</p>
+          <p>I graduated from TAR UMT in Software Systems Development.</p>
           <a href="/docs/archive/">Earlier projects <span aria-hidden="true">↗</span></a>
         </section>
       </section>

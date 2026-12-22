@@ -6,9 +6,10 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["slug", "title", "description", "status", "icon", "syncEnabled", "syncStrategy", "docsPath", "include", "exclude"],
+    "required": ["slug", "category", "title", "description", "status", "icon", "syncEnabled", "syncStrategy", "docsPath", "include", "exclude"],
     "properties": {
       "slug": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])", "not": { "enum": ["archive", "all"] } },
+      "category": { "enum": ["SDKs & Libraries", "Developer Tools & Components", "Applications"] },
       "title": { "$ref": "#/definitions/text" },
       "description": { "$ref": "#/definitions/text" },
       "status": { "$ref": "#/definitions/text" },

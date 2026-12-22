@@ -4,6 +4,7 @@ import schema from './project-registry.schema.json' with { type: 'json' };
 
 export type Card = Readonly<{
   slug: string;
+  category: string;
   title: string;
   description: string;
   status: string;
@@ -64,8 +65,8 @@ export function validateRegistry(records: unknown): Project[] {
 export const projectRegistry = validateRegistry(registry);
 
 export const projects: readonly Card[] = projectRegistry.map(
-  ({ slug, title, description, status, icon, technologyLine, repository, pubPackage }) => ({
-    slug, title, description, status, icon, technologyLine,
+  ({ slug, category, title, description, status, icon, technologyLine, repository, pubPackage }) => ({
+    slug, category, title, description, status, icon, technologyLine,
     ...(repository && { source: `https://github.com/${repository}` }),
     ...(pubPackage && { package: `https://pub.dev/packages/${pubPackage}` }),
   }),
