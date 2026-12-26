@@ -159,6 +159,19 @@ def targets(tokens):
             for token in tokens for child in token.children or [] if child.type in ("link_open", "image")]
 
 
+def check_install_version(tokens, package, version):
+    """Reject stale exact pins in the installation topic, leaving migration examples alone."""
+    command = re.compile(
+        rf"^[ \t]*(?:\$[ \t]+)?(?:flutter|dart)[ \t]+pub[ \t]+add[ \t]+"
+        rf"{re.escape(package)}:([0-9]+\.[0-9]+\.[0-9]+)(?=\s|$)", re.MULTILINE
+    )
+    for token in tokens:
+        if token.type in ("fence", "code_block"):
+            for match in command.finditer(token.content):
+                if match[1] != version:
+                    raise ValueError("install version differs from verified release")
+
+
 def transform(project, candidate):
     source = candidate.source
     commit_id(source["commit"])
@@ -177,6 +190,9 @@ def transform(project, candidate):
         if name.endswith(".md"):
             pages[name] = parse_page(data)
             anchors[name] = pages[name][-1]
+            if (PurePosixPath(dest).name == "installation.md" and project.get("pubPackage")
+                    and source["version"] is not None):
+                check_install_version(pages[name][2], project["pubPackage"], source["version"])
         else:
             outputs[dest] = image_bytes(name, data)
     for name, (header, parser, tokens, env, _) in pages.items():
