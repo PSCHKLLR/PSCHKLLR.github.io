@@ -339,6 +339,7 @@ test('only owned topics get a pinned source and verified install version', async
   assert.equal(branch.url, verified.url);
   for (const change of [
     { repository: 'other/repo' }, { commit: 'main' },
+    { strategy: 'unknown' }, { strategy: 'default-branch' }, { strategy: 'manual' },
     { outputs: { [output]: { ...snapshot.outputs[output], owner: 'other' } } },
   ]) assert.throws(() => read({ ...snapshot, ...change }, facts));
 });
