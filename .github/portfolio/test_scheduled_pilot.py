@@ -135,6 +135,7 @@ class ScheduledPilotTests(unittest.TestCase):
         for reason, expected in [
             ("missing", "missing approved file or directory"),
             ("malformed", "content or ownership check"),
+            ("stale install", "content or ownership check"),
             ("lag", "package and release versions disagree"),
             ("private", "unapproved or private repository"),
             ("prerelease", "source validation or fetch failed"),
@@ -146,6 +147,8 @@ class ScheduledPilotTests(unittest.TestCase):
                     self.remote[ROOT + "/git/trees/" + public]["tree"] = []
                 elif reason == "malformed":
                     self.set_page(PAGE + b"\n<script>invalid</script>\n", public)
+                elif reason == "stale install":
+                    self.set_page(PAGE + b"\n```sh\nflutter pub add sample:3.10.0\n```\n", public)
                 elif reason == "lag":
                     package = self.remote[PUB + "sample"]["latest"]
                     package["version"] = package["pubspec"]["version"] = "3.9.0"

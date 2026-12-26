@@ -89,6 +89,23 @@ print('[Offline](troubleshooting.md)');
         self.assertEqual(second.writes, {})
         self.assertEqual(second.removals, [])
 
+    def test_install_pin_uses_the_mapped_package_and_destination(self):
+        old = PAGE + b"\n```sh\ndart pub add my_package:3.1.1\n```\n"
+        setup = "docs/public/setup.md"
+        project, candidate = fixture({setup: old, HELP: old})
+        project.update(pubPackage="my_package", syncStrategy="latest-release")
+        project["routeMap"][setup] = "installation"
+        candidate.source.update(strategy="latest-release", ref="v3.1.2", version="3.1.2")
+        with self.assertRaisesRegex(ValueError, "install version"):
+            plan_project(self.root, project, candidate, {}, {})
+
+        current = PAGE + b"\n```sh\ndart pub add my_package:3.1.2\nflutter pub add other:1.0.0\n```\n"
+        candidate.contents[setup] = current
+        candidate.source["files"][setup] = digest(current)
+        plan = plan_project(self.root, project, candidate, {}, {})
+        self.assertIn(b"my_package:3.1.2", plan.writes[SETUP_OUT])
+        self.assertIn(b"my_package:3.1.1", plan.writes[HELP_OUT])
+
     def test_rejects_unsafe_or_malformed_markdown(self):
         for body in [
             b"<script>alert(1)</script>", b"import Example from 'x'", b"export const x = true",

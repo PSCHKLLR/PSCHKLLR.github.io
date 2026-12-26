@@ -47,6 +47,14 @@ python3 -m unittest discover -s .github/portfolio
 | TC19 | [Pages verified the integration revision](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940133253). An approved synchronized production commit still needs its own exact revision and smoke results. |
 | TC20 | Local reverts restore both prior trees. Production rollback and verification remain pending approval. |
 
+## Flutter True Time v3.1.2 review
+
+At [portfolio base 3206d65](https://github.com/PSCHKLLR/PSCHKLLR.github.io/tree/3206d6508d768e6ab4e291a23165c29c05d5d97c), all nine mapped pages have local owners. The [stable tag](https://github.com/PSCHKLLR/flutter_true_time/tree/b8a61cfd7273a9970af18703451931300986a33e/docs/public) contains all nine files. Its package version and SDK constraints agree with [pub.dev](https://pub.dev/packages/flutter_true_time/versions/3.1.2).
+
+**Hold the handoff.** The [installation command](https://github.com/PSCHKLLR/flutter_true_time/blob/b8a61cfd7273a9970af18703451931300986a33e/docs/public/installation.md) pins 3.1.1. The [migration guide](https://github.com/PSCHKLLR/flutter_true_time/blob/b8a61cfd7273a9970af18703451931300986a33e/docs/public/migration.md) ends at 3.1.1 and omits the [3.1.2 validation changes](https://github.com/PSCHKLLR/flutter_true_time/blob/b8a61cfd7273a9970af18703451931300986a33e/CHANGELOG.md#312). Recheck the next compatible stable release and recompute both hashes for every destination before reviewing ownership.
+
+The scheduled rehearsal now includes a stale exact install pin while GitHub and pub.dev agree. The importer checks direct `flutter pub add package:x.y.z` and `dart pub add package:x.y.z` commands in code blocks on the mapped installation page. Review prose, links, version ranges, other command forms and example compatibility separately.
+
 ## Live evidence still required
 
 The [manual preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940202456) at `d8263ea` and [scheduled preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49937622411) at `69a1365` passed with imports disabled. Neither exercised a live handoff.
