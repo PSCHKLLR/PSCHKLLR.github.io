@@ -55,6 +55,40 @@ At [portfolio base 3206d65](https://github.com/PSCHKLLR/PSCHKLLR.github.io/tree/
 
 The scheduled rehearsal now includes a stale exact install pin while GitHub and pub.dev agree. The importer checks direct `flutter pub add package:x.y.z` and `dart pub add package:x.y.z` commands in code blocks on the mapped installation page. Review prose, links, version ranges, other command forms and example compatibility separately.
 
+### Offline rehearsal with corrected source pages
+
+The published package and documentation came from separate revisions. Keep the stable import blocked until a compatible release contains the reviewed pages.
+
+- **Portfolio** — [ebd6802](https://github.com/PSCHKLLR/PSCHKLLR.github.io/tree/ebd68023c46cef7d4be00bf019af803d82d4f89d) plus the manifest typing fix and strategy checks. A populated JSON manifest exposed a TypeScript error that an empty manifest hid. Astro now checks the imported string against the reviewed registry at runtime.
+- **Package** — The [3.1.2 archive](https://pub.dev/packages/flutter_true_time/versions/3.1.2) matched pub.dev SHA-256 `df0c9e69f4ec1f37b8580ad15f1d3178c4b74ff4e36b9d8da43c5ae1b2c3a016`. All 26 files in `lib/` and `example/lib/` matched the tag. SDK constraints agreed. This check did not run Flutter or test a device.
+- **Documentation** — [Merged corrections](https://github.com/PSCHKLLR/flutter_true_time/pull/137) retained all 24 existing source headings. The build rejected package identifiers in four page descriptions. [PR #138](https://github.com/PSCHKLLR/flutter_true_time/pull/138) corrected those fields at [c259245](https://github.com/PSCHKLLR/flutter_true_time/tree/c259245c61d4a88a6efdd185a5d830c3587007b6/docs/public).
+
+In a disposable checkout, load the nine registry paths from the documentation commit above. Run `transform` and `prepare` with a branch fixture pinned to that commit, a null documentation version and separate 3.1.2 release and package facts. Use temporary matching hash pairs only in the fixture. The real registry stays on disabled `latest-release`. This exercise skips remote resolution and both publication jobs.
+
+1. The first transfer failed without handoff hashes. The simulated transfer changed nine Markdown pages, the manifest and metadata. The two local MDX pages stayed intact. Replaying the same candidate produced no writes or removals.
+2. All 55 Python tests, Astro check, the 31-page build, 20 Node tests, internal links and Chromium smoke checks passed. At 320, 390 and 1440 px all nine topics fit the viewport, linked to the pinned source and showed **Unreleased** alongside pub.dev 3.1.2. Copying the installation command returned `flutter pub add flutter_true_time:3.1.2`.
+3. Reverting the fixture restored the exact pre-import Git tree including the registry. Astro check, build, Node tests and internal links passed again.
+
+<details>
+<summary>Offline SHA-256 comparison by destination topic</summary>
+
+These hashes identify this rehearsal only. Recompute them against the eventual release and current local files before requesting approval.
+
+```text
+topic               local SHA-256                                                     preview SHA-256
+api                 4399e33834ab6c9aadae5d942024ab24dc9f4888f9b837b185b641fc63492ad5  aed88bb3cc2b0f27cef2a5d181c12d4022b284f248060f45f898bcf7b2d80354
+architecture        4d981ec44df81c6289f070d6b2883c7f09a39e6b76b648f719721b8f34e79b54  59ba893e71e74b2d632c36d022e4e6020854d6ea4b3c0efc946945098024ea3e
+changelog           25149d7e40d561c952bf4772ed0461d50570f6ddce6703139c4c7cfa87b55d12  f0c85de7e3cf018ac524ce6158ee6736fbf0a4d2821a1bdfefb26b1642c7369a
+configuration       6250630dd9a5ea46236a1c9cdd74ae82708c716d709ce79e4c2630fea4500653  40d945c7fe4993a0cda3164578cc354de001688911e8cb365d22c5a1b0a09cf7
+examples            1d349f60ac79ca94e95c8d8351b9866d699f288561788c7909bbf6fe6e2bd999  5f36eee1fea6367bd65e86211500f66880308510abb6e4b1c94da51f1bb21cda
+installation        c3d5e50562c232e024db1e2337863053d7613c9c7c0ba0dbfe3332ecd7a9ba37  fa3eb87d3f7ca64518ce45c9cace1a499e98b43fd5ef98c8146b71e008d407e0
+offline-and-errors  f8f35168bc35d76cef98cdbdc8589f0addde51564efc684fc6bd83bc268b05f7  99c7fc33ddc0565ca5ef5c2a145410a16048bcfe83f51f17b7b36f54b654c6e8
+platform-support    f91793919de187128d9a1705ac8f5120ea3ced0b3ee977550b331296b28b723f  66440f5161c524103786756690247bdb0b1b671d06681325d2cba45ea990f517
+quick-start         0fab991bcff5dfee419340e6b9d46d9d2b7372f8e49cdb0958629446417cc2f0  20cf0268f9ad479b478108a24ff3bdbe8b61db88b969581d2b1b637b46be3725
+```
+
+</details>
+
 ## Live evidence still required
 
 The [manual preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940202456) at `d8263ea` and [scheduled preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49937622411) at `69a1365` passed with imports disabled. Neither exercised a live handoff.
