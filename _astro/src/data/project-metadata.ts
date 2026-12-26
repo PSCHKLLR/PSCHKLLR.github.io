@@ -42,7 +42,8 @@ type Snapshot = {
   repository: string;
   commit: string;
   version: string | null;
-  strategy: 'latest-release' | 'default-branch';
+  // JSON imports infer string. resolveSource checks it against the validated registry.
+  strategy: string;
   ref: string;
   files: Record<string, string>;
   outputs: Record<string, { owner: string; source: string; sha256: string }>;
