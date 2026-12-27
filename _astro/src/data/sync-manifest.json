@@ -1,1 +1,72 @@
-{}
+{
+  "flutter_true_time": {
+    "assetMap": {},
+    "commit": "8d9e0d8a7339859ab328f1fed61c3cf671d05ce2",
+    "files": {
+      "docs/public/api.md": "c432372a5cca81722146a7e01ac4c2887eae176785122b18cfc92938c5da2d3a",
+      "docs/public/architecture.md": "9c0a55e864784feb105b1434c89faf9af019ef65c3a949455812397156280561",
+      "docs/public/configuration.md": "4b2834ebf2543a081c6087ca25a5c7dcf748e0cac1fb161de838701c357c01f1",
+      "docs/public/examples.md": "c1a2de6d093ba045bfdb221196823899931abfd959dcbfeadcd4e85932071f39",
+      "docs/public/installation.md": "0a5873b0cfe32556c46c5ad780f55df9afa2ce60f6dc1874416d71696f62b5bf",
+      "docs/public/migration.md": "a6617841dac48972ceb8ea212d40444921d75aa3a0f7e7c948b4a6911dad9bee",
+      "docs/public/platform-support.md": "ec0852f047ece42f9f3d657ffc617d98eb1abf2860aa323c2d954432790e096f",
+      "docs/public/quick-start.md": "3ce771c97c9983309c17a7745c3c9357e7d1bb9533cab9775222e52cadad7bcd",
+      "docs/public/troubleshooting.md": "c34f37c714b3d59c7f3b14ff8f27ab05cc2823e12976b122420ee8e19752401f"
+    },
+    "outputs": {
+      "_astro/src/content/docs/docs/flutter_true_time/api.md": {
+        "owner": "flutter_true_time",
+        "sha256": "e89fdb5f5a46c364371b02e3aaad295664d47c662c63640135c8e2ab153188ab",
+        "source": "docs/public/api.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/architecture.md": {
+        "owner": "flutter_true_time",
+        "sha256": "5e829ad13c0d0d8c941b19b69c834562bab58a5eb685a8295b06f580da2e3096",
+        "source": "docs/public/architecture.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/changelog.md": {
+        "owner": "flutter_true_time",
+        "sha256": "8425d63c4d51294010c5b382cb2c329f94924bb2fd30117b2767d95f8e1270cd",
+        "source": "docs/public/migration.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/configuration.md": {
+        "owner": "flutter_true_time",
+        "sha256": "6c5854de45a1da7ad061c675842009814b82be4439a4c359c2dd293b50cc5141",
+        "source": "docs/public/configuration.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/examples.md": {
+        "owner": "flutter_true_time",
+        "sha256": "f078c30131d585eb00ebb2d90989dd6e40229b6628f9aa3d7bbccd63c2ef74fa",
+        "source": "docs/public/examples.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/installation.md": {
+        "owner": "flutter_true_time",
+        "sha256": "413c1cf410c2269efe1649aea8256963784243d34ff322ac43ca3f187c1cca46",
+        "source": "docs/public/installation.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/offline-and-errors.md": {
+        "owner": "flutter_true_time",
+        "sha256": "d1f510bc2ff9fd9ef7d39887aae4ab8530560590e145a46f44bef3f7ddea4766",
+        "source": "docs/public/troubleshooting.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/platform-support.md": {
+        "owner": "flutter_true_time",
+        "sha256": "929417ff9b912d9875827ec1b2884610a53a5571369e487a276a6b8a31f1115e",
+        "source": "docs/public/platform-support.md"
+      },
+      "_astro/src/content/docs/docs/flutter_true_time/quick-start.md": {
+        "owner": "flutter_true_time",
+        "sha256": "20cf0268f9ad479b478108a24ff3bdbe8b61db88b969581d2b1b637b46be3725",
+        "source": "docs/public/quick-start.md"
+      }
+    },
+    "ref": "v3.1.3",
+    "repository": "PSCHKLLR/flutter_true_time",
+    "routeMap": {
+      "docs/public/migration.md": "changelog",
+      "docs/public/troubleshooting.md": "offline-and-errors"
+    },
+    "strategy": "latest-release",
+    "version": "3.1.3"
+  }
+}

@@ -1,25 +1,23 @@
 ---
-title: API reference
-description: Common Flutter facade methods and types in Flutter True Time 3.0.0.
+title: "API reference"
+description: "Common Flutter facade methods and types in Flutter True Time 3.1.3."
 ---
 
-<div class="reference-pairs">
+| API                                                                        | Behavior in 3.1.3                                                                                                                          |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `initialize(...)`                                                          | Sets up the facade and starts initialization. Wait for readiness before requiring an in-policy reading.                                    |
+| `waitUntilReady({timeout})`                                                | Returns a ready `TimeReading` within the supplied wait or throws. The default wait is five seconds.                                        |
+| `now()`, `nowUnixMs()`, `nowIso()`                                         | Return UTC in the requested representation and throw when a ready reading is unavailable.                                                  |
+| `read()`                                                                   | Returns the reading and its evidence, including stale readings. Throws if continuity is unavailable.                                       |
+| `estimate()`                                                               | Returns a ready or stale reading, or null when no continuous anchor exists.                                                                |
+| `status`, `events`                                                         | Expose availability, synchronization state and diagnostics.                                                                                |
+| `forceResync()`                                                            | Starts or joins a synchronization cycle and returns its outcome. A `staleRefresh` failure preserves the ready anchor and its saved record. |
+| [`retryBootEpoch()`](/docs/flutter_true_time/api/#retry-boot-verification) | Checks for verified boot evidence without starting a network sync.                                                                         |
+| `loadAdvisoryHint()`                                                       | Returns a `Future<AdvisoryTimeHint?>` with compatible saved metadata or null. A hint never satisfies readiness.                            |
+| `restoreRejections`                                                        | Optional stream of `RestoreRejectionReason` values for rejected restore attempts.                                                          |
+| `dispose()`                                                                | Releases timers and lifecycle observation. Await it before reinitializing.                                                                 |
 
-| API | Behavior in 3.0.0 |
-| --- | --- |
-| `initialize(...)` | Sets up the facade and starts initialization. Wait for readiness before requiring an in-policy reading. |
-| `waitUntilReady({timeout})` | Returns a ready `TimeReading` within the supplied wait or throws. The default wait is five seconds. |
-| `now()`, `nowUnixMs()`, `nowIso()` | Return UTC in the requested representation and throw when a ready reading is unavailable. |
-| `read()` | Returns the reading and its evidence, including stale readings. Throws if continuity is unavailable. |
-| `estimate()` | Returns a ready or stale reading, or null when no continuous anchor exists. |
-| `status`, `events` | Expose availability, synchronization state and diagnostics. |
-| `forceResync()` | Starts or joins a synchronization cycle and returns its outcome. |
-| [`retryBootEpoch()`](#retry-boot-verification) | Checks for verified boot evidence without starting a network sync. |
-| `dispose()` | Releases timers and lifecycle observation. Await it before reinitializing. |
-
-</div>
-
-A `TimeReading` includes UTC, availability, anchor age, uncertainty, source IDs, provider groups, and whether the anchor was restored. A correction can move UTC backward. Use a monotonic timer for durations and an application-level identifier for ordering.
+A `TimeReading` includes UTC, availability, anchor age, uncertainty, source IDs, provider groups, and whether the anchor was restored. A correction can move UTC backward. Use a monotonic timer for durations and a sequence number for ordering.
 
 ## Retry boot verification
 
@@ -28,6 +26,6 @@ After initialization, call `await TrueTime.retryBootEpoch()` or use `retryBootEp
 - `true` means verified boot evidence is available for the current period of continuous clock operation. It does not tell you whether a time reading is fresh.
 - `false` means persistence is disabled, evidence is unavailable, or clock continuity changed during the check.
 
-Concurrent calls share one lookup bounded by the source timeout. See [when to retry offline](/docs/flutter_true_time/offline-and-errors/#retry-boot-verification) and the [3.0.0 engine implementation](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.0.0/lib/src/engine.dart#L227-L240).
+Concurrent calls share one lookup bounded by the source timeout. See [when to retry offline](/docs/flutter_true_time/offline-and-errors/#retry-boot-verification) and the [3.1.3 engine implementation](https://github.com/PSCHKLLR/flutter_true_time/blob/8d9e0d8a7339859ab328f1fed61c3cf671d05ce2/lib/src/engine.dart).
 
-See the [published package API](https://pub.dev/documentation/flutter_true_time/3.0.0/) and the [release facade source](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.0.0/lib/src/facade.dart).
+See the [published package API](https://pub.dev/documentation/flutter_true_time/3.1.3/) and the [release facade source](https://github.com/PSCHKLLR/flutter_true_time/blob/8d9e0d8a7339859ab328f1fed61c3cf671d05ce2/lib/src/facade.dart).
