@@ -58,8 +58,7 @@ class ScheduledPilotTests(unittest.TestCase):
             "encoding": "base64", "sha": oid, "content": base64.b64encode(body).decode(),
         }
 
-    def next_release(self):
-        version, commit = "3.11.0", "1" * 40
+    def next_release(self, version="3.11.0", commit="1" * 40):
         package = self.remote[PUB + "sample"]["latest"]
         package["version"] = package["pubspec"]["version"] = version
         self.remote[ROOT + "/releases/latest"]["tag_name"] = "v" + version
@@ -129,6 +128,37 @@ class ScheduledPilotTests(unittest.TestCase):
         self.git("revert", "--no-edit", revision)
         self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), original)
         self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_pause_restore_and_resume_preserves_newer_statistics(self):
+        good = self.apply(self.schedule())
+        self.next_release()
+        self.apply(self.schedule())
+        snapshots = (STATS, KEYPAD_STATS)
+        for path in snapshots:
+            (self.root / path).write_text(json.dumps(NEW | {"date": "2026-12-16", "downloadCount30Days": 200}))
+        latest = self.commit("Refresh both statistics snapshots after publication")
+
+        (self.root / REGISTRY).write_text(json.dumps([STABLE | {"syncEnabled": False}]))
+        self.commit("Pause sample imports")
+        owned = (SETUP_OUT, MANIFEST, METADATA)
+        self.git("restore", "--source", good, "--", *owned)
+        self.commit("Restore the verified project without rewinding statistics")
+        self.assertEqual(self.git("diff", good, "HEAD", "--", *owned), "")
+        self.assertEqual(self.schedule(), {})
+        self.assertIn("sample: disabled", self.report.getvalue())
+
+        version, commit, directory = self.next_release("3.11.1", "6" * 40)
+        self.set_page(PAGE + b"\nCorrected release.\n", directory)
+        (self.root / REGISTRY).write_text(json.dumps([STABLE]))
+        self.commit("Resume sample imports after reviewing the correction")
+        changes = self.schedule()
+        self.assertEqual(set(changes), set(owned))
+        self.assertIn(b"Corrected release.", changes[SETUP_OUT])
+        self.apply(changes)
+        self.assertEqual(read(self.root, METADATA)["sample"]["documented"],
+                         {"commit": commit, "version": version})
+        self.assertEqual(self.schedule(), {})
+        self.assertEqual(self.git("diff", latest, "HEAD", "--", *snapshots), "")
 
     def test_failed_refresh_preserves_the_complete_previous_revision(self):
         revision = self.apply(self.schedule())

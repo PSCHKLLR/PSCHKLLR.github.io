@@ -1,6 +1,6 @@
 # Scheduled pilot verification
 
-[Issue #95](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/95) tracks live acceptance. This record covers the offline rehearsal and live pilot for [#82](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/82). Keep `PORTFOLIO_SYNC_APPROVED` unset. Owner approval covered one publication by PR merge and one read-only replay. The owner separately approved and merged the rollback. Recurring publication remains disabled.
+[Issue #95](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/95) records the completed live pilot. This record covers the offline rehearsal and live pilot for [#82](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/82). Keep `PORTFOLIO_SYNC_APPROVED` unset. Owner approval covered one publication by PR merge and one read-only replay. The owner separately approved and merged the rollback. Recurring publication remains disabled.
 
 ## Repeat the rehearsal
 
@@ -11,7 +11,7 @@ python3 -m unittest discover -s .github/portfolio -p test_scheduled_pilot.py -v
 python3 -m unittest discover -s .github/portfolio
 ```
 
-[The rehearsal](test_scheduled_pilot.py) uses a temporary Git repository without a remote. It serves mocked Git trees, package and release records to the production resolver. It runs scheduled preparation, checks the change set, applies the verified bundle locally and compares Git trees after each revert. The statistics fixture is current throughout.
+[The rehearsal](test_scheduled_pilot.py) uses a temporary Git repository without a remote. It serves mocked Git trees, package and release records to the production resolver. It runs scheduled preparation, checks the change set, applies the verified bundle locally and compares Git trees after each revert. A separate recovery case refreshes both statistics snapshots after a simulated bad import.
 
 | Simulated event | Expected changed paths |
 | --- | --- |
@@ -21,6 +21,30 @@ python3 -m unittest discover -s .github/portfolio
 | Same 3.11.0 on the next schedule | None |
 | Failed refresh or unapproved handoff | No change to the trusted checkout |
 | Revert the update, then the initial import | Exact 3.10.0 tree, then the original local tree |
+| Pause after a newer statistics commit | Restore the prior page, manifest and metadata. The disabled project produces no changes. |
+| Resume with corrected 3.11.1 | Update only those three paths. Both newer statistics files survive. The replay is empty. |
+
+## Operator acceptance
+
+Use the [operator runbook](../../README.md#operate-project-documentation-sync) with the [case matrix](#coverage-by-parent-case). These are the boundaries of the evidence for [#96](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/96).
+
+| Area | Verified scope | Still pending |
+| --- | --- | --- |
+| TC01–TC12, TC14–TC17 | Offline fixtures exercise the resolver, validation and writer. The [pilot](#flutter-true-time-313-pilot) adds manual and scheduled previews, owner publication and replay. | The owner approved a one-time merge. Recurring writes remain off. A preview does not prove a live App write. |
+| TC13 | [#129](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/129) added the [optional workflow](RELEASE_NOTIFICATION.md). Mocked delivery and scheduled recovery passed. | No source caller was adopted. [Flutter True Time #113](https://github.com/PSCHKLLR/flutter_true_time/issues/113) needs source-owner approval and an authorized stable release. No live notification or owner deferral is recorded. |
+| TC18 | [#130](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/130) records [eligibility and deferrals](ENROLLMENT.md). The keypad trial broke three incoming links. | [Keypad #2](https://github.com/PSCHKLLR/secure_scramble_keypad/issues/2) has owner approval but awaits compatible docs and enrollment. Live Note Editor needs its native review. Interactive Sparkline needs a verified destination. KinConnect remains manual. |
+| TC19–TC20 | The [live rollback](#production-rollback) verified Pages and all nine restored routes. The new offline rehearsal covers pausing, preserving later statistics and resuming after correction. | Live resumption requires fresh approval. The legacy site and Actions build were checked separately. No live Pages source switch was made. |
+
+The [Actions deployment after #130](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52138074006) passed production smoke and served `843ca1bc475fcceb851a652d2a513f49bcae9b91` at [the revision marker](https://pschkllr.github.io/build-revision.txt). The root fallback passed local link and Chromium checks. With simulated Pages API responses, the workflow source check allowed deployment only for `workflow`. Branch mode, an unknown source and an API error all withheld the deployment flag.
+
+### Second-reader walkthrough
+
+A second reader should follow the README from a clean checkout and record their results on #96. Use only local fixtures for destructive steps. Do not grant credentials or change production settings as part of this exercise.
+
+1. Run the focused suite above. Trace the second project from collision rejection to approved hashes, then find its owner and the empty replay in the assertions.
+2. Trace the pause and recovery case. Identify the verified revision, the two snapshots that stay newer, the three restored paths and the corrected version. Explain why a whole-tree reset would lose data.
+3. Follow [the fallback procedure](../../README.md#emergency-pages-fallback) locally. Compare the root smoke test with the Astro build and theme smoke test. In [Portfolio checks](../workflows/portfolio.yml), identify the source check that gates artifact upload and deployment. Compare the revision marker to a successful production run.
+4. Record the reader, revision, commands, observed results and any unresolved steps. Keep the independent walkthrough and any authorized live switch and return visibly pending until there is evidence.
 
 ## Coverage by parent case
 
