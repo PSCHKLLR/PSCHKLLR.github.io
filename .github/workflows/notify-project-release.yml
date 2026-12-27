@@ -1,0 +1,79 @@
+name: Notify portfolio of a stable release
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        type: string
+        required: true
+      ref:
+        description: Optional full tag ref for comparison only
+        type: string
+        required: false
+    secrets:
+      PORTFOLIO_SYNC_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    continue-on-error: true
+    steps:
+      # Reusable workflows run with the caller's context. Never check out caller code.
+      - name: Validate the release hint and request reconciliation
+        shell: python3 -I {0}
+        env:
+          PROJECT: ${{ inputs.project }}
+          REF_HINT: ${{ inputs.ref }}
+          CALLER: ${{ github.workflow_ref }}
+          DELETED: ${{ github.event.deleted }}
+          TOKEN: ${{ secrets.PORTFOLIO_SYNC_TOKEN }}
+        run: |
+          import http.client
+          import json
+          import os
+          import re
+
+          def notify():
+              env = os.environ
+              repo = "PSCHKLLR/flutter_true_time"
+              slug = "flutter_true_time"
+              ref = env["GITHUB_REF"]
+              number = r"(?:0|[1-9][0-9]*)"
+              if not (
+                  env["GITHUB_REPOSITORY"] == repo
+                  and env["GITHUB_REPOSITORY_ID"] == "1454252781"
+                  and env["CALLER"] == f"{repo}/.github/workflows/publish.yml@{ref}"
+                  and env["GITHUB_EVENT_NAME"] == "push"
+                  and env["DELETED"] == "false"
+                  and env["PROJECT"] == slug
+                  and env["REF_HINT"] in ("", ref)
+                  and re.fullmatch(rf"refs/tags/v{number}\.{number}\.{number}", ref)
+              ):
+                  print("::warning::Unrecognized caller or stable tag. Notification skipped.")
+                  return
+              if not env["TOKEN"]:
+                  print("::warning::Portfolio notification token unavailable. Schedule will reconcile.")
+                  return
+
+              connection = http.client.HTTPSConnection("api.github.com", timeout=15)
+              try:
+                  connection.request(
+                      "POST", "/repos/PSCHKLLR/PSCHKLLR.github.io/actions/workflows/sync-projects.yml/dispatches",
+                      body=json.dumps({"ref": "main", "inputs": {"project": slug, "publish": True}}),
+                      headers={"Authorization": "Bearer " + env["TOKEN"], "User-Agent": "portfolio-notify",
+                               "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28"},
+                  )
+                  if connection.getresponse().status in (200, 204):
+                      print("Portfolio notification accepted.")
+                      return
+              except (OSError, http.client.HTTPException, ValueError):
+                  pass
+              finally:
+                  connection.close()
+              print("::warning::Portfolio notification failed. Schedule will reconcile.")
+
+          notify()

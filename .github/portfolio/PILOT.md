@@ -1,6 +1,6 @@
 # Scheduled pilot verification
 
-[Issue #95](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/95) tracks live acceptance. This record covers the offline rehearsal and live pilot for [#82](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/82). Keep `PORTFOLIO_SYNC_APPROVED` unset. Owner approval covered one publication by PR merge and one read-only replay. Recurring publication and production rollback require separate approval.
+[Issue #95](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/95) tracks live acceptance. This record covers the offline rehearsal and live pilot for [#82](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/82). Keep `PORTFOLIO_SYNC_APPROVED` unset. Owner approval covered one publication by PR merge and one read-only replay. The owner separately approved and merged the rollback. Recurring publication remains disabled.
 
 ## Repeat the rehearsal
 
@@ -38,14 +38,14 @@ python3 -m unittest discover -s .github/portfolio
 | TC10 | Transformation tests verify mapped images, aliases, fragments and source links. Node tests check rendered pilot anchors. [Validation](validate.py) checks built links and assets. |
 | TC11 | Transformation and writer tests require a complete fetch, confirmed absence, unchanged owned output and reviewed replacement for retirement. |
 | TC12 | [Preview tests](test_preview_projects.py) check read-only permissions and isolated staging. The rehearsal verifies no checkout change before local application. |
-| TC13 | The rehearsal discovers 3.11.0 on schedule without any caller. Notification transport and missed-event tests remain with #92 and the approved caller. |
+| TC13 | The rehearsal discovers 3.11.0 on schedule without any caller. [Notification tests](test_notify_release.py) cover the optional [transport](RELEASE_NOTIFICATION.md). Live caller verification remains with Flutter True Time #113. |
 | TC14 | Simulated registry lag prevents replacement. Rendering tests distinguish documented and published versions and withhold the verified package link. |
 | TC15 | Writer tests check validation dependencies and failure handling. A disposable build with an edited generated file was rejected during #90. |
 | TC16 | Writer tests reject missing or expired credentials and branch protection conflicts. Node tests check the App installation scope. |
 | TC17 | A second project's existing page blocks the entire candidate until both reviewed hashes match. Local MDX is excluded from handoff. |
 | TC18 | The rehearsal adds another repository through configuration with the same resolver and writer. Review the [sidebar and local overview](PUBLIC_DOCS.md#check-the-static-documentation) separately for real onboarding. |
 | TC19 | [Pages verified the integration revision](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940133253). The [3.1.3 pilot](#flutter-true-time-313-pilot) verified the exact owner-merged revision in production. |
-| TC20 | Local reverts restored both fixture trees and the exact pre-pilot tree. Production rollback and verification remain pending approval. |
+| TC20 | Local reverts restored both fixture trees and the exact pre-pilot tree. The [live rollback](#production-rollback) restored all nine pages. |
 
 ## Flutter True Time v3.1.2 review
 
@@ -99,10 +99,10 @@ The [stable source](https://github.com/PSCHKLLR/flutter_true_time/tree/8d9e0d8a7
 - The [read-only replay](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52135214221) on the same revision reported Flutter True Time 3.1.3 unchanged and proposed no file changes. Validation passed, both write jobs skipped, and no commit or deployment followed.
 - A disposable checkout of the merge restored the exact first-parent tree with `git revert --no-commit -m 1 HEAD`. The restored tree passed 55 Python tests, Astro check, build, 20 Node tests and internal link checks. No revert was published.
 
-## Remaining live checks
+## Production rollback
 
 The [manual preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940202456) at `d8263ea` and [scheduled preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49937622411) at `69a1365` passed with imports disabled. Neither exercised a live handoff.
 
-The one-time merge exercised Pages delivery. The automated writer remains disabled. Keep #95 open for the separately authorized production rollback and its verification.
+The owner confirmed the publication variable was absent and merged [#128](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/128). The [deployment and smoke tests](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52136874452) passed. The live revision matched `0dffc82ecbb0243f5a7e1d392a90291d1bb65c0f`. All nine routes returned HTTP 200, the installation command returned to 3.0.0 and the directory retained its switcher and both quick starts. The restored pages, metadata and manifest matched the pre-pilot files byte for byte.
 
 For an authorized rollback, pause project publication and check for in-flight writers. Review a revert restoring the prior owned pages, metadata and manifest together. Preserve unrelated later updates, including statistics. Validate the restored build and record the new rollback commit, matching live revision and smoke results. Leave publication paused until reviewed.
