@@ -1,16 +1,12 @@
 ---
-title: "Examples"
-description: "Try the Flutter True Time 3.1.3 example and interpret the clock display."
+title: Examples
+description: Examples for apps adopting Flutter True Time 3.0.0.
 ---
 
 ## Native setup
 
-Use the [quick start](/docs/flutter_true_time/quick-start/) in your own app or follow the [example instructions](https://github.com/PSCHKLLR/flutter_true_time/blob/8d9e0d8a7339859ab328f1fed61c3cf671d05ce2/example/README.md) with a connected native target. The [demo](https://github.com/PSCHKLLR/flutter_true_time/blob/8d9e0d8a7339859ab328f1fed61c3cf671d05ce2/example/lib/main.dart) enables persistence and uses the two default NTP providers.
-
-Choose **Synchronize** to request a fresh reading. **Ready** means the sampled time meets policy. **Stale estimate** shows projected time with its uncertainty after a limit expires. **Unavailable** means the app cannot sample a continuous anchor.
+Start with the [quick start](/docs/flutter_true_time/quick-start/). The [release example app](https://github.com/PSCHKLLR/flutter_true_time/tree/v3.0.0/example) shows how to surface readings and synchronization outcomes.
 
 ## Web setup
 
-In the same example, supply all four Dart defines using endpoints you control or have permission to query. Set `TRUE_TIME_HTTPS_A` and `TRUE_TIME_HTTPS_B` to the endpoint URLs and `TRUE_TIME_PROVIDER_A` and `TRUE_TIME_PROVIDER_B` to their respective independent operators. Two labels for the same service cannot establish independence.
-
-Without the endpoints, the browser demo can build but shows unavailable time. If synchronization fails, check the [browser response headers](/docs/flutter_true_time/platform-support/#browser-configuration) for each endpoint.
+Use the release example's `TRUE_TIME_HTTPS_A`, `TRUE_TIME_HTTPS_B`, `TRUE_TIME_PROVIDER_A`, and `TRUE_TIME_PROVIDER_B` Dart defines with two endpoints operated by different providers. Review the [browser configuration](/docs/flutter_true_time/platform-support/#browser-configuration) before trying the example in a browser.
