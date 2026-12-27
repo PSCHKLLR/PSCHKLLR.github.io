@@ -9,7 +9,7 @@
     "icon": "clock",
     "repository": "PSCHKLLR/flutter_true_time",
     "pubPackage": "flutter_true_time",
-    "syncEnabled": false,
+    "syncEnabled": true,
     "syncStrategy": "latest-release",
     "docsPath": "docs/public",
     "include": [
