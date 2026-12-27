@@ -1,6 +1,6 @@
 # Scheduled pilot verification
 
-[Issue #95](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/95) tracks live acceptance. These checks exercise the offline part of [#82](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/82). Keep `PORTFOLIO_SYNC_APPROVED` unset pending a compatible stable release, reviewed handoff and separate owner authorization.
+[Issue #95](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/95) tracks live acceptance. This record covers the offline rehearsal and live pilot for [#82](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/82). Keep `PORTFOLIO_SYNC_APPROVED` unset. Owner approval covered one publication by PR merge and one read-only replay. Recurring publication and production rollback require separate approval.
 
 ## Repeat the rehearsal
 
@@ -27,7 +27,7 @@ python3 -m unittest discover -s .github/portfolio
 | Case | Evidence and remaining work |
 | --- | --- |
 | TC01 | [Resolver](test_sync_projects.py) verifies the tag, commit and Git blob. The rehearsal checks the generated page, metadata and owner digest. |
-| TC02 | Both scheduled replays return empty changes. [Writer tests](test_publication.py) cover the no-write path. Confirm a live replay separately. |
+| TC02 | Both scheduled replays return empty changes. [Writer tests](test_publication.py) cover the no-write path. See the [post-merge replay](#flutter-true-time-313-pilot). |
 | TC03 | Resolver tests reject moved tags, downgrades, drafts, prereleases and unavailable releases. |
 | TC04 | Default-branch fixtures resolve a pinned commit. [Node tests](../../_astro/scripts/check-build.test.mjs) check the missing stable version and install link. [Rendering evidence](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/90#issuecomment-7790339994) includes the Unreleased label. |
 | TC05 | Missing files block the scheduled update. [Both Flutter True Time tags](https://github.com/PSCHKLLR/flutter_true_time/issues/112#issuecomment-7778154946) retained local pages. |
@@ -44,8 +44,8 @@ python3 -m unittest discover -s .github/portfolio
 | TC16 | Writer tests reject missing or expired credentials and branch protection conflicts. Node tests check the App installation scope. |
 | TC17 | A second project's existing page blocks the entire candidate until both reviewed hashes match. Local MDX is excluded from handoff. |
 | TC18 | The rehearsal adds another repository through configuration with the same resolver and writer. Review the [sidebar and local overview](PUBLIC_DOCS.md#check-the-static-documentation) separately for real onboarding. |
-| TC19 | [Pages verified the integration revision](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940133253). An approved synchronized production commit still needs its own exact revision and smoke results. |
-| TC20 | Local reverts restore both prior trees. Production rollback and verification remain pending approval. |
+| TC19 | [Pages verified the integration revision](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940133253). The [3.1.3 pilot](#flutter-true-time-313-pilot) verified the exact owner-merged revision in production. |
+| TC20 | Local reverts restored both fixture trees and the exact pre-pilot tree. Production rollback and verification remain pending approval. |
 
 ## Flutter True Time v3.1.2 review
 
@@ -89,10 +89,20 @@ quick-start         0fab991bcff5dfee419340e6b9d46d9d2b7372f8e49cdb0958629446417c
 
 </details>
 
-## Live evidence still required
+## Flutter True Time 3.1.3 pilot
+
+The [stable source](https://github.com/PSCHKLLR/flutter_true_time/tree/8d9e0d8a7339859ab328f1fed61c3cf671d05ce2/docs/public) and [pub.dev release](https://pub.dev/packages/flutter_true_time/versions/3.1.3) agreed. [#123](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/123) recorded the [nine hash pairs](handoffs.json). [#124](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/124) enabled previews.
+
+- The [manual preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52059834071), [first scheduled preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52064296567) and [second scheduled preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52113928838) proposed the same nine Markdown topics, sync manifest and project metadata. Both write jobs skipped each time. The [read-only App audit](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52059887209) passed.
+- The owner merged [#126](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/126) into `53bc375`. The merged tree matched the reviewed pilot tree. All nine previous and incoming SHA-256 digests matched the handoff. Both local MDX pages stayed intact.
+- [Pages and production Chromium checks](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52134836883) passed. The live build-revision.txt matched `f472152aaa131548aca0c2de1edc0af9ab59937d`. All nine live routes returned HTTP 200 and included 3.1.3 and their respective pinned source links.
+- The [read-only replay](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52135214221) on the same revision reported Flutter True Time 3.1.3 unchanged and proposed no file changes. Validation passed, both write jobs skipped, and no commit or deployment followed.
+- A disposable checkout of the merge restored the exact first-parent tree with `git revert --no-commit -m 1 HEAD`. The restored tree passed 55 Python tests, Astro check, build, 20 Node tests and internal link checks. No revert was published.
+
+## Remaining live checks
 
 The [manual preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49940202456) at `d8263ea` and [scheduled preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/49937622411) at `69a1365` passed with imports disabled. Neither exercised a live handoff.
 
-1. Verify the approved stable tag and pub.dev version, confirm all nine files are present, review exact hashes and compare a fresh isolated preview. Record the source SHA, base SHA, proposed paths and browser evidence on #95.
-2. Obtain explicit approval before enabling the [controlled writer](PUBLIC_DOCS.md#publication-controls-and-recovery). Record the scheduled run, atomic commit, Pages deployment, matching `build-revision.txt` and production smoke checks. Confirm a repeat produces no commit or deployment.
-3. For an authorized rollback, pause project publication and check for in-flight writers. Review a revert restoring the prior owned pages, metadata and manifest together. Preserve unrelated later updates, including statistics. Validate the restored build and record the new rollback commit, matching live revision and smoke results. Leave publication paused until reviewed.
+The one-time merge exercised Pages delivery. The automated writer remains disabled. Keep #95 open for the separately authorized production rollback and its verification.
+
+For an authorized rollback, pause project publication and check for in-flight writers. Review a revert restoring the prior owned pages, metadata and manifest together. Preserve unrelated later updates, including statistics. Validate the restored build and record the new rollback commit, matching live revision and smoke results. Leave publication paused until reviewed.
