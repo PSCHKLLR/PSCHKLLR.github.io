@@ -1,6 +1,6 @@
 # Public project documentation
 
-Source authors choose which technical pages to propose. The portfolio owner reviews the public repository, exact files, routes, release compatibility and rights to republish before enabling any import. All initial records are disabled. This contract describes the handoff. Adding files or editing the registry alone does not publish them.
+Source authors choose which technical pages to propose. The portfolio owner reviews the public repository, exact files, routes, release compatibility and rights to republish before enabling any import. See the [project enrollment review](ENROLLMENT.md) for current decisions and deferred sources. This contract describes the handoff. Adding files or editing the registry alone does not publish them.
 
 ## Smallest project
 
