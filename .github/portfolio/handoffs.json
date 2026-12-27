@@ -1,1 +1,40 @@
-{}
+{
+  "handoff": {
+    "_astro/src/content/docs/docs/flutter_true_time/api.md": {
+      "local": "4399e33834ab6c9aadae5d942024ab24dc9f4888f9b837b185b641fc63492ad5",
+      "incoming": "e89fdb5f5a46c364371b02e3aaad295664d47c662c63640135c8e2ab153188ab"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/architecture.md": {
+      "local": "4d981ec44df81c6289f070d6b2883c7f09a39e6b76b648f719721b8f34e79b54",
+      "incoming": "5e829ad13c0d0d8c941b19b69c834562bab58a5eb685a8295b06f580da2e3096"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/changelog.md": {
+      "local": "25149d7e40d561c952bf4772ed0461d50570f6ddce6703139c4c7cfa87b55d12",
+      "incoming": "8425d63c4d51294010c5b382cb2c329f94924bb2fd30117b2767d95f8e1270cd"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/configuration.md": {
+      "local": "6250630dd9a5ea46236a1c9cdd74ae82708c716d709ce79e4c2630fea4500653",
+      "incoming": "6c5854de45a1da7ad061c675842009814b82be4439a4c359c2dd293b50cc5141"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/examples.md": {
+      "local": "1d349f60ac79ca94e95c8d8351b9866d699f288561788c7909bbf6fe6e2bd999",
+      "incoming": "f078c30131d585eb00ebb2d90989dd6e40229b6628f9aa3d7bbccd63c2ef74fa"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/installation.md": {
+      "local": "c3d5e50562c232e024db1e2337863053d7613c9c7c0ba0dbfe3332ecd7a9ba37",
+      "incoming": "413c1cf410c2269efe1649aea8256963784243d34ff322ac43ca3f187c1cca46"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/offline-and-errors.md": {
+      "local": "f8f35168bc35d76cef98cdbdc8589f0addde51564efc684fc6bd83bc268b05f7",
+      "incoming": "d1f510bc2ff9fd9ef7d39887aae4ab8530560590e145a46f44bef3f7ddea4766"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/platform-support.md": {
+      "local": "f91793919de187128d9a1705ac8f5120ea3ced0b3ee977550b331296b28b723f",
+      "incoming": "929417ff9b912d9875827ec1b2884610a53a5571369e487a276a6b8a31f1115e"
+    },
+    "_astro/src/content/docs/docs/flutter_true_time/quick-start.md": {
+      "local": "0fab991bcff5dfee419340e6b9d46d9d2b7372f8e49cdb0958629446417cc2f0",
+      "incoming": "20cf0268f9ad479b478108a24ff3bdbe8b61db88b969581d2b1b637b46be3725"
+    }
+  }
+}
