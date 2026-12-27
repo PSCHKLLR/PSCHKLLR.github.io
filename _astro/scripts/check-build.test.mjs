@@ -45,7 +45,12 @@ test('the directory keeps existing fragments and groups all project guides by ca
 test('the documentation directory has Starlight chrome and links back to the portfolio', async () => {
   const docs = await readFile(new URL('docs/index.html', dist), 'utf8');
   assert.match(docs, /<h1[^>]*>Project directory<\/h1>/);
-  assert.ok(docs.includes('popovertarget="starlight__sidebar"'), 'Starlight sidebar toggle');
+  assert.equal(docs.match(/<h1\b/g)?.length, 1);
+  assert.doesNotMatch(docs, /data-has-sidebar|data-has-toc|aria-current="page"/);
+  assert.match(docs, /<summary[^>]*>\s*Switch project\s*<\/summary>/);
+  assert.match(docs, /href="\/docs\/archive\/">Earlier projects/);
+  assert.match(docs, /href="\/">Back to the portfolio/);
+  assert.ok(docs.includes('href="/docs/flutter_true_time/quick-start/"'));
   assert.ok(docs.includes('<link rel="stylesheet" href="/theme.css?v=8" />'));
   await readFile(new URL('pagefind/pagefind.js', dist));
 });

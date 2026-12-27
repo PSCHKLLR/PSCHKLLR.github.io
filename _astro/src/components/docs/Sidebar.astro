@@ -1,20 +1,7 @@
 ---
 import DefaultSidebar from '@astrojs/starlight/components/Sidebar.astro';
-import { projects, projectUrl } from '../../data/projects';
-
-const current = projects.find(({ slug }) => Astro.url.pathname.startsWith(projectUrl(slug)));
-const label = current?.title ?? 'Project directory';
+import ProjectSelector from './ProjectSelector.astro';
 ---
 
-<details class="project-selector">
-  <summary aria-label={`Select project: ${label}`}>
-    {label}
-  </summary>
-  <ul>
-    <li><a href="/docs/">Project directory</a></li>
-    {projects.map(({ slug, title }) => (
-      <li><a href={projectUrl(slug)} aria-current={current?.slug === slug ? 'true' : undefined}>{title}</a></li>
-    ))}
-  </ul>
-</details>
+<ProjectSelector />
 <DefaultSidebar />
