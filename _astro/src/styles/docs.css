@@ -185,3 +185,64 @@ main footer:has(.docs-pagination) { margin-top: 1.75rem; }
     min-width: 0;
   }
 }
+
+/* The directory has a single column and an inline project switcher. */
+main:has(.directory-list) .sl-container { max-width: 47rem; margin-inline: auto; }
+.sl-container:has(> .project-selector) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.sl-container:has(> .project-selector) h1,
+.sl-container > .project-selector { margin: 0; }
+.sl-container > .project-selector { width: 13rem; }
+.sl-container > .project-selector a { padding: .7rem; }
+
+.sl-markdown-content .directory-list {
+  --entry-inset: calc(20px + var(--space-2));
+  list-style: none;
+  padding: 0;
+  margin-block: var(--space-1) var(--space-6);
+}
+.directory-list li {
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  margin: 0;
+}
+.directory-entry, .directory-actions, .directory-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.directory-entry { column-gap: var(--space-2); }
+.directory-entry svg { color: var(--color-text-muted); }
+.directory-list .directory-entry a[href]:not(.sl-anchor-link) {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.directory-entry span {
+  margin-inline-start: auto;
+  font-size: var(--type-small);
+}
+.directory-entry .published { color: var(--color-success); }
+.directory-list li p {
+  margin: var(--space-1) 0 0 var(--entry-inset);
+}
+.directory-actions {
+  margin: var(--space-2) 0 0 var(--entry-inset);
+  font-size: var(--type-small);
+}
+.directory-links { justify-content: space-between; }
+.directory-actions a, .directory-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+@media (max-width: 35rem) {
+  .sl-container > .project-selector { width: 100%; }
+  .directory-entry span { width: 100%; margin-inline-start: var(--entry-inset); }
+  .directory-actions a, .directory-links a { min-height: 2.75rem; }
+}

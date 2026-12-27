@@ -106,6 +106,8 @@ def capture_review(browser, origin, output, revision):
         (390, 844, "dark", ("portfolio", "docs")),
         (1440, 1000, "light", ("docs",)),
     ]
+    views.extend((width, 900, scheme, ("directory",))
+                 for width in (320, 1440) for scheme in ("light", "dark"))
     views.extend((width, 900, scheme, ("keypad", "keypad-quick-start", "keypad-configuration", "keypad-api", "keypad-statistics"))
                  for width in (320, 390, 768, 1440) for scheme in ("light", "dark"))
     for width, height, scheme, routes in views:
@@ -150,13 +152,51 @@ def capture_review(browser, origin, output, revision):
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
+def check_directory(page, origin):
+    projects = load_registry()
+    links = page.locator(".directory-entry a, .directory-actions a, .directory-links a")
+    for width in (320, 390, 1440):
+        page.set_viewport_size({"width": width, "height": 844})
+        for scheme in ("light", "dark"):
+            page.emulate_media(color_scheme=scheme)
+            page.goto(origin + "/docs/")
+            page.evaluate("document.fonts.ready")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, scheme)
+            expect(page.locator(".directory-entry")).to_have_count(len(projects))
+            expect(page.locator(".project-selector summary")).to_be_visible()
+            expect(page.get_by_role("button", name="Search documentation")).to_be_visible()
+            for link in links.all():
+                expect(link).to_be_visible()
+                assert link.bounding_box()["height"] >= 24
+
+    for project in projects:
+        link = page.get_by_role("link", name=project["title"], exact=True)
+        row = page.locator(".directory-list li").filter(has=link)
+        expect(link).to_have_attribute("href", f"/docs/{project['slug']}/")
+        expect(row.locator("p")).to_have_text(project["description"])
+        expect(row.locator(".directory-entry span")).to_have_text(project["status"])
+        if "pubPackage" in project:
+            expect(row.locator(f'a[href="https://pub.dev/packages/{project["pubPackage"]}"]')).to_be_visible()
+
+    # Tab through the directory, including the archive and portfolio links.
+    page.locator(".project-selector summary").focus()
+    for link in page.locator("main .sl-markdown-content a").all():
+        page.keyboard.press("Tab")
+        expect(link).to_be_focused()
+    page.set_viewport_size({"width": 320, "height": 844})
+    for href in links.evaluate_all("links => links.map(a => a.getAttribute('href')).filter(h => h.startsWith('/'))"):
+        page.locator(f'main a[href="{href}"]:visible').tap()
+        expect(page).to_have_url(origin + href)
+        page.goto(origin + "/docs/")
+
+
 def check_project_switcher(page, origin):
     for width in (390, 1440):
         page.set_viewport_size({"width": width, "height": 844})
         page.goto(origin + "/docs/")
         for label in ("Interactive Sparkline", "KinConnect", "Live Note Editor", "Secure Scramble Keypad"):
             menu = page.get_by_role("button", name="Menu", exact=True)
-            if width == 390:
+            if width == 390 and page.url != origin + "/docs/":
                 menu.click()
             selector = page.locator(".project-selector")
             summary = selector.locator("summary")
@@ -395,6 +435,7 @@ def smoke(origin, executable, screenshots=None, revision=None):
             phone.goto(origin + route)
             for scheme in ("light", "dark"):
                 check_theme_cycle(phone, scheme, touch=True)
+        check_directory(phone, origin)
         phone.close()
 
         mobile = context.new_page()

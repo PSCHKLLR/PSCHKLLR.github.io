@@ -1,0 +1,19 @@
+---
+import { projects, projectUrl } from '../../data/projects';
+
+const directory = Astro.locals.starlightRoute.id === 'docs';
+const current = projects.find(({ slug }) => Astro.url.pathname.startsWith(projectUrl(slug)));
+const label = current?.title ?? 'Project directory';
+---
+
+<details class="project-selector">
+  <summary aria-label={directory ? undefined : `Select project: ${label}`}>
+    {directory ? 'Switch project' : label}
+  </summary>
+  <ul>
+    {!directory && <li><a href="/docs/">Project directory</a></li>}
+    {projects.map(({ slug, title }) => (
+      <li><a href={projectUrl(slug)} aria-current={current?.slug === slug ? 'true' : undefined}>{title}</a></li>
+    ))}
+  </ul>
+</details>

@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectIcon from '../ProjectIcon.astro';
+import { projects, projectUrl } from '../../data/projects';
+
+interface Props {
+  category: string;
+}
+
+const { category } = Astro.props;
+const topics = new Set((await getCollection('docs')).map(page => page.id));
+const entries = projects.filter(project => project.category === category);
+---
+
+<ul class="directory-list" role="list">
+  {entries.map(project => (
+    <li>
+      <div class="directory-entry">
+        <ProjectIcon name={project.icon} />
+        <a href={projectUrl(project.slug)}>{project.title}</a>
+        <span class:list={{ published: project.status === 'Published' }}>{project.status}</span>
+      </div>
+      <p>{project.description}</p>
+      {project.package && (
+        <div class="directory-actions">
+          {topics.has(`docs/${project.slug}/quick-start`) && (
+            <a href={projectUrl(project.slug) + 'quick-start/'} aria-label={`Quick start for ${project.title}`}>Quick start</a>
+          )}
+          <a href={project.package} aria-label={`${project.title} on pub.dev`}>pub.dev ↗</a>
+        </div>
+      )}
+    </li>
+  ))}
+</ul>
