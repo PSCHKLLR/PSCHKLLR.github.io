@@ -28,6 +28,45 @@ The homepage groups projects by `category` in registry order. Each group shows f
 2. Connect the package to the [statistics writer](.github/portfolio/publish.py) and its refresh tests. Register the verified snapshot by slug in [`statsByProject`](_astro/src/data/package-stats.ts). Use the same slug for the guide’s `PackageStats` component.
 3. Set `status` to `Published`. Build the site and check the points, download count, snapshot date and all three links against the guide and public sources. The shared card renders automatically.
 
+## Operate project documentation sync
+
+Start with the [enrollment decisions](.github/portfolio/ENROLLMENT.md) and [acceptance record](.github/portfolio/PILOT.md#operator-acceptance). The owner confirmed that `PORTFOLIO_SYNC_APPROVED` was absent for the rollback. Leave it unset. Flutter True Time is enabled for previews, so enabling writes could reapply the rolled-back import. Package statistics run separately.
+
+### Onboard without a release notification
+
+1. Obtain source-owner permission and portfolio approval for the exact public repository, stable slug, files and rights to republish. Keep unverified projects manual. Leave introductions, statistics, local MDX and portfolio navigation here. Edit imported topics in their source repository.
+2. In a review branch, follow [registry and ownership](.github/portfolio/PUBLIC_DOCS.md#registry-and-ownership). Verify `repository` and any `pubPackage`. Choose `latest-release` for compatible stable tags or `default-branch` for explicitly approved unreleased content. Set `docsPath`, exact `include` and `exclude` lists and any `routeMap` or `assetMap`. Check collisions, incoming links and heading IDs. Never switch strategies automatically.
+3. Test `syncEnabled: true` in isolation first. With [dependencies installed](#validate), use a clean checkout and a new directory outside it. Replace the sample slug. Keep the raw inputs out of the build. Run these commands from the repository root with the Python environment active.
+
+```sh
+scratch=$(mktemp -d) || exit 1
+project=flutter_true_time
+python3 .github/portfolio/sync_projects.py --stage "$scratch/inputs" --project "$project" &&
+SYNC_PROJECT="$project" python3 .github/portfolio/preview_projects.py --candidate "$scratch/candidate"
+```
+
+4. Stop on failure. Compare the source commit, release, package version, transformed files and all affected routes. For local overlaps, require [reviewed hash pairs](.github/portfolio/PUBLIC_DOCS.md#review-transformed-output) in a separate PR before transfer. Never derive approvals from unreviewed output. Run `npm --prefix _astro ci` and [validation](#validate) inside the successful candidate, then repeat with `SYNC_PROJECT=all` in a fresh directory. Confirm unrelated pages and statistics stay intact.
+5. Review the registry PR with publication paused. After merge, run the manual preview and observe a scheduled preview for the same inputs. Record both run links, paths and hashes. Request explicit approval for publication separately. After publication, repeat the preview and verify no unexpected commit or deployment.
+
+### Read a run and investigate failures
+
+Open **Actions → Preview project synchronization → Run workflow** on `main`. Choose one slug or `all` and leave **publish** unchecked. The schedule runs at 00:17, 06:17, 12:17 and 18:17 UTC, subject to Actions delays. Check the event, head SHA, summary, validation jobs and both writer jobs. A read-only preview should skip `synchronize` and `regenerate`. With publication enabled, schedules and publish requests reconcile **all enabled projects**, even with a slug hint.
+
+| Observation | Operator action |
+| --- | --- |
+| Disabled, unchanged or staged | Check the selection, pinned revision and proposed paths. Staged means a candidate exists. Confirm delivery separately through Pages. |
+| Missing release, mismatched package or rejected content | Keep the last verified files and metadata. Inspect the tag and [source report](.github/portfolio/PUBLIC_DOCS.md#inspect-a-source-preview). Fix the source or mapping, then repeat the preview. A source failure blocks the combined project write. |
+| Timeout, rate limit or truncated response | Allow the provider limit to reset. Retry one slug, then all. The anonymous resolver allows 50 requests including retries, up to three attempts per request and ten seconds per attempt. Keep the size and redirect checks intact. |
+| Ownership, link or build failure | Compare the manifest to the actual file bytes, incoming links and approved destinations. Restore missing anchors upstream. Never edit generated hashes to make a check pass. |
+| Busy writer, stale base or expired artifact | Check [the shared queue and retry rules](.github/portfolio/PUBLIC_DOCS.md#publication-controls-and-recovery). Allow one automatic regeneration. After another conflict, start fresh from current main. A displaced pending run may need the next schedule. |
+| App audit, permission or protection failure | Keep publication paused. Verify repository selection and branch rules, then run the read-only statistics audit. Use a reviewed PR if authorized. Keep protections in place. |
+
+### Manage publishing access
+
+Keep the portfolio App client ID in repository variable `PORTFOLIO_STATS_APP_CLIENT_ID` and its key in Actions secret `PORTFOLIO_STATS_APP_PRIVATE_KEY`. Restrict installation to this repository with Contents as its only write permission. For planned rotation, generate a replacement key, update the secret, run **Refresh portfolio statistics → audit** on main, then revoke the old key. For exposure, suspend access and revoke compromised credentials immediately, including outstanding tokens where possible. Review runs, commits and deployments before restoring access. Never paste secrets into logs or issues.
+
+The [optional notification guide](.github/portfolio/RELEASE_NOTIFICATION.md) covers caller approval, SHA pinning, broader Actions write access and separate token rotation and revocation. No caller is required. Never distribute the portfolio App key to a source project.
+
 ## Refresh package statistics
 
 [Refresh portfolio statistics](.github/workflows/refresh-statistics.yml) runs at 09:17 Malaysia time on the 1st and 15th of each month. It validates the pub.dev score, rolling 30-day downloads, and Malaysian fetch date, then updates separate [Flutter True Time](_astro/src/data/pubdev-snapshot.json) and [Secure Scramble Keypad](_astro/src/data/pubdev-keypad-snapshot.json) snapshots. Each guide and its statistics page share the same values. An explicit null download count renders as “Unavailable”. Missing fields and invalid responses preserve the affected package’s previous data and date. Check the run for warnings. Recovery retries only overdue packages.
@@ -42,9 +81,11 @@ The [13-page guide](_astro/src/content/docs/docs/secure_scramble_keypad/) covers
 
 For each review, create a disposable Flutter app, run the pinned install command and copy the Dart fences from Quick start, Customization and Examples to the indicated files under `lib/`. Replace the template counter test with tests for pending submission, rejection, stale authorization after capture, and custom actions. Extend `SecureScrambleKeypadPlatform` in widget tests to simulate native events. Run `flutter pub get`, `flutter analyze`, `flutter test` and `flutter build bundle`. Check native behavior on target devices separately.
 
-Keep the guide manual pending [#94](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/94). During an approved [handoff](.github/portfolio/PUBLIC_DOCS.md), preserve the local introduction and statistics. Map the source index to `technical-overview`. Review hashes for each overlapping Markdown destination and retain all other local topics. Keep candidate-only instructions out of hosted installation guidance.
+Keep the guide manual. The [1.1.0 trial](.github/portfolio/ENROLLMENT.md#keypad-dry-run) lost nine heading IDs and broke three inbound links. During an approved [handoff](.github/portfolio/PUBLIC_DOCS.md), preserve the local introduction and statistics. Map the source index to `technical-overview`. Review hashes for each overlapping Markdown destination and retain all other local topics. Keep candidate-only instructions out of hosted installation guidance.
 
 ## Validate
+
+Use Python 3.12 in a virtual environment and install the Node dependencies under [Author and preview](#author-and-preview). Replace the browser path below with your Chromium executable.
 
 ```sh
 python3 -m pip install -r .github/portfolio/requirements.txt
@@ -62,6 +103,38 @@ The [release review](_astro/RELEASE-REVIEW.md) records browser and performance e
 
 With repository **Settings → Pages → Source** set to **GitHub Actions**, a push to `main` builds `_astro/dist/` and deploys it through the **Portfolio checks** workflow. **Run workflow** on `main` redeploys the current revision. The production job waits for the exact SHA at `/build-revision.txt` before testing the live site. The workflow skips artifact publishing when the Pages source is set to a branch.
 
-For an Astro rollback, revert the faulty change on `main`. Wait for the replacement deployment and verify its revision marker and production smoke job. Keep the current statistics snapshots when reverting application or docs changes.
+### Stop a bad import and recover
 
-For an emergency fallback, set Pages source to **Deploy from a branch**, branch `main`, folder `/ (root)`. GitHub serves the retained portfolio and custom 404. Verify the homepage, project links, and theme switch in the resulting Pages deployment. The legacy fallback includes its last HTML snapshot. Return Pages source to **GitHub Actions** and run **Portfolio checks** on `main` to restore Astro and the current structured snapshot.
+1. Unset `PORTFOLIO_SYNC_APPROVED` under **Settings → Secrets and variables → Actions → Variables**. Check running and pending project, statistics and Pages jobs. A settings change cannot stop a job already running. Wait for a stable head and inspect any commits it made. Record the failing run, current main, live revision and last verified project revision.
+2. Create a recovery branch from current main and inspect the incident range. Set `GOOD` to the verified full commit SHA first.
+
+```sh
+git fetch origin main && git switch -c recovery/project-docs origin/main
+git diff --name-status "${GOOD:?Set GOOD first}" HEAD -- _astro/src/content/docs _astro/assets/project-assets _astro/src/data
+```
+
+Set the affected entry’s `syncEnabled` to `false` to keep it paused when other imports resume. Preserve the mapping. For an isolated docs commit, use `git revert --no-commit` with the faulty SHA and inspect the diff. For a merge verify the mainline parent first. For mixed changes or newer writes, restore only affected files and records.
+
+3. Restore owned pages and assets from the verified revision, including reviewed deletions and replacements. Restore the same slug’s records in [the manifest](_astro/src/data/sync-manifest.json) and [metadata](_astro/src/data/project-metadata.json) together. For a first handoff restore local pages and remove only the new records. Preserve other projects and both current statistics files, including any refresh bundled with the bad commit. Review stale handoff approvals before resuming.
+
+```sh
+# After staging the repair, these checks must succeed.
+git diff --cached --check
+git diff --exit-code HEAD -- _astro/src/data/pubdev-snapshot.json _astro/src/data/pubdev-keypad-snapshot.json
+```
+
+4. Review `git diff --cached`, run [validation](#validate), and open a PR. If main moves, compare again against the latest snapshots and rerun validation. After merge require a successful Pages deployment, a matching revision marker and passing production smoke. Check the restored install command, source links, navigation, unrelated projects and dates. If the marker differs, inspect the latest deployment before retrying. Record the actual SHA and run URL.
+
+```sh
+# Set EXPECTED to the merged commit deployed by the successful run.
+test -n "$EXPECTED" && test "$(curl -fsS "https://pschkllr.github.io/build-revision.txt?revision=$EXPECTED")" = "$EXPECTED"
+```
+
+5. Correct the source in a new revision. With global publication still off, re-enable only the corrected entry in a review branch, verify its new pin, hashes and full preview, and repeat the post-merge read-only checks. Review all enabled entries before seeking owner approval to set `PORTFOLIO_SYNC_APPROVED=true`. That enables recurring writes. Leave it unset for a one-time PR. Verify the first delivery and a no-change replay.
+
+### Emergency Pages fallback
+
+Use this only for an authorized site incident. First check the retained root files with `python3 .github/portfolio/validate.py --project-links` and `python3 .github/portfolio/smoke.py --chromium /path/to/chromium`. Record the current Pages source, last good SHA and live URL.
+
+- **Switch.** In **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/ (root)`. Wait for the branch deployment. Check the homepage, project links, mobile navigation, theme and custom 404. This legacy snapshot can show older data and lacks the Astro documentation hub and revision marker. Confirm the Actions artifact deployment is skipped.
+- **Return.** Validate the corrected Astro build. Set the source to **GitHub Actions**, dispatch **Portfolio checks** on `main` and confirm the source check, artifact upload, deploy and production jobs succeed. Match the live marker to that run, then check `/docs/`, Pagefind, package pages and the 404. Record both deployment links. Keep project publication paused until separately cleared.
