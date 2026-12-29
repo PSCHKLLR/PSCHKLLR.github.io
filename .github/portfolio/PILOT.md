@@ -28,14 +28,24 @@ python3 -m unittest discover -s .github/portfolio
 
 Use the [operator runbook](../../README.md#operate-project-documentation-sync) with the [case matrix](#coverage-by-parent-case). These are the boundaries of the evidence for [#96](https://github.com/PSCHKLLR/PSCHKLLR.github.io/issues/96).
 
-| Area | Verified scope | Still pending |
+| Area | Verified scope | Remaining decisions and limits |
 | --- | --- | --- |
 | TC01–TC12, TC14–TC17 | Offline fixtures exercise the resolver, validation and writer. The [pilot](#flutter-true-time-313-pilot) adds manual and scheduled previews, owner publication and replay. | The owner approved a one-time merge. Recurring writes remain off. A preview does not prove a live App write. |
-| TC13 | [#129](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/129) added the [optional workflow](RELEASE_NOTIFICATION.md). Mocked delivery and scheduled recovery passed. | No source caller was adopted. [Flutter True Time #113](https://github.com/PSCHKLLR/flutter_true_time/issues/113) needs source-owner approval and an authorized stable release. No live notification or owner deferral is recorded. |
-| TC18 | [#130](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/130) records [eligibility and deferrals](ENROLLMENT.md). The keypad trial broke three incoming links. | [Keypad #2](https://github.com/PSCHKLLR/secure_scramble_keypad/issues/2) has owner approval but awaits compatible docs and enrollment. Live Note Editor needs its native review. Interactive Sparkline needs a verified destination. KinConnect remains manual. |
-| TC19–TC20 | The [live rollback](#production-rollback) verified Pages and all nine restored routes. The new offline rehearsal covers pausing, preserving later statistics and resuming after correction. | Live resumption requires fresh approval. The legacy site and Actions build were checked separately. No live Pages source switch was made. |
+| TC13 | [#129](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/129) added the [optional workflow](RELEASE_NOTIFICATION.md). Mocked delivery and scheduled recovery passed. [Flutter True Time #145](https://github.com/PSCHKLLR/flutter_true_time/pull/145) and [#146](https://github.com/PSCHKLLR/flutter_true_time/pull/146) merged the opt-in caller and tests into source `trunk`. | [#113](https://github.com/PSCHKLLR/flutter_true_time/issues/113) still needs separate activation approval, an authorized stable release and live delivery and recovery evidence. |
+| TC18 | [#130](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/130) records [eligibility and deferrals](ENROLLMENT.md). The keypad trial broke three incoming links. | [Keypad #2](https://github.com/PSCHKLLR/secure_scramble_keypad/issues/2) has owner approval but awaits compatible docs and enrollment. Live Note Editor remains manual pending an approved public source. Interactive Sparkline needs a verified destination. KinConnect remains manual. |
+| TC19–TC20 | The [live rollback](#production-rollback) verified Pages and all nine restored routes. The new offline rehearsal covers pausing, preserving later statistics and resuming after correction. | Live resumption requires fresh approval. The owner deferred the live Pages switch and return, accepting separate local fallback and production Actions checks. |
 
-The [Actions deployment after #130](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52138074006) passed production smoke and served `843ca1bc475fcceb851a652d2a513f49bcae9b91` at [the revision marker](https://pschkllr.github.io/build-revision.txt). The root fallback passed local link and Chromium checks. With simulated Pages API responses, the workflow source check allowed deployment only for `workflow`. Branch mode, an unknown source and an API error all withheld the deployment flag.
+The [Actions deployment after #131](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52192771399) passed production smoke and served `7b81eb2a0dac1a8d1d21cbed7f9531e1ac2a6fc0` at [the revision marker](https://pschkllr.github.io/build-revision.txt). The root fallback passed local link and Chromium checks. With simulated Pages API responses, the workflow source check allowed deployment only for `workflow`. Branch mode, an unknown source and an API error all withheld the deployment flag.
+
+The [post-rollback scheduled preview](https://github.com/PSCHKLLR/PSCHKLLR.github.io/actions/runs/52179682541) staged 3.1.3 again and skipped both writers. While the site serves the restored local pages, a preview can keep proposing the same import. Review that diff before authorizing future writes.
+
+### Independent review results
+
+At [revision 7b81eb2](https://github.com/PSCHKLLR/PSCHKLLR.github.io/tree/7b81eb2a0dac1a8d1d21cbed7f9531e1ac2a6fc0), an independent Codex subagent followed the walkthrough below in a clean detached checkout using Python 3.12 and Node 24.22.3. It verified the deployment and marker above and ran the [focused rehearsal](#repeat-the-rehearsal), [fallback checks](../../README.md#emergency-pages-fallback) and [Astro validation](../../README.md#validate).
+
+- All four rehearsal tests passed within the 60-test Python suite. The second project's local page blocked transfer until both hashes matched. The approved fixture recorded the correct owner and replayed without changes.
+- The paused fixture restored the 3.10.0 installation page, manifest and metadata. Both newer statistics snapshots survived the repair and the corrected 3.11.1 update. The next schedule proposed no changes.
+- The root site passed seven public link checks and Chromium navigation. Astro built 31 pages, passed 20 Node tests and 40 public link checks, and passed Chromium checks including search, clipboard and the custom 404. Live branch-mode 404 routing remains part of the deferred switch.
 
 ### Second-reader walkthrough
 
@@ -44,7 +54,7 @@ A second reader should follow the README from a clean checkout and record their 
 1. Run the focused suite above. Trace the second project from collision rejection to approved hashes, then find its owner and the empty replay in the assertions.
 2. Trace the pause and recovery case. Identify the verified revision, the two snapshots that stay newer, the three restored paths and the corrected version. Explain why a whole-tree reset would lose data.
 3. Follow [the fallback procedure](../../README.md#emergency-pages-fallback) locally. Compare the root smoke test with the Astro build and theme smoke test. In [Portfolio checks](../workflows/portfolio.yml), identify the source check that gates artifact upload and deployment. Compare the revision marker to a successful production run.
-4. Record the reader, revision, commands, observed results and any unresolved steps. Keep the independent walkthrough and any authorized live switch and return visibly pending until there is evidence.
+4. Record the reader, revision, commands, observed results and any unresolved steps. Record any future live source switch separately from this local exercise.
 
 ## Coverage by parent case
 
