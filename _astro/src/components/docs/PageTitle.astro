@@ -1,9 +1,11 @@
 ---
+import { projects, projectUrl } from '../../data/projects';
 import ProjectSelector from './ProjectSelector.astro';
 import ProjectSource from './ProjectSource.astro';
 const route = Astro.locals.starlightRoute;
 const parts = route.id.split('/');
-const overview = route.id === 'docs/flutter_true_time';
+const guide = parts[1] === 'flutter_true_time' ? projects.find(({ slug }) => slug === parts[1]) : undefined;
+const overview = guide && parts.length === 2;
 const section = route.sidebar.find((entry) =>
   entry.type === 'group' && entry.entries.some((item) => item.type === 'link' && item.isCurrent),
 );
@@ -12,8 +14,16 @@ const section = route.sidebar.find((entry) =>
 {parts.length > 1 && (
   <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
     <a href="/docs/">Documentation</a>
-    <span aria-hidden="true">/</span>
-    <span>{section?.label ?? route.entry.data.title}</span>
+    {guide && !overview && (
+      <span>
+        <span aria-hidden="true">/</span>
+        <a href={projectUrl(guide.slug)}>{guide.title}</a>
+      </span>
+    )}
+    <span>
+      <span aria-hidden="true">/</span>
+      {overview ? guide.title : section?.label ?? route.entry.data.title}
+    </span>
   </nav>
 )}
 {/* Starlight's skip link and top-of-page TOC entry both target this heading. */}

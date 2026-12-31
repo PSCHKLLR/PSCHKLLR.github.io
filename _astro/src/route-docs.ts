@@ -20,6 +20,11 @@ export const onRequest = defineRouteMiddleware(({ locals }) => {
     const entries = entry.entries.filter((item) => item.type === 'link' && item.href.startsWith(prefix));
     return entries.length ? [{ ...entry, entries }] : [];
   });
+  if (project.slug === 'flutter_true_time') {
+    const title = route.head.find((entry) => entry.tag === 'title');
+    if (title) title.content = `${route.entry.data.title} | ${project.title}`;
+  }
+
   const { prev, next } = route.pagination;
   route.pagination = {
     prev: prev?.href.startsWith(prefix) ? prev : undefined,
