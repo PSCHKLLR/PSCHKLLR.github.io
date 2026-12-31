@@ -17,6 +17,20 @@ class SiteValidationTests(unittest.TestCase):
             (generated / "index.html").write_text("<p>Preview output</p>")
             self.assertEqual([], inspect_site(root)[0])
 
+    def test_collects_external_index_links_for_public_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk = root / "docs" / "sdk"
+            sdk.mkdir(parents=True)
+            (root / "llms.txt").write_text("- [Source](https://github.com/example/sdk)\n")
+            (sdk / "llms.txt").write_text(
+                "- [Package](https://pub.dev/packages/sdk/versions/1.0.0)\n"
+                "- [Installation](https://pschkllr.github.io/docs/sdk/installation/index.md)\n"
+            )
+            self.assertEqual(inspect_site(root)[1], {
+                "https://github.com/example/sdk", "https://pub.dev/packages/sdk/versions/1.0.0",
+            })
+
     def test_google_verification_requires_matching_root_file_and_text(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

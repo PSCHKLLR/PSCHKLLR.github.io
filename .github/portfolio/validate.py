@@ -10,6 +10,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from html5lib import HTMLParser
+from markdown_it import MarkdownIt
 
 SITE_ORIGIN = "https://portfolio.invalid/"
 PUBLIC_PROJECT_HOSTS = {"github.com", "pub.dev"}
@@ -71,6 +72,14 @@ def inspect_site(root):
                     href = link.get("href", "")
                     if urlsplit(href).netloc in PUBLIC_PROJECT_HOSTS:
                         project_links.add(href)
+    # Check external index destinations with the same redirect and retry policy as HTML.
+    # The Markdown companions reuse the links in their corresponding rendered articles.
+    for file in [root / "llms.txt", *root.glob("docs/*/llms.txt")]:
+        if file.is_file():
+            for token in MarkdownIt().parse(file.read_text(encoding="utf-8")):
+                for child in token.children or []:
+                    if child.type == "link_open" and allowed_project_url(child.attrGet("href")):
+                        project_links.add(child.attrGet("href"))
     return problems, project_links
 
 

@@ -28,6 +28,18 @@ The homepage groups projects by `category` in registry order. Each group shows f
 2. Connect the package to the [statistics writer](.github/portfolio/publish.py) and its refresh tests. Register the verified snapshot by slug in [`statsByProject`](_astro/src/data/package-stats.ts). Use the same slug for the guide’s `PackageStats` component.
 3. Set `status` to `Published`. Build the site and check the points, download count, snapshot date and all three links against the guide and public sources. The shared card renders automatically.
 
+## Maintain the llms.txt indexes
+
+`npm --prefix _astro run build` runs the [generator](_astro/scripts/llms.mjs) after Astro renders the reviewed content. The same command runs in sync previews, writer checks and the Pages build. It reads local files only. Use the build and preview commands above to inspect the results in `_astro/dist/`.
+
+- `/llms.txt` uses the homepage profile and project registry. Projects in development link only to their public portfolio overviews.
+- `/docs/<slug>/llms.txt` links the guide, source, documented package version and selected articles for each published SDK. The current guides are [Flutter True Time](https://pschkllr.github.io/docs/flutter_true_time/llms.txt) and [Secure Scramble Keypad](https://pschkllr.github.io/docs/secure_scramble_keypad/llms.txt).
+- `/docs/<slug>/<topic>/index.md` preserves examples, tables and limitations. Links point to canonical HTML and source URLs. MDX, statistics, drafts and default-branch snapshots stay out of the Markdown export.
+
+To add an SDK, follow [Publish a package card](#publish-a-package-card) with category `SDKs & Libraries`. Review the public guide and include an exact stable `flutter pub add package:x.y.z` or `dart pub add package:x.y.z` in `installation.md`. Link that version on pub.dev from the changelog when present. For synced guides the pin must agree with the verified manifest, GitHub release and package metadata. Follow the [sync process](#operate-project-documentation-sync) to update imported articles. Existing topic names work automatically. Review new topic types for public use before adding them to `sections` in the generator. Keep article frontmatter limited to title and description. Review prose and examples for sensitive data even when automated checks pass.
+
+Run [validation](#validate) after edits. For missing links, inspect the built HTML route, topic name and fragment. For stale versions, compare the installation pin and changelog with the last accepted snapshot. Correct the owning source and rebuild. The public link checker retries transient errors and reports warnings separately from broken links. After deployment the production smoke test checks each index for HTTP 200, plain UTF-8 text and the expected guide links. If a bad index ships, revert the responsible change through a PR, rebuild and follow [deployment verification](#deploy-and-roll-back). Keep the generator, tests and smoke checks together if reverting the entire feature.
+
 ## Operate project documentation sync
 
 Start with the [enrollment decisions](.github/portfolio/ENROLLMENT.md) and [acceptance record](.github/portfolio/PILOT.md#operator-acceptance). The owner confirmed that `PORTFOLIO_SYNC_APPROVED` was absent for the rollback. Leave it unset. Flutter True Time is enabled for previews, so enabling writes could reapply the rolled-back import. Package statistics run separately.
