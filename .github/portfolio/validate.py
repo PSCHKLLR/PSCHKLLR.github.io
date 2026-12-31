@@ -19,6 +19,7 @@ MAX_ATTEMPTS = 3
 
 def inspect_site(root):
     documents = {}
+    descriptions = {}
     problems = []
     project_links = set()
     for file in sorted(root.rglob("*.html")):
@@ -49,6 +50,17 @@ def inspect_site(root):
 
     for file, (document, _) in documents.items():
         relative = file.relative_to(root)
+        if relative.parts[0] == "docs":
+            meta = document.findall("head/meta")
+            search = [tag.get("content", "").strip() for tag in meta if tag.get("name") == "description"]
+            sharing = [tag.get("content", "").strip() for tag in meta if tag.get("property") == "og:description"]
+            if len(search) != 1 or not search[0] or search != sharing:
+                problems.append(f"{relative}: Expected one matching, nonempty description and og:description")
+            else:
+                summary = " ".join(search[0].split()).casefold()
+                previous = descriptions.setdefault(summary, relative)
+                if previous != relative:
+                    problems.append(f"{relative}: Duplicate description from {previous}")
         for element in document.iter():
             for attribute in ("href", "src"):
                 address = element.get(attribute)

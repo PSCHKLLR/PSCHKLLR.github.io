@@ -1,5 +1,6 @@
 ---
 title: Earlier projects
+description: Explore five earlier projects, from a connected lab system to a movie recommender, with source code for an 8086 Assembly print shop tool.
 ---
 
 ## SmartLab IoT System

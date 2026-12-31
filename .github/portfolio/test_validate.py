@@ -64,6 +64,27 @@ class SiteValidationTests(unittest.TestCase):
             self.assertTrue(any("/style.css?v=3" in problem for problem in problems))
             self.assertTrue(any("/#projects" in problem for problem in problems))
 
+    def test_documentation_requires_one_matching_distinct_description_per_page(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "docs/archive/index.html"
+            archive.parent.mkdir(parents=True)
+            title = "<!doctype html><title>Guide</title>"
+            search = '<meta name="description" content="Public guide">'
+            sharing = '<meta property="og:description" content="Public guide">'
+            (root / "docs/index.html").write_text(title + search + sharing)
+            for tags in (search, sharing, search * 2 + sharing, search + sharing * 2,
+                         (search + sharing).replace("Public guide", "   "),
+                         search + sharing.replace("Public guide", "Other guide"),
+                         search + sharing):
+                with self.subTest(tags=tags):
+                    archive.write_text(title + tags)
+                    problems, _ = inspect_site(root)
+                    self.assertTrue(any("description" in problem for problem in problems), problems)
+
+            archive.write_text(title + (search + sharing).replace("Public guide", "Earlier work"))
+            self.assertEqual([], inspect_site(root)[0])
+
     def test_reports_html_parse_errors_and_duplicate_ids(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
