@@ -3,7 +3,11 @@ title: Introduction
 description: Reliable time for Flutter applications.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import installation from './installation.md?raw';
 import PackageStats from '../../../../components/docs/PackageStats.astro';
+
+export const [command, version] = installation.match(/^flutter pub add flutter_true_time:(\d+\.\d+\.\d+)$/m);
 
 ## Overview
 
@@ -11,13 +15,13 @@ A cross-platform Flutter package for network-derived UTC time that stays indepen
 
 ## Installation
 
-```sh title="Terminal"
-flutter pub add flutter_true_time
-```
+Check the [Flutter and Dart requirements](/docs/flutter_true_time/installation/#install-the-package), then run this command from your Flutter project directory.
+
+<Code code={command} lang="sh" title="Terminal" />
 
 ## <span id="why-flutter_true_time">Why Flutter True Time?</span>
 
-A monotonic clock advances time between syncs. Applications can inspect a reading’s age and uncertainty before using it. Browse the [3.0.0 release notes](/docs/flutter_true_time/changelog/).
+A monotonic clock advances time between syncs. Applications can inspect a reading’s age and uncertainty before using it. Browse the [{version} release notes](/docs/flutter_true_time/changelog/).
 
 ## Package statistics
 

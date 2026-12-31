@@ -241,6 +241,18 @@ test('registry cards, links and pilot aliases survive the static build', async (
   }
 });
 
+test('Flutter True Time introduction copies the documented install pin and links to SDK requirements', async () => {
+  const base = new URL('docs/flutter_true_time/', dist);
+  const intro = await readFile(new URL('index.html', base), 'utf8');
+  const installation = await readFile(new URL('installation/index.html', base), 'utf8');
+  const pin = installation.match(/data-code="(flutter pub add flutter_true_time:(\d+\.\d+\.\d+))"/);
+  assert.ok(pin, 'Expected one documented release in the installation command');
+  assert.ok(intro.includes(`data-code="${pin[1]}"`), 'Introduction must copy the installation command');
+  assert.ok(intro.includes(`href="/docs/flutter_true_time/changelog/">${pin[2]} release notes</a>`));
+  assert.ok(intro.includes('href="/docs/flutter_true_time/installation/#install-the-package"'));
+  assert.ok(installation.includes('id="install-the-package"'));
+});
+
 test('installation requires agreement and statistics keep their existing reader', async () => {
   const { installVersion, projectMetadata } = await import('../src/data/project-metadata.ts');
   const { packageStats, formatStats } = await import('../src/data/package-stats.ts');
