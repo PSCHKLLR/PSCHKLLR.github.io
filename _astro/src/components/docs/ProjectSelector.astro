@@ -2,7 +2,8 @@
 import { projects, projectUrl } from '../../data/projects';
 
 const directory = Astro.locals.starlightRoute.id === 'docs';
-const current = projects.find(({ slug }) => Astro.url.pathname.startsWith(projectUrl(slug)));
+const destinations = [...projects, { slug: 'archive', title: 'Earlier projects' }];
+const current = destinations.find(({ slug }) => Astro.url.pathname.startsWith(projectUrl(slug)));
 const label = current?.title ?? 'Project directory';
 ---
 
@@ -12,7 +13,7 @@ const label = current?.title ?? 'Project directory';
   </summary>
   <ul>
     {!directory && <li><a href="/docs/">Project directory</a></li>}
-    {projects.map(({ slug, title }) => (
+    {destinations.map(({ slug, title }) => (
       <li><a href={projectUrl(slug)} aria-current={current?.slug === slug ? 'true' : undefined}>{title}</a></li>
     ))}
   </ul>
