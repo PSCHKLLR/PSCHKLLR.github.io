@@ -112,7 +112,7 @@ def capture_review(browser, origin, output, revision):
                  for width in (320, 390, 768, 1440) for scheme in ("light", "dark"))
     for width, height, scheme, routes in views:
         if "docs" in routes and width in (390, 1440):
-            routes += ("api", "changelog", "quick-start", "interactive_sparkline_chart")
+            routes += ("api", "changelog", "installation", "quick-start", "interactive_sparkline_chart")
         if "docs" in routes and width in (390, 904):
             routes += ("directory",)
         for name in routes:
@@ -125,7 +125,7 @@ def capture_review(browser, origin, output, revision):
                 path = "/docs/"
             elif name == "interactive_sparkline_chart":
                 path = "/docs/interactive_sparkline_chart/"
-            elif name in ("api", "changelog", "quick-start"):
+            elif name in ("api", "changelog", "installation", "quick-start"):
                 path += name + "/"
             viewport = {"width": width, "height": height}
             page = browser.new_page(viewport=viewport, color_scheme=scheme, reduced_motion="reduce")
@@ -302,7 +302,13 @@ def check_documentation(context, origin):
 
     context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)
     page.get_by_role("button", name="Copy to clipboard").click()
-    assert page.evaluate("navigator.clipboard.readText()") == "flutter pub add flutter_true_time"
+    command = page.evaluate("navigator.clipboard.readText()")
+    page.get_by_role("link", name="Flutter and Dart requirements").click()
+    expect(page).to_have_url(overview + "installation/#install-the-package")
+    expect(page.locator("#install-the-package")).to_be_in_viewport()
+    assert command == page.locator("main pre").inner_text().strip()
+    page.go_back()
+    expect(page).to_have_url(overview)
     page.locator('a[rel="next"]').click()
     expect(page).to_have_url(overview + "installation/")
     page.locator('a[rel="prev"]').click()

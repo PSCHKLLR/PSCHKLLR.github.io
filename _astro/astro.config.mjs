@@ -1,4 +1,4 @@
-import { frameProjectCode, projectSidebar } from './scripts/project-docs.mjs';
+import { projectSidebar } from './scripts/project-docs.mjs';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 
@@ -19,19 +19,6 @@ export default defineConfig({
       customCss: ['./src/styles/docs.css'],
       expressiveCode: {
         themes: ['github-dark'],
-        plugins: [{
-          name: 'Focusable code blocks',
-          hooks: {
-            preprocessMetadata: frameProjectCode,
-            postprocessRenderedBlockGroup({ renderedGroupContents }) {
-              for (const { renderedBlockAst } of renderedGroupContents) {
-                const pre = renderedBlockAst.tagName === 'pre' ? renderedBlockAst
-                  : renderedBlockAst.children.find((node) => node.type === 'element' && node.tagName === 'pre');
-                if (pre) pre.properties.tabIndex = 0;
-              }
-            },
-          },
-        }],
         styleOverrides: {
           codeBackground: '#18181b',
           borderColor: '#27272a',
