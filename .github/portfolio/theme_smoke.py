@@ -106,7 +106,7 @@ def capture_review(browser, origin, output, revision):
         (390, 844, "dark", ("portfolio", "docs")),
         (1440, 1000, "light", ("docs",)),
     ]
-    views.extend((width, 900, scheme, ("directory",))
+    views.extend((width, 900, scheme, ("directory", "archive"))
                  for width in (320, 1440) for scheme in ("light", "dark"))
     views.extend((width, 900, scheme, ("keypad", "keypad-quick-start", "keypad-configuration", "keypad-api", "keypad-statistics"))
                  for width in (320, 390, 768, 1440) for scheme in ("light", "dark"))
@@ -121,6 +121,8 @@ def capture_review(browser, origin, output, revision):
                 path = "/docs/secure_scramble_keypad/"
                 if name.startswith("keypad-"):
                     path += name.removeprefix("keypad-") + "/"
+            elif name == "archive":
+                path = "/docs/archive/"
             elif name == "directory":
                 path = "/docs/"
             elif name == "interactive_sparkline_chart":
@@ -147,6 +149,13 @@ def capture_review(browser, origin, output, revision):
                 drawer_file = f"{name}-{width}-{scheme}-menu.png"
                 page.screenshot(path=output / drawer_file)
                 captures.append({**captures[-1], "file": drawer_file, "state": "menu open"})
+            if name == "archive":
+                if width == 320:
+                    page.get_by_role("button", name="Menu", exact=True).click()
+                page.locator(".project-selector summary").click()
+                switcher = f"archive-{width}-{scheme}-switcher.png"
+                page.screenshot(path=output / switcher)
+                captures.append({**captures[-1], "file": switcher, "state": "switcher open"})
             page.close()
     manifest = {"revision": revision, "chromium": browser.version, "captures": captures}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -211,6 +220,33 @@ def check_project_switcher(page, origin):
             expect(selector.locator('[aria-current="true"]')).to_have_text(label)
             if width == 390:
                 page.keyboard.press("Escape")
+
+
+def check_archive(page, origin):
+    selector = page.locator(".project-selector")
+    summary = selector.locator("summary")
+    menu = page.get_by_role("button", name="Menu", exact=True)
+    for width, start in ((320, "flutter_true_time/api"), (1440, "live_note_editor")):
+        page.set_viewport_size({"width": width, "height": 844})
+        page.goto(f"{origin}/docs/{start}/")
+        if width == 320:
+            menu.press("Enter")
+        summary.press("Enter")
+        archive = selector.get_by_role("link", name="Earlier projects")
+        for _ in selector.get_by_role("link").all():
+            page.keyboard.press("Tab")
+        expect(archive).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(origin + "/docs/archive/")
+        expect(page.locator("h1")).to_have_text("Earlier projects")
+        if width == 320:
+            menu.press("Enter")
+        expect(summary).to_have_accessible_name("Select project: Earlier projects")
+        expect(page.locator('.sidebar-pane a[aria-current="page"]')).to_have_text("Earlier projects")
+        summary.press("Space")
+        expect(archive).to_have_attribute("aria-current", "true")
+        selector.get_by_role("link", name="Project directory").press("Enter")
+        expect(page).to_have_url(origin + "/docs/")
 
 
 def check_code_frames(page, overview):
@@ -347,6 +383,7 @@ def check_documentation(context, origin):
     expect(page.locator("#why-flutter_true_time")).to_be_in_viewport()
     check_code_frames(page, overview)
     check_project_switcher(page, origin)
+    check_archive(page, origin)
     check_keypad(page, directory)
     response = page.goto(origin + "/missing-portfolio-page-for-smoke-test/")
     assert response is not None and response.status == 404

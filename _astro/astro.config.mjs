@@ -99,6 +99,7 @@ export default defineConfig({
         { label: 'Live Note Editor', slug: 'docs/live_note_editor' },
         { label: 'Interactive Sparkline', slug: 'docs/interactive_sparkline_chart' },
         { label: 'KinConnect', slug: 'docs/kinconnect' },
+        { slug: 'docs/archive' },
       ]),
     }),
   ],

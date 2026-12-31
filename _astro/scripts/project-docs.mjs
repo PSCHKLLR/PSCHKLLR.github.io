@@ -24,9 +24,7 @@ const content = new URL('../src/content/docs/', import.meta.url);
 // Check actual page bytes before adding attribution or project-specific formatting.
 export function projectSidebar(items) {
   const pages = globSync('docs/**/*.{md,mdx}', { cwd: content });
-  // The archive is a standalone destination outside the scoped project sidebar.
-  const routes = pages.map(file => file.replaceAll('\\', '/').replace(/(\/index)?\.mdx?$/, ''))
-    .filter(id => id !== 'docs/archive');
+  const routes = pages.map(file => file.replaceAll('\\', '/').replace(/(\/index)?\.mdx?$/, ''));
   if (new Set(routes).size !== routes.length) throw new Error('Duplicate documentation route');
   for (const { slug } of projectRegistry) {
     if (!routes.includes(`docs/${slug}`)) throw new Error(`Missing project overview: ${slug}`);

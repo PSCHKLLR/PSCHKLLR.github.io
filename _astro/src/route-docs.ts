@@ -7,7 +7,9 @@ export const onRequest = defineRouteMiddleware(({ locals }) => {
   const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
-    route.sidebar = route.sidebar.filter((entry) => entry.type === 'link' && entry.href === '/docs/');
+    route.sidebar = route.sidebar.filter((entry) =>
+      entry.type === 'link' && (entry.href === '/docs/' || entry.isCurrent),
+    );
     route.pagination = { prev: undefined, next: undefined };
     return;
   }

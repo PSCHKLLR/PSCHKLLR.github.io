@@ -55,6 +55,26 @@ test('the documentation directory has Starlight chrome and links back to the por
   await readFile(new URL('pagefind/pagefind.js', dist));
 });
 
+test('Earlier projects follows the active projects and has its own current sidebar entry', async () => {
+  const { projects, projectUrl } = await import('../src/data/projects.ts');
+  const routes = ['', 'flutter_true_time/api/', ...projects.map(({ slug }) => slug + '/'), 'archive/'];
+  for (const route of routes) {
+    const page = await readFile(new URL(`docs/${route}index.html`, dist), 'utf8');
+    const selector = page.match(/<details class="project-selector">[\s\S]*?<\/details>/)?.[0];
+    assert.ok(selector, route);
+    const links = [...selector.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(links, [
+      ...(route ? ['/docs/'] : []), ...projects.map(({ slug }) => projectUrl(slug)), '/docs/archive/',
+    ], route);
+    if (route === 'archive/') {
+      assert.match(selector, /aria-label="Select project: Earlier projects">Earlier projects/);
+      assert.match(selector, /href="\/docs\/archive\/" aria-current="true">Earlier projects/);
+      assert.match(page, /href="\/docs\/archive\/" aria-current="page"/);
+      assert.doesNotMatch(page, /rel="(?:prev|next)"/);
+    }
+  }
+});
+
 test('all entry points use the same versioned icons', async () => {
   for (const root of [dist, repository]) {
     const files = ['index.html', '404.html'];
