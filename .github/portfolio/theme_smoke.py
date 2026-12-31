@@ -378,10 +378,34 @@ def check_theme_cycle(page, scheme, touch=False):
         assert saved == (None if mode == "system" else mode)
 
 
+def check_llms(request, origin):
+    def read_index(path):
+        response = request.get(origin + path, max_redirects=0)
+        assert response.status == 200, (path, response.status)
+        content_type = response.headers.get("content-type", "").lower().replace(" ", "")
+        assert content_type in ("text/plain", "text/plain;charset=utf-8"), (path, content_type)
+        text = response.body().decode("utf-8")
+        assert text.startswith("# ") and "\n\n> " in text and "## Optional" in text, path
+        return text
+
+    root = read_index("/llms.txt")
+    assert "## SDK documentation" in root
+    for project in load_registry():
+        if (project["category"] != "SDKs & Libraries" or project["status"] != "Published"
+                or project["syncStrategy"] == "default-branch"):
+            continue
+        path = f"/docs/{project['slug']}/llms.txt"
+        assert f"https://pschkllr.github.io{path})" in root, path
+        guide = read_index(path)
+        assert guide.startswith(f"# {project['title']}\n"), path
+        assert f"/docs/{project['slug']}/installation/index.md)" in guide, path
+
+
 def smoke(origin, executable, screenshots=None, revision=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=executable)
         context = browser.new_context(color_scheme="light", reduced_motion="reduce")
+        check_llms(context.request, origin)
         portfolio, docs = context.new_page(), context.new_page()
         external_fonts = []
         context.on(
@@ -487,4 +511,4 @@ if __name__ == "__main__":
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             smoke(f"http://127.0.0.1:{server.server_port}", args.chromium, args.screenshots, args.revision)
-    print("Portfolio and docs routes, search, clipboard, custom 404, fonts, contrast, focus and themes passed.")
+    print("Portfolio and docs routes, llms.txt indexes, search, clipboard, custom 404, fonts, contrast, focus and themes passed.")
