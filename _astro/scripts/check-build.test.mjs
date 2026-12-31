@@ -197,6 +197,24 @@ test('Flutter True Time display names keep technical identifiers and legacy link
   assert.ok(overview.includes('Why Flutter True Time?'));
 });
 
+test('Flutter True Time titles identify the guide and article breadcrumbs lead to its introduction', async () => {
+  const { glob } = await import('node:fs/promises');
+  const guide = new URL('docs/flutter_true_time/', dist);
+  let count = 0;
+  for await (const file of glob('**/index.html', { cwd: guide })) {
+    const page = await readFile(new URL(file, guide), 'utf8');
+    const heading = page.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
+    assert.ok(heading && !heading.includes('Flutter True Time'), file);
+    assert.ok(page.includes(`<title>${heading} | Flutter True Time</title>`), file);
+    const trail = page.match(/<nav class="docs-breadcrumbs"[^>]*>(.*?)<\/nav>/s)?.[1];
+    assert.ok(trail?.includes('href="/docs/"'), file);
+    const parents = trail.match(/href="\/docs\/flutter_true_time\/"[^>]*>Flutter True Time<\/a>/g) ?? [];
+    assert.equal(parents.length, file === 'index.html' ? 0 : 1, file);
+    count++;
+  }
+  assert.ok(count >= 11);
+});
+
 test('registry cards, links and pilot aliases survive the static build', async () => {
   const { projects, projectRegistry, projectUrl } = await import('../src/data/projects.ts');
   const home = await readFile(new URL('index.html', dist), 'utf8');

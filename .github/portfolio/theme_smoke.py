@@ -110,6 +110,7 @@ def capture_review(browser, origin, output, revision):
                  for width in (320, 1440) for scheme in ("light", "dark"))
     views.extend((width, 900, scheme, ("keypad", "keypad-quick-start", "keypad-configuration", "keypad-api", "keypad-statistics"))
                  for width in (320, 390, 768, 1440) for scheme in ("light", "dark"))
+    views.extend((320, 844, scheme, ("api",)) for scheme in ("light", "dark"))
     for width, height, scheme, routes in views:
         if "docs" in routes and width in (390, 1440):
             routes += ("api", "changelog", "installation", "quick-start", "interactive_sparkline_chart")
@@ -261,6 +262,27 @@ def check_keypad(page, directory):
             assert tables.evaluate_all("tables => tables.every(t => t.scrollWidth <= t.clientWidth)"), (topic, width)
 
 
+def check_guide_breadcrumb(page, overview):
+    trail = page.get_by_role("navigation", name="Breadcrumb")
+    parent = trail.get_by_role("link", name="Flutter True Time", exact=True)
+    for width in (320, 390, 1440):
+        page.set_viewport_size({"width": width, "height": 844})
+        page.goto(overview + "architecture/")
+        expect(page).to_have_title("Architecture | Flutter True Time")
+        expect(page.locator("h1")).to_have_text("Architecture")
+        expect(trail).to_contain_text("Core concepts")
+        page.evaluate("document.fonts.ready")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        expect(parent).to_be_in_viewport()
+        if width < 800:
+            expect(page.get_by_role("button", name="Menu", exact=True)).to_be_in_viewport()
+        parent.press("Enter")
+        expect(page).to_have_url(overview)
+        expect(page).to_have_title("Introduction | Flutter True Time")
+        expect(parent).to_have_count(0)
+        expect(trail).to_contain_text("Flutter True Time")
+
+
 def check_documentation(context, origin):
     page = context.new_page()
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -343,6 +365,7 @@ def check_documentation(context, origin):
         page.locator(f'main a[href="{target}"]').click()
         expect(page.locator("#retry-boot-verification")).to_be_in_viewport()
 
+    check_guide_breadcrumb(page, overview)
     page.goto(overview + "#why-flutter_true_time")
     expect(page.locator("#why-flutter_true_time")).to_be_in_viewport()
     check_code_frames(page, overview)
