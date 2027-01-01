@@ -456,3 +456,40 @@ test('all Keypad routes have unique summaries, scoped pagination and stable anch
     }
   }
 });
+
+test('API reference groups methods with stable anchors and linked guides', async () => {
+  const api = await readFile(new URL('docs/flutter_true_time/api/index.html', dist), 'utf8');
+  const groups = ['initialization-and-readiness', 'reading-time', 'synchronization', 'disposal'];
+  for (const id of groups) assert.ok(api.includes(`id="${id}"`), id);
+  for (const [name, selector] of [
+    ['desktop', /<starlight-toc[\s\S]*?<\/starlight-toc>/],
+    ['mobile', /<mobile-starlight-toc[\s\S]*?<\/mobile-starlight-toc>/],
+  ]) {
+    const toc = api.match(selector)?.[0];
+    assert.ok(toc, name);
+    for (const id of [...groups, 'retry-boot-verification']) {
+      assert.ok(toc.includes(`href="#${id}"`), `${name}: ${id}`);
+    }
+  }
+  for (const page of ['architecture', 'offline-and-errors']) {
+    const html = await readFile(new URL(`docs/flutter_true_time/${page}/index.html`, dist), 'utf8');
+    const links = [...html.matchAll(/href="\/docs\/flutter_true_time\/api\/(#[^"]+)"/g)];
+    assert.ok(links.length > 0, page);
+    for (const [, hash] of links) assert.ok(api.includes(`id="${hash.slice(1)}"`), `${page}: ${hash}`);
+  }
+  assert.ok(api.includes('href="https://pub.dev/documentation/flutter_true_time/3.0.0/"'));
+  assert.ok(api.includes('href="https://github.com/PSCHKLLR/flutter_true_time/blob/v3.0.0/lib/src/facade.dart"'));
+});
+
+test('a page with no sections keeps its table of contents hidden', async () => {
+  const { hideEmptyToc } = await import('../src/toc.ts');
+  const empty = { toc: { items: [{ slug: '_top' }] } };
+  hideEmptyToc(empty);
+  assert.equal(empty.toc, undefined);
+  const full = { toc: { items: [{ slug: '_top' }, { slug: 'reading-time' }] } };
+  hideEmptyToc(full);
+  assert.ok(full.toc);
+  const disabled = { toc: undefined };
+  hideEmptyToc(disabled);
+  assert.equal(disabled.toc, undefined);
+});
