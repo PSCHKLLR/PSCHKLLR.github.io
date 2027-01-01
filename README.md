@@ -62,7 +62,7 @@ SYNC_PROJECT="$project" python3 .github/portfolio/preview_projects.py --candidat
 
 ### Read a run and investigate failures
 
-Open **Actions → Preview project synchronization → Run workflow** on `main`. Choose one slug or `all` and leave **publish** unchecked. The schedule runs at 00:17, 06:17, 12:17 and 18:17 UTC, subject to Actions delays. Check the event, head SHA, summary, validation jobs and both writer jobs. A read-only preview should skip `synchronize` and `regenerate`. With publication enabled, schedules and publish requests reconcile **all enabled projects**, even with a slug hint.
+Open **Actions → Preview project synchronization → Run workflow** on `main`. Choose one slug or `all` and leave **publish** unchecked. The schedule runs daily at 09:17 Malaysia time (01:17 UTC), subject to Actions delays. Check the event, head SHA, summary, validation jobs and both writer jobs. A read-only preview should skip `synchronize` and `regenerate`. With publication enabled, schedules and publish requests reconcile **all enabled projects**, even with a slug hint.
 
 | Observation | Operator action |
 | --- | --- |
@@ -83,7 +83,7 @@ The [optional notification guide](.github/portfolio/RELEASE_NOTIFICATION.md) cov
 
 [Refresh portfolio statistics](.github/workflows/refresh-statistics.yml) runs at 09:17 Malaysia time on the 1st and 15th of each month. It validates the pub.dev score, rolling 30-day downloads, and Malaysian fetch date, then updates separate [Flutter True Time](_astro/src/data/pubdev-snapshot.json) and [Secure Scramble Keypad](_astro/src/data/pubdev-keypad-snapshot.json) snapshots. Each guide and its statistics page share the same values. An explicit null download count renders as “Unavailable”. Missing fields and invalid responses preserve the affected package’s previous data and date. Check the run for warnings. Recovery retries only overdue packages.
 
-In GitHub Actions, open **Refresh portfolio statistics → Run workflow** on `main`. Leave **publish** off for a dry run. Enable it to commit valid changes and let the normal Pages pipeline rebuild the site. Select **audit** for a separate installation check with no statistics refresh or publication. A six-hourly recovery check makes up missed scheduled snapshots. See [publication controls and recovery](.github/portfolio/PUBLIC_DOCS.md#publication-controls-and-recovery).
+In GitHub Actions, open **Refresh portfolio statistics → Run workflow** on `main`. Leave **publish** off for a dry run. Enable it to commit valid changes and let the normal Pages pipeline rebuild the site. Select **audit** for a separate installation check with no statistics refresh or publication. A daily recovery check at 09:47 Malaysia time (01:47 UTC) makes up missed scheduled snapshots. See [publication controls and recovery](.github/portfolio/PUBLIC_DOCS.md#publication-controls-and-recovery).
 
 The publishing GitHub App is installed on this repository only and needs **Contents: Read and write**. Configure its client ID in `PORTFOLIO_STATS_APP_CLIENT_ID` and private key in `PORTFOLIO_STATS_APP_PRIVATE_KEY`. The publisher requests a short-lived repository-scoped write token after validation and commits against the exact revision it checked. [GitHub App setup](https://docs.github.com/en/apps/creating-github-apps/setting-up-a-github-app/creating-a-github-app)
 

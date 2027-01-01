@@ -49,7 +49,7 @@ class PreviewTests(unittest.TestCase):
 
     def test_workflow_is_read_only_and_checks_the_candidate(self):
         workflow = (Path(__file__).parents[1] / "workflows/sync-projects.yml").read_text()
-        for expected in ("17 */6 * * *", "contents: read", "persist-credentials: false",
+        for expected in ("contents: read", "persist-credentials: false",
                          "github.ref == 'refs/heads/main'", "working-directory: ${{ runner.temp }}/candidate",
                          "unittest discover", "npm --prefix _astro ci", "run check", "run build",
                          "npm --prefix _astro test", "--project-links", "theme_smoke.py"):
@@ -58,6 +58,8 @@ class PreviewTests(unittest.TestCase):
             self.assertNotIn(forbidden, workflow)
         # The preview and approved writer now have separate jobs in the same workflow.
         parsed = yaml.load(workflow, Loader=yaml.BaseLoader)
+        self.assertEqual(parsed["on"]["schedule"], [{"cron": "17 1 * * *"}])
+        self.assertEqual(set(parsed["on"]["workflow_dispatch"]["inputs"]), {"project", "publish"})
         preview = parsed["jobs"]["preview"]
         self.assertNotIn("secrets.", json.dumps(preview))
         self.assertNotIn("secrets", preview)

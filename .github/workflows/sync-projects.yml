@@ -2,7 +2,8 @@ name: Preview project synchronization
 
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    # Daily reconciliation at 09:17 MYT; manual dispatch and notifications remain available.
+    - cron: '17 1 * * *'
   workflow_dispatch:
     inputs:
       project:

@@ -231,7 +231,11 @@ class WorkflowBoundaryTests(unittest.TestCase):
                 self.assertIn("!inputs.audit", jobs[job]["if"])
                 self.assertNotIn("permission-contents", str(jobs["audit"]))
                 self.assertEqual([slot["cron"] for slot in workflow["on"]["schedule"]],
-                                 ["17 1 1,15 * *", "47 */6 * * *"])
+                                 ["17 1 1,15 * *", "47 1 * * *"])
+                self.assertEqual(set(workflow["on"]["workflow_dispatch"]["inputs"]), {"publish", "audit"})
+                for index in (job, "regenerate"):
+                    self.assertEqual(jobs[index]["with"]["mode"],
+                                     "${{ github.event.schedule == '47 1 * * *' && 'due' || 'refresh' }}")
 
     def test_no_key_in_preparation_or_build_and_no_write_after_failure(self):
         jobs = self.workflow("portfolio-writer")["jobs"]
