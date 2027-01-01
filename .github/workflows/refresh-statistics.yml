@@ -4,8 +4,8 @@ on:
   schedule:
     # 09:17 in Malaysia on the first and fifteenth.
     - cron: '17 1 1,15 * *'
-    # Make up a missed slot only if the saved Malaysian date is behind.
-    - cron: '47 */6 * * *'
+    # Daily 09:47 MYT catch-up, only if the saved Malaysian date is behind.
+    - cron: '47 1 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -44,7 +44,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && !inputs.audit
     uses: ./.github/workflows/portfolio-writer.yml
     with:
-      mode: ${{ github.event.schedule == '47 */6 * * *' && 'due' || 'refresh' }}
+      mode: ${{ github.event.schedule == '47 1 * * *' && 'due' || 'refresh' }}
       publish: ${{ github.event_name == 'schedule' || inputs.publish }}
     secrets:
       PORTFOLIO_STATS_APP_PRIVATE_KEY: ${{ (github.event_name == 'schedule' || inputs.publish) && secrets.PORTFOLIO_STATS_APP_PRIVATE_KEY || '' }}
@@ -54,7 +54,7 @@ jobs:
     if: needs.refresh.outputs.drift == 'true'
     uses: ./.github/workflows/portfolio-writer.yml
     with:
-      mode: ${{ github.event.schedule == '47 */6 * * *' && 'due' || 'refresh' }}
+      mode: ${{ github.event.schedule == '47 1 * * *' && 'due' || 'refresh' }}
       publish: true
       retry: true
     secrets:

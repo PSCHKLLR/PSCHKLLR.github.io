@@ -1,6 +1,6 @@
 # Optional stable release notification
 
-[Scheduled reconciliation](../workflows/sync-projects.yml) runs independently. The [reusable workflow](../workflows/notify-project-release.yml) accepts a hint from one reviewed caller. Adding it to the portfolio installs no caller, grants no credentials and leaves publication disabled.
+[Scheduled reconciliation](../workflows/sync-projects.yml) runs independently each day at 09:17 MYT (01:17 UTC), subject to Actions scheduling delays. The [reusable workflow](../workflows/notify-project-release.yml) accepts a hint from one reviewed caller. Adding it to the portfolio installs no caller, grants no credentials and leaves publication disabled.
 
 ## Caller review
 
