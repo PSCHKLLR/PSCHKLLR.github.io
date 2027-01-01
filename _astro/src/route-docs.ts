@@ -1,8 +1,10 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { projects, projectUrl } from './data/projects';
+import { hideEmptyToc } from './toc';
 
 export const onRequest = defineRouteMiddleware(({ locals }) => {
   const route = locals.starlightRoute;
+  hideEmptyToc(route);
   const [, slug] = route.id.split('/');
   const project = projects.find((item) => item.slug === slug);
 
